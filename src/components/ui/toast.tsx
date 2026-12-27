@@ -1,0 +1,96 @@
+"use client";
+
+import * as React from "react";
+import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useToastStore, type ToastVariant } from "@/stores/toast-store";
+
+const VARIANT_STYLES: Record<
+  ToastVariant,
+  { container: string; icon: React.ComponentType<{ className?: string }> }
+> = {
+  default: {
+    container: "border-white/60 bg-[var(--surface)] text-[var(--foreground)]",
+    icon: Info,
+  },
+  success: {
+    container: "border-[#1F6D47]/30 bg-[#E2EDE8] text-[var(--foreground)]",
+    icon: CheckCircle2,
+  },
+  warning: {
+    container: "border-[#855312]/30 bg-[#EFEAE0] text-[var(--foreground)]",
+    icon: AlertTriangle,
+  },
+  destructive: {
+    container: "border-[#B64336]/30 bg-[#F0E4E3] text-[var(--foreground)]",
+    icon: XCircle,
+  },
+};
+
+const ICON_COLOR: Record<ToastVariant, string> = {
+  default: "text-[var(--primary)]",
+  success: "text-[var(--success)]",
+  warning: "text-[var(--warning)]",
+  destructive: "text-[var(--destructive)]",
+};
+
+export function Toaster() {
+  const toasts = useToastStore((state) => state.toasts);
+  const dismissToast = useToastStore((state) => state.dismissToast);
+
+  React.useEffect(() => {
+    if (toasts.length === 0) return;
+    const timers = toasts.map((item) =>
+      window.setTimeout(() => dismissToast(item.id), 3000)
+    );
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [toasts, dismissToast]);
+
+  if (toasts.length === 0) {
+    return null;
+  }
+
+  return (
+    <div
+      aria-live="polite"
+      aria-label="Notifications"
+      className="pointer-events-none fixed right-4 bottom-20 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2.5 sm:bottom-5"
+    >
+      {toasts.map((item) => {
+        const style = VARIANT_STYLES[item.variant];
+        const Icon = style.icon;
+        return (
+          <div
+            key={item.id}
+            role="status"
+            className={cn(
+              "pointer-events-auto flex items-start gap-3 rounded-[16px] border p-4 shadow-[var(--shadow-elevated)]",
+              style.container
+            )}
+          >
+            <Icon
+              className={cn("mt-0.5 size-5 shrink-0", ICON_COLOR[item.variant])}
+              aria-hidden="true"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">{item.title}</p>
+              {item.description ? (
+                <p className="mt-0.5 text-xs text-[var(--foreground-secondary)]">
+                  {item.description}
+                </p>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={() => dismissToast(item.id)}
+              aria-label="Dismiss notification"
+              className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--foreground-secondary)] hover:bg-black/5 hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

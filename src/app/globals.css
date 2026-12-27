@@ -1,0 +1,301 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+
+  --radius-control: 0.5625rem;
+  --radius-button: 0.75rem;
+  --radius-input: 0.75rem;
+  --radius-card: 1rem;
+  --radius-dialog: 1.25rem;
+  --radius-sm: calc(var(--radius) * 0.65);
+  --radius-md: calc(var(--radius) * 0.85);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.33);
+  --radius-2xl: calc(var(--radius) * 1.67);
+}
+
+:root {
+  /* Core Neumorphic Surfaces — Soft Neutral Grey Material */
+  --background: #e8ebef;
+  --surface: #e8ebef;
+  --surface-subtle: #e2e6eb;
+  --card: #e8ebef;
+  --card-foreground: #26332d;
+  --popover: #e8ebef;
+  --popover-foreground: #26332d;
+
+  /* Typography Hierarchy — AA Accessible Contrast on #E8EBEF */
+  --foreground: #26332d;
+  --foreground-secondary: #525d62;
+  --muted-foreground: #586369;
+
+  /* Brand & Interactive Accents */
+  --primary: #206044;
+  --primary-hover: #216346;
+  --primary-active: #1b533a;
+  --primary-foreground: #ffffff;
+
+  --secondary: #e8ebef;
+  --secondary-foreground: #26332d;
+  --muted: #dfe4ea;
+  --accent: #dfe4ea;
+  --accent-foreground: #26332d;
+
+  /* Semantic Status Colors */
+  --success: #185e3c;
+  --success-foreground: #ffffff;
+  --warning: #73440e;
+  --warning-foreground: #ffffff;
+  --destructive: #9c352b;
+  --destructive-foreground: #ffffff;
+
+  /* Borders, Inputs, Focus, Disabled */
+  --border: #d1d7de;
+  --border-highlight: rgba(255, 255, 255, 0.72);
+  --input: #e8ebef;
+  --ring: #287653;
+  --disabled-bg: #e2e6eb;
+  --disabled-fg: #6b757b;
+
+  /* Directional Lighting Tokens (Upper-Left Light Source) */
+  --shadow-light: #ffffff;
+  --shadow-dark: #b8c0cc;
+
+  /* Neutral Neumorphic Elevation & Depth */
+  --shadow-raised:
+    6px 6px 12px var(--shadow-dark),
+    -6px -6px 12px var(--shadow-light);
+  --shadow-raised-sm:
+    3px 3px 7px var(--shadow-dark),
+    -3px -3px 7px var(--shadow-light);
+  --shadow-elevated:
+    9px 9px 18px var(--shadow-dark),
+    -9px -9px 18px var(--shadow-light);
+  --shadow-hover:
+    7px 7px 14px var(--shadow-dark),
+    -7px -7px 14px var(--shadow-light);
+  --shadow-recessed:
+    inset 4px 4px 8px var(--shadow-dark),
+    inset -4px -4px 8px var(--shadow-light);
+  --shadow-recessed-sm:
+    inset 2px 2px 5px var(--shadow-dark),
+    inset -2px -2px 5px var(--shadow-light);
+  --shadow-pressed:
+    inset 3px 3px 6px var(--shadow-dark),
+    inset -3px -3px 6px var(--shadow-light);
+  --shadow-selected:
+    inset 3px 3px 6px rgba(173, 182, 196, 0.92),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.95);
+
+  /* Colored Surface Shadows (Primary Green & Destructive) */
+  --shadow-primary-raised:
+    5px 5px 12px rgba(164, 174, 188, 0.88),
+    -4px -4px 10px rgba(255, 255, 255, 0.88),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.28);
+  --shadow-primary-hover:
+    6px 6px 14px rgba(158, 169, 184, 0.92),
+    -5px -5px 11px rgba(255, 255, 255, 0.9),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.3);
+  --shadow-primary-pressed:
+    inset 3px 3px 7px rgba(16, 54, 36, 0.58),
+    inset -2px -2px 5px rgba(74, 168, 124, 0.34);
+
+  --shadow-destructive-raised:
+    5px 5px 12px rgba(164, 174, 188, 0.88),
+    -4px -4px 10px rgba(255, 255, 255, 0.88),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.24);
+  --shadow-destructive-pressed:
+    inset 3px 3px 7px rgba(102, 30, 22, 0.56),
+    inset -2px -2px 5px rgba(224, 122, 110, 0.32);
+
+  /* Toggle & Slider Specific Depth Tokens */
+  --shadow-switch-track-off:
+    inset 3px 3px 6px var(--shadow-dark),
+    inset -3px -3px 6px var(--shadow-light),
+    2px 2px 5px rgba(184, 192, 204, 0.72),
+    -2px -2px 5px rgba(255, 255, 255, 0.85);
+  --shadow-switch-track-on:
+    inset 3px 3px 6px rgba(18, 60, 41, 0.54),
+    inset -2px -2px 5px rgba(70, 170, 124, 0.34),
+    2px 2px 5px rgba(184, 192, 204, 0.72),
+    -2px -2px 5px rgba(255, 255, 255, 0.85);
+  --shadow-knob-thumb:
+    3px 3px 6px rgba(154, 164, 178, 0.88),
+    -2px -2px 5px rgba(255, 255, 255, 0.96),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.82);
+
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply font-sans;
+    background-color: var(--background);
+    color: var(--foreground);
+    color-scheme: light;
+    scrollbar-color: var(--shadow-dark) var(--background);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: rgba(40, 118, 83, 0.18);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .neu-raised {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .neu-raised-sm {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-raised-sm);
+  }
+
+  .neu-elevated {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .neu-recessed {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-recessed);
+  }
+
+  .neu-recessed-sm {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-recessed-sm);
+  }
+
+  .neu-pressed {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-pressed);
+  }
+
+  .neu-selected {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-selected);
+  }
+
+  .neu-primary {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: var(--shadow-primary-raised);
+  }
+
+  .neu-destructive {
+    background-color: var(--destructive);
+    color: var(--destructive-foreground);
+    box-shadow: var(--shadow-destructive-raised);
+  }
+
+  .neu-groove-x {
+    height: 2px;
+    background: linear-gradient(
+      to bottom,
+      rgba(184, 192, 204, 0.65),
+      rgba(255, 255, 255, 0.85)
+    );
+  }
+
+  .neu-groove-y {
+    width: 2px;
+    background: linear-gradient(
+      to right,
+      rgba(184, 192, 204, 0.65),
+      rgba(255, 255, 255, 0.85)
+    );
+  }
+
+  .tabular-nums-inr {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Keep keyboard focus clear of the fixed navigation and the device cutout. */
+html { scroll-padding-block: calc(6rem + env(safe-area-inset-top)) calc(6rem + env(safe-area-inset-bottom)); }
+header.sticky { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+:where(input, textarea, select, button, a):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="checkbox"], [data-slot="switch"], select):not(:disabled):not([aria-invalid="true"]) {
+  border-color: #727e85;
+}
+@media (max-width: 767px) {
+  input:not([type="checkbox"], [type="radio"]), textarea, select { font-size: max(1rem, 16px); }
+  button:not([role="checkbox"], [role="switch"], [role="radio"], [role="combobox"], [role="option"], [role="menuitem"]) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  main { container-type: inline-size; }
+  main :where(.grid, [data-slot="card"], [data-slot="card-content"]) { min-width: 0; }
+  @container (max-width: 18rem) {
+    [data-slot="card-content"], [data-slot="card-header"] { padding-inline: 12px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .flex:not(.flex-col) { flex-wrap: wrap; }
+    [data-slot="badge"], [data-slot="tabs-trigger"] { white-space: normal; overflow-wrap: anywhere; }
+    .tabular-nums-inr { font-size: min(1em, 7cqw); }
+  }
+}
