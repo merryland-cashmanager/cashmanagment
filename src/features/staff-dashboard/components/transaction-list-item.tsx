@@ -53,35 +53,35 @@ export function TransactionListItem({
             </span>
             <Badge
               variant={isCashIn ? "success" : "destructive"}
-              className="px-1.5 py-0.5 text-[10px]"
+              className="px-1.5 py-0.5 text-xs max-sm:sr-only"
             >
               {isCashIn ? "Cash In" : "Expense"}
             </Badge>
             {transaction.collectionMode === "consolidated" ? (
-              <Badge variant="outline" className="px-1.5 py-0.5 text-[10px]">
+              <Badge variant="outline" className="px-1.5 py-0.5 text-xs">
                 Consolidated
               </Badge>
             ) : null}
             {!isCashIn && transaction.receiptAttachment ? (
               <Badge
                 variant="outline"
-                className="gap-1 px-1.5 py-0.5 text-[10px]"
+                className="gap-1 px-1.5 py-0.5 text-xs"
               >
                 <ImageIcon className="size-2.5" aria-hidden="true" />
                 <span>Receipt</span>
               </Badge>
             ) : null}
             {transaction.latestCorrectionRequest?.status === "pending" ? (
-              <Badge variant="warning" className="px-1.5 py-0.5 text-[10px]">
+              <Badge variant="warning" className="px-1.5 py-0.5 text-xs">
                 Correction Pending
               </Badge>
             ) : transaction.isCorrectedReplacement ||
               transaction.latestCorrectionRequest?.status === "corrected" ? (
-              <Badge variant="outline" className="px-1.5 py-0.5 text-[10px]">
+              <Badge variant="outline" className="px-1.5 py-0.5 text-xs">
                 Corrected
               </Badge>
             ) : transaction.latestCorrectionRequest?.status === "rejected" ? (
-              <Badge variant="destructive" className="px-1.5 py-0.5 text-[10px]">
+              <Badge variant="destructive" className="px-1.5 py-0.5 text-xs">
                 Request Rejected
               </Badge>
             ) : null}
@@ -91,9 +91,8 @@ export function TransactionListItem({
             {primaryLabel}
           </p>
 
-          <p className="text-[11px] text-[var(--muted-foreground)]">
-            {formatTimeIST(transaction.createdAt)} IST ·{" "}
-            <span className="font-mono">{transaction.referenceCode}</span>
+          <p className="text-xs text-[var(--muted-foreground)]">
+            {formatTimeIST(transaction.createdAt)} · {transaction.referenceCode}
           </p>
         </div>
       </div>

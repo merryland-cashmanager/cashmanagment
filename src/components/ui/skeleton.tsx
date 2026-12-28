@@ -10,7 +10,7 @@ export function Skeleton({
       data-slot="skeleton"
       aria-hidden="true"
       className={cn(
-        "animate-pulse rounded-[var(--radius-input)] bg-[#DCE1E7] shadow-[var(--shadow-recessed-sm)]",
+        "animate-pulse rounded-[var(--radius-input)] bg-[var(--surface-recessed)] shadow-[var(--shadow-recessed-sm)]",
         className
       )}
       {...props}

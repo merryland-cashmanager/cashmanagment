@@ -123,12 +123,12 @@ async function exercise({role,evaluate,load,until,size,shot,cdp}){
     await until(()=>evaluate('!document.querySelector("[role=dialog]")'),"drawer dismiss");
     await pause(200);
     console.log("Drawer focus returns",await evaluate('document.activeElement==='+menu));
-    await load("/admin/settings");
+    await load("/admin/notifications");
     const toggle='document.querySelector("[aria-describedby=device-note]")';
     await until(()=>evaluate('!!'+toggle),"mock preference");
     await evaluate(toggle+'.focus()');await press(" ",32);
     await until(()=>evaluate(toggle+'.getAttribute("aria-checked")==="true"'),"keyboard preference");
-    await load("/admin/settings");
+    await load("/admin/notifications");
     await until(()=>evaluate(toggle+'.getAttribute("aria-checked")==="true"'),"persisted mock");
     await evaluate(toggle+'.scrollIntoView({block:"center"})');await pause(220);await shot("device");
     await evaluate('window.savedSet=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException("Quota","QuotaExceededError")};'+toggle+'.click()');

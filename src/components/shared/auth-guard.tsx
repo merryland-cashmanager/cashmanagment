@@ -2,10 +2,9 @@
 
 import { authRepository } from "@/repositories";
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AccessDenied } from "@/components/shared/access-denied";
-import { LoadingState } from "@/components/shared/loading-state";
-import { ResponsiveContainer } from "@/components/shared/responsive-container";
+import { ShellSkeleton } from "@/components/shared/page-skeleton";
 import { getDefaultRouteForUser } from "@/lib/permissions";
 import { useSessionStore } from "@/stores";
 import { DEMO_LEDGER_EVENT, DEMO_LEDGER_STORAGE_KEY } from "@/stores/ledger-storage";
@@ -23,6 +22,7 @@ export interface AuthGuardProps {
 export function AuthGuard({ requiredRole, children }: AuthGuardProps) {
   const logged = React.useRef("");
   const router = useRouter();
+  const pathname = usePathname();
   const session = useSessionStore((state) => state.session);
   const hydrated = useSessionStore((state) => state.hydrated);
   const hydrateSession = useSessionStore((state) => state.hydrateSession);
@@ -73,24 +73,12 @@ export function AuthGuard({ requiredRole, children }: AuthGuardProps) {
   }, [hydrated, session, requiredRole, router]);
 
   if (!hydrated || !session) {
-    return (
-      <main className="flex min-h-dvh items-center justify-center bg-[var(--background)] py-12">
-        <ResponsiveContainer maxWidth="sm">
-          <LoadingState label="Verifying demo session..." rows={3} />
-        </ResponsiveContainer>
-      </main>
-    );
+    return <ShellSkeleton role={requiredRole} pathname={pathname} />;
   }
 
   if (session.user.role !== requiredRole) {
     if (session.user.role === "admin" && requiredRole === "staff") {
-      return (
-        <main className="flex min-h-dvh items-center justify-center bg-[var(--background)] py-12">
-          <ResponsiveContainer maxWidth="sm">
-            <LoadingState label="Redirecting to Admin workspace..." rows={2} />
-          </ResponsiveContainer>
-        </main>
-      );
+      return <ShellSkeleton role="admin" pathname="/admin" />;
     }
 
     const fallback = getDefaultRouteForUser(session.user);

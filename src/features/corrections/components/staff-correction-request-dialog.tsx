@@ -34,6 +34,7 @@ import type {
   CorrectionKind,
   StaffSafeTransaction,
 } from "@/types";
+import { useErrorToast } from "@/hooks/use-error-toast";
 
 export interface StaffCorrectionRequestDialogProps {
   open: boolean;
@@ -77,6 +78,7 @@ function StaffCorrectionRequestDialogBody({
   const [remarks, setRemarks] = React.useState(transaction.remarks ?? "");
   const [reason, setReason] = React.useState("");
   const [formError, setFormError] = React.useState<string | null>(null);
+  useErrorToast("Request not sent", formError);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [idempotencyKey] = React.useState(
     () =>
@@ -169,14 +171,14 @@ function StaffCorrectionRequestDialogBody({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5">
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="font-mono text-[11px]">
+              <Badge variant="outline" className="font-mono text-xs">
                 {transaction.referenceCode}
               </Badge>
               <Badge
                 variant={
                   transaction.type === "cash_in" ? "success" : "destructive"
                 }
-                className="text-[11px]"
+                className="text-xs"
               >
                 {transaction.type === "cash_in" ? "Cash In" : "Expense"}
               </Badge>
@@ -234,7 +236,7 @@ function StaffCorrectionRequestDialogBody({
             </TabsList>
           </Tabs>
           {kind === "reversal_only" ? (
-            <p className="text-[11px] text-[var(--foreground-secondary)]">
+            <p className="text-xs text-[var(--foreground-secondary)]">
               Accounting reversal only for erroneous or duplicate entries (not
               for customer refunds).
             </p>
@@ -373,7 +375,7 @@ function StaffCorrectionRequestDialogBody({
             <Label htmlFor="staff-correction-reason" required>
               Reason for Correction
             </Label>
-            <span className="text-[11px] text-[var(--muted-foreground)]">
+            <span className="text-xs text-[var(--muted-foreground)]">
               {reason.trim().length}/{CORRECTION_LIMITS.REASON_MAX}
             </span>
           </div>

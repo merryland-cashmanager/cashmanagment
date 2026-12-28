@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { LogOut, UserCheck } from "lucide-react";
 import {
   ErrorState,
-  LoadingState,
   PageHeader,
+  PageSkeleton,
   StatusBadge,
 } from "@/components/shared";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -71,7 +71,7 @@ export default function StaffProfilePage() {
   }
 
   if (!user || (!activeContext && !loadError)) {
-    return <LoadingState label="Loading your profile..." rows={3} />;
+    return <PageSkeleton kind="profile" label="Loading your profile" />;
   }
 
   if (loadError) {
@@ -87,7 +87,7 @@ export default function StaffProfilePage() {
     <div className="space-y-6">
       <PageHeader
         title="Staff Profile"
-        description="Your authenticated counter identity, assigned department, and category permissions."
+        description="Who you are signed in as, and what you can record."
         badge={<StatusBadge status="active" label="Staff Account" />}
       />
 
@@ -143,7 +143,7 @@ export default function StaffProfilePage() {
           <Separator />
 
           <div>
-            <p className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            <p className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-[var(--muted-foreground)]">
               <UserCheck className="size-3.5" aria-hidden="true" />
               <span>Assigned Categories</span>
             </p>

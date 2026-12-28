@@ -36,7 +36,7 @@ export function AlertDialogContent({
         data-slot="alert-dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md max-h-[90dvh] overflow-y-auto -translate-x-1/2 -translate-y-1/2",
-          "rounded-[var(--radius-dialog)] border border-white/70 bg-[var(--surface)] p-6 shadow-[var(--shadow-elevated)] outline-none",
+          "rounded-[var(--radius-dialog)] border border-white/70 bg-[var(--surface)] p-6 shadow-[var(--shadow-overlay)] outline-none",
           className
         )}
         {...props}

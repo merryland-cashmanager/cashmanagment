@@ -8,6 +8,7 @@ import {
   computeAdminCategorySummaries,
   computeAdminDepartmentSummaries,
   computeAdminStaffSummaries,
+  computeDailyCashFlow,
   computeSharedCounterSnapshot,
   selectAdminTodayTransactions,
   toAdminSafeTransaction,
@@ -116,6 +117,7 @@ export function createAdminDashboardService(
           notifications,
           correctionRequests,
           correctionOperations,
+          allTransactions,
         ] = await Promise.all([
           deps.catalogRepo.listDepartments(),
           deps.catalogRepo.listCategories(),
@@ -128,6 +130,7 @@ export function createAdminDashboardService(
           deps.notificationRepo.listNotificationsForRecipient(admin.id),
           deps.txRepo.listCorrectionRequests(),
           deps.txRepo.listCorrectionOperations(),
+          deps.txRepo.listAllTransactions(),
         ]);
 
         const provisionalFlag = allClosings.some(
@@ -215,6 +218,12 @@ export function createAdminDashboardService(
             departmentSummaries,
             staffSummaries,
             categorySummaries,
+            weeklyFlow: computeDailyCashFlow({
+              transactions: allTransactions,
+              businessDates: [-6, -5, -4, -3, -2, -1, 0].map((delta) =>
+                addDaysToBusinessDate(businessDate, delta)
+              ),
+            }),
             recentTransactions: allToday.slice(0, DASHBOARD_RECENT_ACTIVITY_LIMIT),
             allTodayTransactionsCount: allToday.length,
             unreadNotificationCount,

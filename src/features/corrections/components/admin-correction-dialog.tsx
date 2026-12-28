@@ -49,6 +49,7 @@ import type {
   Department,
   User,
 } from "@/types";
+import { useErrorToast } from "@/hooks/use-error-toast";
 
 export interface AdminCorrectionDialogProps {
   open: boolean;
@@ -122,6 +123,7 @@ function AdminCorrectionDialogBody({
     null
   );
   const [error, setError] = React.useState<string | null>(null);
+  useErrorToast("Correction not saved", error);
   const [isPreviewLoading, setIsPreviewLoading] = React.useState(false);
   const [isCommitting, setIsCommitting] = React.useState(false);
   const [idempotencyKey] = React.useState(
@@ -346,7 +348,7 @@ function AdminCorrectionDialogBody({
                 <span className="font-semibold text-[var(--foreground)]">
                   Requested by {request.requestedByName}
                 </span>
-                <Badge variant="warning" className="text-[10px]">
+                <Badge variant="warning" className="text-xs">
                   {request.kind === "reversal_only"
                     ? "Reversal-Only Requested"
                     : "Field Update Requested"}
@@ -357,14 +359,14 @@ function AdminCorrectionDialogBody({
               </p>
               <div className="grid gap-2 pt-1 sm:grid-cols-2">
                 <div className="rounded-[10px] bg-[var(--surface)]/80 p-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                     Original
                   </p>
                   <p className="font-semibold text-[var(--foreground)]">
                     {formatINR(request.originalSnapshot.amountPaise)} ·{" "}
                     {transaction.categoryName}
                   </p>
-                  <p className="truncate text-[11px] text-[var(--foreground-secondary)]">
+                  <p className="truncate text-xs text-[var(--foreground-secondary)]">
                     {request.originalSnapshot.customerName ??
                       request.originalSnapshot.purpose ??
                       request.originalSnapshot.consolidatedReference ??
@@ -372,7 +374,7 @@ function AdminCorrectionDialogBody({
                   </p>
                 </div>
                 <div className="rounded-[10px] bg-[var(--surface)]/80 p-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--primary)]">
+                  <p className="text-xs font-semibold text-[var(--primary)]">
                     Proposed
                   </p>
                   {request.kind === "reversal_only" ? (
@@ -390,7 +392,7 @@ function AdminCorrectionDialogBody({
                         {request.proposedCategoryName ??
                           transaction.categoryName}
                       </p>
-                      <p className="truncate text-[11px] text-[var(--foreground-secondary)]">
+                      <p className="truncate text-xs text-[var(--foreground-secondary)]">
                         {request.proposedChanges.customerName ??
                           request.proposedChanges.purpose ??
                           request.proposedChanges.consolidatedReference ??
@@ -407,7 +409,7 @@ function AdminCorrectionDialogBody({
                 <p className="text-xs font-semibold text-[var(--foreground)]">
                   Original: {transaction.categoryName} ({transaction.actorName})
                 </p>
-                <p className="text-[11px] text-[var(--foreground-secondary)]">
+                <p className="text-xs text-[var(--foreground-secondary)]">
                   {formatBusinessDate(transaction.businessDate)} ·{" "}
                   {transaction.referenceCode}
                 </p>
@@ -567,7 +569,7 @@ function AdminCorrectionDialogBody({
               <Label htmlFor="admin-correction-reason" required>
                 Admin Audit Correction Reason
               </Label>
-              <span className="text-[11px] text-[var(--muted-foreground)]">
+              <span className="text-xs text-[var(--muted-foreground)]">
                 {reason.trim().length}/{CORRECTION_LIMITS.REASON_MAX}
               </span>
             </div>
@@ -605,7 +607,7 @@ function AdminCorrectionDialogBody({
       ) : preview ? (
         <div className="mt-3 space-y-4">
           <div className="space-y-2.5 rounded-[14px] bg-[var(--surface)] p-4 shadow-[var(--shadow-recessed-sm)]">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            <p className="text-xs font-semibold text-[var(--muted-foreground)]">
               Correction Financial Impact Preview (Read-Only)
             </p>
             <dl className="divide-y divide-[var(--border)]/60 text-xs">
@@ -693,7 +695,7 @@ function AdminCorrectionDialogBody({
               </p>
               <div className="grid gap-2 rounded-[10px] bg-[var(--surface)]/80 p-2.5 sm:grid-cols-2">
                 <div>
-                  <span className="text-[10px] uppercase text-[var(--muted-foreground)]">
+                  <span className="text-xs uppercase text-[var(--muted-foreground)]">
                     Verified Physical Cash Preserved
                   </span>
                   <p className="font-semibold text-[var(--foreground)]">
@@ -707,7 +709,7 @@ function AdminCorrectionDialogBody({
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-[var(--muted-foreground)]">
+                  <span className="text-xs uppercase text-[var(--muted-foreground)]">
                     Proposed Accounting Delta
                   </span>
                   <p className="font-semibold text-[var(--foreground)]">
@@ -721,7 +723,7 @@ function AdminCorrectionDialogBody({
                   </p>
                 </div>
               </div>
-              <p className="text-[11px] text-[var(--foreground-secondary)]">
+              <p className="text-xs text-[var(--foreground-secondary)]">
                 Subsequent dates affected — Open:{" "}
                 {preview.historicalImpact.subsequentOpenedDates.length},
                 Submitted:{" "}

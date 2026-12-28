@@ -19,9 +19,10 @@ import {
 } from "lucide-react";
 import {
   AmountDisplay,
+  CashEquation,
   ErrorState,
-  LoadingState,
   PageHeader,
+  PageSkeleton,
   StatusBadge,
 } from "@/components/shared";
 import {
@@ -33,6 +34,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -45,7 +47,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
@@ -56,6 +57,7 @@ import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { CLOSING_LIMITS } from "@/services/closing-service";
+import { useErrorToast } from "@/hooks/use-error-toast";
 
 function DifferenceBadge({ paise }: { paise: number }) {
   if (paise === 0) {
@@ -114,12 +116,11 @@ export function AdminClosingWorkspaceView() {
     openAdminInitiatedConfirmation,
     confirmAdminInitiatedSubmit,
   } = useAdminClosingWorkspace();
+  useErrorToast("Closing not saved", actionError);
 
   if (isLoading) {
     return (
-      <div className="space-y-5" aria-label="Loading Admin Daily Closing">
-        <LoadingState label="Loading Admin Daily Closing workspace..." rows={4} />
-      </div>
+      <PageSkeleton kind="form" label="Loading Daily Closing" />
     );
   }
 
@@ -177,7 +178,7 @@ export function AdminClosingWorkspaceView() {
         >
           <Link href="/admin">
             <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Back to Dashboard</span>
+            <span>Back</span>
           </Link>
         </Button>
 
@@ -199,8 +200,8 @@ export function AdminClosingWorkspaceView() {
       </div>
 
       <PageHeader
-        title="Daily Closing Management"
-        description={`Verify physical cash counts, reconcile discrepancies chronologically, and lock daily balances · Viewing ${formatBusinessDate(
+        title="Daily Closing"
+        description={`Count, check and lock the cash for ${formatBusinessDate(
           rec.closing.businessDate
         )} (IST).`}
       />
@@ -210,15 +211,15 @@ export function AdminClosingWorkspaceView() {
         <Card variant="recessed">
           <CardContent className="space-y-3 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--foreground)]">
                 <History
                   className="size-4 text-[var(--warning)]"
                   aria-hidden="true"
                 />
-                <span>Chronological Reconciliation Queue</span>
+                <span>Days to close</span>
               </div>
-              <span className="text-[11px] text-[var(--muted-foreground)]">
-                Verify &amp; lock oldest unresolved day first
+              <span className="text-xs text-[var(--muted-foreground)]">
+                Oldest day first
               </span>
             </div>
 
@@ -239,7 +240,7 @@ export function AdminClosingWorkspaceView() {
                       variant={
                         item.lifecycle === "open" ? "destructive" : "warning"
                       }
-                      className="text-[10px]"
+                      className="text-xs"
                     >
                       {item.lifecycle === "open"
                         ? "Missed / Open"
@@ -265,7 +266,7 @@ export function AdminClosingWorkspaceView() {
                 <span>
                   Today ({formatBusinessDate(data.currentBusinessDate)})
                 </span>
-                <Badge variant="neutral" className="text-[10px]">
+                <Badge variant="neutral" className="text-xs">
                   Current
                 </Badge>
               </Button>
@@ -287,7 +288,7 @@ export function AdminClosingWorkspaceView() {
             />
             <div className="space-y-0.5">
               <p className="text-sm font-semibold text-[var(--foreground)]">
-                Earlier unresolved closing requires verification first
+                An earlier day needs closing first
               </p>
               <p className="text-xs text-[var(--foreground-secondary)]">
                 Finalize{" "}
@@ -344,7 +345,7 @@ export function AdminClosingWorkspaceView() {
           />
           <div className="space-y-0.5 text-xs">
             <p className="font-semibold text-[var(--foreground)]">
-              Opening balance updated by chronological reconciliation
+              Opening balance updated after an earlier day was closed
             </p>
             <p className="text-[var(--foreground-secondary)]">
               Prior closing verification ({formatBusinessDate(closing.openingReconciliation.sourceClosingDate)})
@@ -361,113 +362,26 @@ export function AdminClosingWorkspaceView() {
       ) : null}
 
       {!isHistoricalSelected ? (
-        <OperationalAlertsBanner alerts={data.operationalStatus.safeAlerts} />
+        <OperationalAlertsBanner alerts={data.operationalStatus.safeAlerts} hideProvisional />
       ) : null}
 
       {/* Authoritative Counter Breakdown Card */}
-      <Card variant="elevated">
+      <Card>
         <CardContent className="space-y-4 p-5 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                Counter Cash Reconciliation Breakdown
-              </p>
-              <p className="text-xs text-[var(--foreground-secondary)]">
-                Formula: Opening + Cash In − Expenses − Handover + Signed
-                Adjustments
-              </p>
-            </div>
-            {snap.isProvisionalOpening ? (
-              <Badge variant="warning" className="text-[10px]">
-                Provisional Opening
-              </Badge>
-            ) : null}
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <div className="rounded-[12px] bg-[var(--surface-subtle)] p-3 shadow-[var(--shadow-recessed-sm)]">
-              <span className="block text-[11px] text-[var(--muted-foreground)]">
-                Opening
-              </span>
-              <AmountDisplay
-                paise={snap.openingBalancePaise}
-                size="sm"
-                className="mt-0.5 font-semibold"
-              />
-            </div>
-            <div className="rounded-[12px] bg-[var(--surface-subtle)] p-3 shadow-[var(--shadow-recessed-sm)]">
-              <span className="block text-[11px] text-[var(--muted-foreground)]">
-                Cash In
-              </span>
-              <AmountDisplay
-                paise={snap.totalCashInPaise}
-                tone="positive"
-                showPlus
-                size="sm"
-                className="mt-0.5 font-semibold"
-              />
-            </div>
-            <div className="rounded-[12px] bg-[var(--surface-subtle)] p-3 shadow-[var(--shadow-recessed-sm)]">
-              <span className="block text-[11px] text-[var(--muted-foreground)]">
-                Expenses
-              </span>
-              <AmountDisplay
-                paise={snap.totalExpensesPaise}
-                tone="negative"
-                size="sm"
-                className="mt-0.5 font-semibold"
-              />
-            </div>
-            <div className="rounded-[12px] bg-[var(--surface-subtle)] p-3 shadow-[var(--shadow-recessed-sm)]">
-              <span className="block text-[var(--muted-foreground)] text-[11px]">
-                Handover
-              </span>
-              <AmountDisplay
-                paise={snap.totalHandoversPaise}
-                tone="negative"
-                size="sm"
-                className="mt-0.5 font-semibold"
-              />
-            </div>
-            <div className="rounded-[12px] bg-[var(--surface-subtle)] p-3 shadow-[var(--shadow-recessed-sm)]">
-              <span className="block text-[11px] text-[var(--muted-foreground)]">
-                Signed Adjustments
-              </span>
-              <AmountDisplay
-                paise={snap.totalSignedAdjustmentsPaise}
-                showPlus={snap.totalSignedAdjustmentsPaise > 0}
-                tone={
-                  snap.totalSignedAdjustmentsPaise > 0
-                    ? "positive"
-                    : snap.totalSignedAdjustmentsPaise < 0
-                      ? "negative"
-                      : "muted"
-                }
-                size="sm"
-                className="mt-0.5 font-semibold"
-              />
-            </div>
-            <div className="rounded-[12px] border border-[var(--primary)]/30 bg-[#287653]/8 p-3 shadow-[var(--shadow-recessed-sm)]">
-              <span className="block text-[11px] font-semibold text-[var(--primary)]">
-                {rec.lifecycle === "locked"
-                  ? "Final Closing"
-                  : "Expected Balance"}
-              </span>
-              <AmountDisplay
-                paise={
-                  rec.lifecycle === "locked"
-                    ? closing.finalClosingBalancePaise ??
-                      snap.sharedCashBalancePaise
-                    : snap.sharedCashBalancePaise
-                }
-                tone={
-                  snap.sharedCashBalancePaise < 0 ? "negative" : "positive"
-                }
-                size="md"
-                className="mt-0.5"
-              />
-            </div>
-          </div>
+          <CashEquation
+            openingPaise={snap.openingBalancePaise}
+            cashInPaise={snap.totalCashInPaise}
+            expensesPaise={snap.totalExpensesPaise}
+            handoversPaise={snap.totalHandoversPaise}
+            adjustmentsPaise={snap.totalSignedAdjustmentsPaise}
+            totalPaise={
+              rec.lifecycle === "locked"
+                ? closing.finalClosingBalancePaise ?? snap.sharedCashBalancePaise
+                : snap.sharedCashBalancePaise
+            }
+            totalLabel={rec.lifecycle === "locked" ? "Final closing" : "Expected cash"}
+            notes={{ opening: snap.isProvisionalOpening ? "Provisional" : undefined }}
+          />
         </CardContent>
       </Card>
 
@@ -579,7 +493,7 @@ export function AdminClosingWorkspaceView() {
                         <p className="font-semibold text-[var(--foreground)]">
                           Rev #{rev.revisionNumber} · {rev.submittedByName}
                         </p>
-                        <p className="text-[11px] text-[var(--muted-foreground)]">
+                        <p className="text-xs text-[var(--muted-foreground)]">
                           {formatDateTimeIST(rev.submittedAt)}
                           {rev.remarks ? ` · "${rev.remarks}"` : ""}
                         </p>
@@ -589,7 +503,7 @@ export function AdminClosingWorkspaceView() {
                           paise={rev.actualCountedPaise}
                           size="sm"
                         />
-                        <span className="block text-[11px] text-[var(--muted-foreground)]">
+                        <span className="block text-xs text-[var(--muted-foreground)]">
                           Diff{" "}
                           {formatINR(rev.differencePaise, {
                             showPlus: rev.differencePaise > 0,
@@ -617,16 +531,15 @@ export function AdminClosingWorkspaceView() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-0.5">
                   <h2 className="text-base font-semibold text-[var(--foreground)]">
-                    Admin-Initiated Physical Cash Count
+                    Count the cash
                   </h2>
                   <p className="text-xs text-[var(--foreground-secondary)]">
-                    No Staff count has been submitted yet for{" "}
-                    {formatBusinessDate(rec.closing.businessDate)}. Record the
-                    physical count below when Staff is unavailable, then verify
-                    and lock.
+                    Staff have not submitted a count for{" "}
+                    {formatBusinessDate(rec.closing.businessDate)}. You can
+                    count it yourself, then check and lock.
                   </p>
                 </div>
-                <Badge variant="neutral" className="text-[10px]">
+                <Badge variant="neutral" className="text-xs">
                   Recorded as {data.adminUser.name}
                 </Badge>
               </div>
@@ -648,27 +561,14 @@ export function AdminClosingWorkspaceView() {
                 <Label htmlFor="admin-submit-cash">
                   Counted Physical Cash (INR)
                 </Label>
-                <div className="relative">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-base font-semibold text-[var(--muted-foreground)]"
-                  >
-                    ₹
-                  </span>
-                  <Input
+                <AmountInput
                     id="admin-submit-cash"
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    placeholder="0.00"
                     disabled={isMutating}
                     value={watchedAdminSubmit.actualCashInput ?? ""}
                     onChange={(e) =>
                       setAdminSubmitCashWithReset(e.target.value)
                     }
-                    className="tabular-nums-inr pl-9 text-lg font-semibold"
                   />
-                </div>
                 {adminCountError ? (
                   <p
                     role="alert"
@@ -871,19 +771,8 @@ export function AdminClosingWorkspaceView() {
                   ) : null}
                 </div>
 
-                <div className="relative">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-base font-semibold text-[var(--muted-foreground)]"
-                  >
-                    ₹
-                  </span>
-                  <Input
+                <AmountInput
                     id="admin-verified-cash"
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    placeholder="0.00"
                     disabled={
                       isMutating || rec.lifecycle === "recount_required"
                     }
@@ -891,9 +780,7 @@ export function AdminClosingWorkspaceView() {
                     onChange={(e) =>
                       setVerifiedCashInputWithReset(e.target.value)
                     }
-                    className="tabular-nums-inr pl-9 text-lg font-semibold"
                   />
-                </div>
                 {verifiedError ? (
                   <p
                     role="alert"
@@ -934,7 +821,7 @@ export function AdminClosingWorkspaceView() {
               {/* Adjustment & Carry-Forward Preview */}
               <div className="space-y-3 rounded-[14px] bg-[var(--surface-subtle)] p-4 shadow-[var(--shadow-recessed-sm)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  <span className="text-xs font-semibold text-[var(--muted-foreground)]">
                     Verification &amp; Adjustment Preview
                   </span>
                   {verifyAdjustmentPreviewPaise !== null ? (
@@ -1109,8 +996,7 @@ export function AdminClosingWorkspaceView() {
                     Locked Closing Verification Record
                   </h2>
                   <p className="text-xs text-[var(--foreground-secondary)]">
-                    Immutable final closing record. Historical corrections
-                    belong to Phase 09.
+                    This day is final and can no longer be changed.
                   </p>
                 </div>
               </div>
@@ -1166,7 +1052,7 @@ export function AdminClosingWorkspaceView() {
                 </dt>
                 <dd className="flex items-center gap-2">
                   {closing.adjustmentReferenceCode ? (
-                    <Badge variant="outline" className="font-mono text-[10px]">
+                    <Badge variant="outline" className="font-mono text-xs">
                       {closing.adjustmentReferenceCode}
                     </Badge>
                   ) : null}

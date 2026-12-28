@@ -3,10 +3,8 @@
 import * as React from "react";
 import {
   AlertCircle,
-  AlertTriangle,
   ArrowLeft,
   CalendarClock,
-  CheckCircle2,
   Loader2,
   Lock,
   PlusCircle,
@@ -16,18 +14,20 @@ import {
   AmountDisplay,
   ConfirmActionDialog,
   ErrorState,
-  LoadingState,
+  FormActions,
   PageHeader,
+  PageSkeleton,
   StatusBadge,
 } from "@/components/shared";
 import {
+  AmountInput,
   Button,
   Card,
   CardContent,
   Checkbox,
+  ChoiceGroup,
   Input,
   Label,
-  Separator,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -38,6 +38,7 @@ import { formatBusinessDate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { CASH_IN_LIMITS } from "@/services/cash-in-service";
+import { useErrorToast } from "@/hooks/use-error-toast";
 
 export function CashInForm() {
   const {
@@ -70,6 +71,7 @@ export function CashInForm() {
     confirmLeavePage,
     submitForm,
   } = useCashInForm();
+  useErrorToast("Cash In not saved", submitError);
 
   const watchedCategoryId = useWatch({
     control: form.control,
@@ -88,13 +90,7 @@ export function CashInForm() {
 
   if (isLoading && !dashboardData) {
     return (
-      <div className="space-y-6">
-        <PageHeader
-          title="Record Cash In"
-          description="Preparing your assigned department categories and counter balance..."
-        />
-        <LoadingState label="Loading Cash In form" rows={5} />
-      </div>
+      <PageSkeleton kind="form" label="Loading Cash In form" />
     );
   }
 
@@ -141,12 +137,12 @@ export function CashInForm() {
           className="-ml-2 gap-2 text-[var(--foreground-secondary)]"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          <span>Back to Dashboard</span>
+          <span>Back</span>
         </Button>
 
         <div className="flex items-center gap-2 rounded-full border border-white/60 bg-[var(--surface)] px-3.5 py-1.5 shadow-[var(--shadow-raised-sm)]">
           <span className="text-xs font-medium text-[var(--foreground-secondary)]">
-            Shared Counter
+            Cash in counter
           </span>
           <AmountDisplay
             paise={dashboardData.sharedCounter.sharedCashBalancePaise}
@@ -173,35 +169,6 @@ export function CashInForm() {
           openedBusinessDate
         )} (IST)`}
       />
-
-      {dashboardData.operationalStatus.isProvisionalOpening ? (
-        <Card
-          variant="alert"
-          tone="warning"
-          role="status"
-          aria-live="polite"
-        >
-          <CardContent className="flex items-start gap-3 p-4">
-            <AlertTriangle
-              className="mt-0.5 size-4 shrink-0 text-[var(--warning)]"
-              aria-hidden="true"
-            />
-            <div className="space-y-0.5 text-sm">
-              <p className="font-medium text-[var(--foreground)]">
-                Provisional Opening Balance Notice
-              </p>
-              <p className="text-[var(--foreground-secondary)]">
-                {dashboardData.operationalStatus.safeAlerts.find(
-                  (alert) => alert.severity === "warning"
-                )?.message ?? dashboardData.operationalStatus.statusSummary}
-                {!isDayBlocked && !hasDateRollover
-                  ? " Cash In recording remains available."
-                  : ""}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      ) : null}
 
       {isDayBlocked && blockedMessage ? (
         <Card variant="alert" tone="warning" role="alert">
@@ -295,81 +262,75 @@ export function CashInForm() {
                 </div>
               ) : null}
 
-              {/* Category Selection */}
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Label id="cash-in-category-label" required>
-                    Category
+              {/* Prominent Amount Input */}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <Label htmlFor="cash-in-amount" required>
+                    Cash Amount (INR)
                   </Label>
-                  <span className="text-xs text-[var(--foreground-secondary)]">
-                    {departmentName}
-                  </span>
+                  {parsedAmountPreview !== null ? (
+                    <span className="tabular-nums-inr text-xs font-semibold text-[var(--primary)]">
+                      Preview: {formatINR(parsedAmountPreview)}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-[var(--foreground-secondary)]">
+                      Up to 2 decimal places
+                    </span>
+                  )}
                 </div>
 
-                <div
-                  role="radiogroup"
-                  aria-labelledby="cash-in-category-label"
-                  className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-                >
-                  {cashInCategories.map((category) => {
-                    const isSelected =
-                      (watchedCategoryId || selectedCategory?.id) ===
-                      category.id;
-                    return (
-                      <button
-                        key={category.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        disabled={inputsDisabled}
-                        onClick={() => handleSelectCategory(category.id)}
-                        className={cn(
-                          "group flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-[16px] px-4 py-3 text-left",
-                          "border transition-[box-shadow,border-color,background-color] duration-150 ease-out",
-                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]",
-                          "disabled:cursor-not-allowed disabled:opacity-60",
-                          isSelected
-                            ? "border-[var(--primary)]/50 bg-[var(--surface)] shadow-[var(--shadow-selected)]"
-                            : "border-white/60 bg-[var(--surface)] shadow-[var(--shadow-raised-sm)] hover:border-[var(--primary)]/25"
-                        )}
-                      >
-                        <div className="min-w-0">
-                          <div
-                            className={cn(
-                              "truncate text-sm font-semibold",
-                              isSelected
-                                ? "text-[var(--primary)]"
-                                : "text-[var(--foreground)]"
-                            )}
-                          >
-                            {category.name}
-                          </div>
-                          <div className="truncate text-[11px] text-[var(--foreground-secondary)]">
-                            {category.supportsConsolidatedCollection
-                              ? "Individual or Consolidated"
-                              : "Individual collection"}
-                          </div>
-                        </div>
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
-                            isSelected
-                              ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
-                              : "border-[var(--border-strong)] bg-[var(--surface-recessed)] text-transparent"
-                          )}
-                        >
-                          <CheckCircle2 className="size-3.5" />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {errors.categoryId ? (
+                <AmountInput
+                    id="cash-in-amount"
+                    disabled={inputsDisabled}
+                    aria-invalid={Boolean(errors.amountInput)}
+                    aria-describedby={
+                      errors.amountInput
+                        ? "cash-in-amount-error"
+                        : "cash-in-amount-help"
+                    }
+                    {...form.register("amountInput", {
+                      onChange: clearSubmitError,
+                    })}
+                  />
+                {errors.amountInput ? (
                   <p
+                    id="cash-in-amount-error"
                     role="alert"
                     className="text-xs font-medium text-[var(--destructive)]"
                   >
+                    {errors.amountInput.message}
+                  </p>
+                ) : (
+                  <p
+                    id="cash-in-amount-help"
+                    className="text-xs text-[var(--foreground-secondary)]"
+                  >
+                    The exact cash you received.
+                  </p>
+                )}
+              </div>
+
+              {/* Category Selection */}
+              <div className="space-y-2.5">
+                <Label id="cash-in-category-label" required>
+                  Category
+                </Label>
+                <ChoiceGroup
+                  aria-labelledby="cash-in-category-label"
+                  className="sm:grid-cols-3"
+                  disabled={inputsDisabled}
+                  value={watchedCategoryId || selectedCategory?.id}
+                  onValueChange={handleSelectCategory}
+                  choices={cashInCategories.map((category) => ({
+                    value: category.id,
+                    label: category.name,
+                    note: category.supportsConsolidatedCollection
+                      ? "Individual or consolidated"
+                      : "Individual only",
+                  }))}
+                />
+                {errors.categoryId ? (
+                  <p role="alert" className="text-xs font-medium text-[var(--destructive)]">
                     {errors.categoryId.message}
                   </p>
                 ) : null}
@@ -421,69 +382,6 @@ export function CashInForm() {
                   </Tabs>
                 </div>
               ) : null}
-
-              <Separator />
-
-              {/* Prominent Amount Input */}
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <Label htmlFor="cash-in-amount" required>
-                    Cash Amount (INR)
-                  </Label>
-                  {parsedAmountPreview !== null ? (
-                    <span className="tabular-nums-inr text-xs font-semibold text-[var(--primary)]">
-                      Preview: {formatINR(parsedAmountPreview)}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-[var(--foreground-secondary)]">
-                      Up to 2 decimal places
-                    </span>
-                  )}
-                </div>
-
-                <div className="relative">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-lg font-semibold text-[var(--foreground-secondary)]"
-                  >
-                    ₹
-                  </span>
-                  <Input
-                    id="cash-in-amount"
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    placeholder="0.00"
-                    disabled={inputsDisabled}
-                    aria-invalid={Boolean(errors.amountInput)}
-                    aria-describedby={
-                      errors.amountInput
-                        ? "cash-in-amount-error"
-                        : "cash-in-amount-help"
-                    }
-                    className="tabular-nums-inr h-14 pl-9 text-xl font-semibold"
-                    {...form.register("amountInput", {
-                      onChange: clearSubmitError,
-                    })}
-                  />
-                </div>
-                {errors.amountInput ? (
-                  <p
-                    id="cash-in-amount-error"
-                    role="alert"
-                    className="text-xs font-medium text-[var(--destructive)]"
-                  >
-                    {errors.amountInput.message}
-                  </p>
-                ) : (
-                  <p
-                    id="cash-in-amount-help"
-                    className="text-xs text-[var(--foreground-secondary)]"
-                  >
-                    Enter the exact physical cash amount received at the counter.
-                  </p>
-                )}
-              </div>
 
               {/* Conditional Individual vs Consolidated Fields */}
               {activeCollectionMode === "individual" ? (
@@ -673,7 +571,7 @@ export function CashInForm() {
                 </div>
                 <Textarea
                   id="cash-in-remarks"
-                  rows={3}
+                  rows={2}
                   maxLength={CASH_IN_LIMITS.REMARKS_MAX}
                   placeholder="Optional notes for audit clarity (e.g., bill range or customer note)"
                   disabled={inputsDisabled}
@@ -696,17 +594,14 @@ export function CashInForm() {
                 ) : null}
               </div>
 
-              <Separator />
-
-              {/* Action Buttons */}
-              <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
+              <FormActions>
                 <Button
                   type="button"
                   variant="secondary"
                   size="lg"
                   onClick={handleCancelNavigation}
                   disabled={isSubmitting}
-                  className="w-full sm:w-auto"
+                  
                 >
                   Cancel
                 </Button>
@@ -715,7 +610,7 @@ export function CashInForm() {
                   variant="primary"
                   size="lg"
                   disabled={inputsDisabled}
-                  className="w-full sm:min-w-[190px] sm:w-auto"
+                  className="sm:min-w-48"
                 >
                   {isSubmitting ? (
                     <>
@@ -732,7 +627,7 @@ export function CashInForm() {
                     </>
                   )}
                 </Button>
-              </div>
+              </FormActions>
             </form>
           </CardContent>
         </Card>

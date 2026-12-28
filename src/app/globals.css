@@ -53,6 +53,7 @@
   --surface: #e8ebef;
   --surface-subtle: #e2e6eb;
   --card: #e8ebef;
+  --hairline: rgba(38, 51, 45, 0.1);
   --card-foreground: #26332d;
   --popover: #e8ebef;
   --popover-foreground: #26332d;
@@ -87,6 +88,16 @@
   --border-highlight: rgba(255, 255, 255, 0.72);
   --input: #e8ebef;
   --ring: #287653;
+  --border-strong: #727e85;
+  --surface-recessed: #dfe4ea;
+  --destructive-soft: #f3e4e2;
+  --warning-soft: #f1eadd;
+  --success-soft: #dfece5;
+
+  /* Chart series: checked for colour-blind separation on --card */
+  --chart-cash-in: #0b6b45;
+  --chart-expense: #d06a58;
+
   --disabled-bg: #e2e6eb;
   --disabled-fg: #6b757b;
 
@@ -96,14 +107,16 @@
 
   /* Neutral Neumorphic Elevation & Depth */
   --shadow-raised:
-    6px 6px 12px var(--shadow-dark),
-    -6px -6px 12px var(--shadow-light);
+    5px 5px 11px #c0c8d3,
+    -5px -5px 11px var(--shadow-light);
   --shadow-raised-sm:
-    3px 3px 7px var(--shadow-dark),
-    -3px -3px 7px var(--shadow-light);
+    3px 3px 6px #c0c8d3,
+    -3px -3px 6px var(--shadow-light);
   --shadow-elevated:
     9px 9px 18px var(--shadow-dark),
     -9px -9px 18px var(--shadow-light);
+  /* Over a dimmed page a white highlight would glow, so dialogs cast a plain shadow. */
+  --shadow-overlay: 0 20px 48px rgba(38, 51, 45, 0.28);
   --shadow-hover:
     7px 7px 14px var(--shadow-dark),
     -7px -7px 14px var(--shadow-light);
@@ -111,7 +124,7 @@
     inset 4px 4px 8px var(--shadow-dark),
     inset -4px -4px 8px var(--shadow-light);
   --shadow-recessed-sm:
-    inset 2px 2px 5px var(--shadow-dark),
+    inset 2px 2px 5px #c0c8d3,
     inset -2px -2px 5px var(--shadow-light);
   --shadow-pressed:
     inset 3px 3px 6px var(--shadow-dark),
@@ -280,8 +293,9 @@ header.sticky { padding-top: max(0.75rem, env(safe-area-inset-top)); }
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
-:is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="checkbox"], [data-slot="switch"], select):not(:disabled):not([aria-invalid="true"]) {
-  border-color: #727e85;
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="switch"]):not(:disabled):not([aria-invalid="true"]) {
+  /* The pressed-in shadow draws the field; a hard outline fights it. */
+  border-color: rgba(114, 126, 133, 0.22);
 }
 @media (max-width: 767px) {
   input:not([type="checkbox"], [type="radio"]), textarea, select { font-size: max(1rem, 16px); }

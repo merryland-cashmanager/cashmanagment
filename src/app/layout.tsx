@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "CashTrack — Cash Management System",
   description:
-    "Mobile-first internal physical cash management system using Neumorphic Soft UI (Frontend development environment)",
+    "Cash counter records, daily closing and reports",
 };
 
 export const viewport: Viewport = {

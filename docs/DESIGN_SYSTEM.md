@@ -138,3 +138,12 @@ The `/dev/design-system` route is intentionally excluded from Admin/Staff naviga
 ## Phase 12.5
 
 Retain the raised and inset surfaces. Use darker semantic colors, visible input edges and keyboard focus, 44px common action targets and at least 16px mobile inputs. Allow headers to wrap and dialogs to scroll within the dynamic viewport. Respect safe areas and reduced motion. Use pressed buttons for filters and tabs for actual panels. Check labelled targets separately on touch hardware. [Measurements](qa/phase-12/codex/12.5/MEASUREMENTS.md) cover Chrome only.
+
+## UI refresh, 28 December 2026
+
+- **Rule of depth:** raised means press it (buttons, dropdowns, tiles, cards). Pressed in means type or tick it (inputs, search, checkboxes, tab tracks). Field edges are soft; the green focus ring and red error ring are the only strong outlines.
+- **Shared controls, never browser defaults:** `Select`, `DatePicker`, `FilePicker`, `AmountInput`, `PasswordInput`, `ChoiceGroup`, `Checkbox`. Forms use `noValidate` with inline messages.
+- **Shared layout:** `CashEquation` (opening + cash in - expenses - handover), `FilterPanel`, `FormActions`, `PageSkeleton`.
+- **Feedback:** every save and failure raises a toast (`useErrorToast` for failures). Removing, deactivating or discarding asks first through `ConfirmActionDialog`.
+- **Colour:** red is for expenses, errors and destructive actions. A handover is a transfer, so it stays neutral. Text is 12px or larger in sentence case.
+- Browsers do not allow a custom dialog when a tab is closed, so the native unsaved-changes prompt remains there.

@@ -6,7 +6,6 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowLeft,
-  Bell,
   CalendarCheck2,
   CheckCheck,
   ChevronRight,
@@ -18,8 +17,8 @@ import {
   AmountDisplay,
   EmptyState,
   ErrorState,
-  LoadingState,
   PageHeader,
+  PageSkeleton,
   StatusBadge,
 } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +32,7 @@ import {
 import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { AdminNotificationDetailDialog } from "./admin-notification-detail-dialog";
+import { useErrorToast } from "@/hooks/use-error-toast";
 
 export function AdminNotificationsView() {
   const {
@@ -51,23 +51,18 @@ export function AdminNotificationsView() {
     markAllAsRead,
     reload,
   } = useAdminNotifications();
+  useErrorToast("Notifications not updated", actionError);
 
   if (isLoading && !overview) {
     return (
-      <div className="space-y-5" aria-label="Loading Notification Centre">
-        <PageHeader
-          title="Notification Centre"
-          description="Loading persistent Admin counter notifications..."
-        />
-        <LoadingState label="Loading Admin notifications" rows={4} />
-      </div>
+      <PageSkeleton kind="list" label="Loading notifications" />
     );
   }
 
   if (error && !overview) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Notification Centre" />
+        <PageHeader title="Notifications" />
         <ErrorState
           title="Unable to load notifications"
           description={error}
@@ -91,14 +86,14 @@ export function AdminNotificationsView() {
         >
           <Link href="/admin">
             <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Back to Dashboard</span>
+            <span>Back</span>
           </Link>
         </Button>
       </div>
 
       <PageHeader
-        title="Notification Centre"
-        description="Persistent informational alerts when Staff record counter expenses (no approval required)."
+        title="Notifications"
+        description="Expenses, closing counts and correction requests that need your attention."
         badge={
           <StatusBadge
             status={unreadCount > 0 ? "warning" : "active"}
@@ -147,11 +142,6 @@ export function AdminNotificationsView() {
             <TabsTrigger value="unread">Unread ({unreadCount})</TabsTrigger>
           </TabsList>
         </Tabs>
-
-        <span className="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
-          <Bell className="size-3.5" aria-hidden="true" />
-          <span>Unread count updates across navigation &amp; reload</span>
-        </span>
       </div>
 
       {visibleNotifications.length === 0 ? (
@@ -164,7 +154,7 @@ export function AdminNotificationsView() {
           description={
             filter === "unread"
               ? "All recorded expense alerts have been read."
-              : "Informational expense alerts will appear here immediately when Staff record expenses."
+              : "Alerts appear here when Staff record expenses or submit counts."
           }
           action={
             filter === "unread" && totalCount > 0 ? (
@@ -240,21 +230,21 @@ export function AdminNotificationsView() {
                           <span
                             className={cn(
                               "text-sm text-[var(--foreground)]",
-                              isUnread ? "font-bold" : "font-semibold"
+                              isUnread ? "font-semibold" : "font-semibold"
                             )}
                           >
                             {rowTitle}
                           </span>
                           <Badge
                             variant={isUnread ? "warning" : "neutral"}
-                            className="px-1.5 py-0.5 text-[10px]"
+                            className="px-1.5 py-0.5 text-xs"
                           >
                             {isUnread ? "Unread" : "Read"}
                           </Badge>
                           {item.categoryName ? (
                             <Badge
                               variant="outline"
-                              className="px-1.5 py-0.5 text-[10px]"
+                              className="px-1.5 py-0.5 text-xs"
                             >
                               {item.categoryName}
                             </Badge>
@@ -262,7 +252,7 @@ export function AdminNotificationsView() {
                           {item.hasReceipt ? (
                             <Badge
                               variant="outline"
-                              className="gap-1 px-1.5 py-0.5 text-[10px]"
+                              className="gap-1 px-1.5 py-0.5 text-xs"
                             >
                               <ImageIcon className="size-2.5" aria-hidden="true" />
                               <span>Receipt</span>
@@ -274,7 +264,7 @@ export function AdminNotificationsView() {
                           {isNonExpense ? item.message : (item.purpose ?? item.message)}
                         </p>
 
-                        <p className="truncate text-[11px] text-[var(--muted-foreground)]">
+                        <p className="truncate text-xs text-[var(--muted-foreground)]">
                           {item.actorName}
                           {item.departmentName ? ` · ${item.departmentName}` : ""}
                           {item.businessDate

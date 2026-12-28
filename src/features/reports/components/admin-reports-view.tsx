@@ -7,23 +7,23 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
+  FileText,
   Filter,
   Loader2,
   RotateCcw,
   SlidersHorizontal,
-  Sparkles,
 } from "lucide-react";
 import {
   ErrorState,
-  LoadingState,
   PageHeader,
-  StatusBadge,
+  PageSkeleton,
 } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
+import { ChoiceGroup } from "@/components/ui/choice-group";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -49,6 +49,7 @@ import type {
   ReportDetailLevel,
   ReportTransactionTypeFilter,
 } from "@/types";
+import { useErrorToast } from "@/hooks/use-error-toast";
 
 export function AdminReportsView() {
   const {
@@ -81,23 +82,14 @@ export function AdminReportsView() {
     generatePreview,
     downloadPdf,
   } = useAdminReports();
+  useErrorToast("Report not generated", previewError);
 
   const [filtersExpanded, setFiltersExpanded] = React.useState(false);
-  const [sectionsExpanded, setSectionsExpanded] = React.useState(true);
+  const [sectionsExpanded, setSectionsExpanded] = React.useState(false);
 
   if (optionsLoading) {
     return (
-      <div className="space-y-5">
-        <PageHeader
-          title="Reports"
-          description="Loading report presets, departments, categories, and ledger coverage..."
-        />
-        <Card>
-          <CardContent className="p-5 sm:p-6">
-            <LoadingState label="Loading Report Builder..." rows={4} />
-          </CardContent>
-        </Card>
-      </div>
+      <PageSkeleton kind="reports" label="Loading Reports" />
     );
   }
 
@@ -141,13 +133,7 @@ export function AdminReportsView() {
     <div className="space-y-6">
       <PageHeader
         title="Reports"
-        description="Build correction-aware financial reports across the shared physical counter and export print-friendly A4 PDFs."
-        badge={
-          <StatusBadge
-            status="demo"
-            label={`IST · ${formatBusinessDate(options.currentBusinessDate)}`}
-          />
-        }
+        description="Choose a report and dates, check the preview, then download the PDF."
         actions={
           <Button
             type="button"
@@ -169,52 +155,22 @@ export function AdminReportsView() {
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Label className="text-sm font-semibold">
-                1. Report Type Preset
+                Report
               </Label>
-              <Badge variant="neutral">{activePreset.label}</Badge>
             </div>
 
-            <div
-              role="radiogroup"
+            <ChoiceGroup
               aria-label="Report presets"
-              className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5"
-            >
-              {REPORT_PRESETS.map((preset) => {
-                const isSelected = configuration.reportType === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={isSelected}
-                    data-testid={`report-preset-${preset.id}`}
-                    onClick={() => selectPreset(preset.id)}
-                    className={cn(
-                      "flex min-h-12 cursor-pointer flex-col items-start justify-between gap-1 rounded-[12px] px-3 py-2.5 text-left transition-[box-shadow,border-color,background-color] duration-150",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
-                      isSelected
-                        ? "border-2 border-[var(--primary)] bg-[#287653]/10 text-[var(--foreground)] shadow-[var(--shadow-selected)]"
-                        : "border border-white/60 bg-[var(--surface)] text-[var(--foreground-secondary)] shadow-[var(--shadow-raised-sm)] hover:text-[var(--foreground)] hover:shadow-[var(--shadow-raised)]"
-                    )}
-                  >
-                    <span className="flex w-full items-center justify-between gap-1.5">
-                      <span className="text-xs font-semibold leading-snug">
-                        {preset.shortLabel}
-                      </span>
-                      {isSelected ? (
-                        <Check
-                          className="size-3.5 shrink-0 text-[var(--primary)]"
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                    </span>
-                    <span className="line-clamp-1 text-[10px] text-[var(--muted-foreground)]">
-                      {preset.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+              className="sm:grid-cols-3 lg:grid-cols-5"
+              value={configuration.reportType}
+              onValueChange={(id) => selectPreset(id as typeof configuration.reportType)}
+              choices={REPORT_PRESETS.map((preset) => ({
+                value: preset.id,
+                label: preset.shortLabel,
+                note: preset.label,
+                testId: `report-preset-${preset.id}`,
+              }))}
+            />
 
             <p className="text-xs text-[var(--foreground-secondary)]">
               {activePreset.description}
@@ -224,11 +180,11 @@ export function AdminReportsView() {
           <Separator />
 
           {/* 2. Date Range & Detail Level */}
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-5 xl:grid-cols-[auto_1fr]">
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Label className="text-sm font-semibold">
-                  2. Reporting Period (IST)
+                  Dates (IST)
                 </Label>
                 {resolvedPreviewRange.ok ? (
                   <span className="text-xs font-medium text-[var(--primary)]">
@@ -260,43 +216,41 @@ export function AdminReportsView() {
                     <Label htmlFor="report-from-date" required>
                       From Date (IST)
                     </Label>
-                    <Input
-                      id="report-from-date"
-                      type="date"
+                    <DatePicker
+                  id="report-from-date"
                       max={options.currentBusinessDate}
                       value={configuration.dateRange.fromDate ?? ""}
-                      onChange={(e) =>
+                      onValueChange={(next) =>
                         setCustomDates(
-                          e.target.value,
+                          next,
                           configuration.dateRange.toDate ?? ""
                         )
                       }
-                    />
+                />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="report-to-date" required>
                       To Date (IST)
                     </Label>
-                    <Input
-                      id="report-to-date"
-                      type="date"
+                    <DatePicker
+                  id="report-to-date"
                       max={options.currentBusinessDate}
                       value={configuration.dateRange.toDate ?? ""}
-                      onChange={(e) =>
+                      onValueChange={(next) =>
                         setCustomDates(
                           configuration.dateRange.fromDate ?? "",
-                          e.target.value
+                          next
                         )
                       }
-                    />
+                />
                   </div>
                 </div>
               ) : null}
             </div>
 
             <div className="space-y-2.5">
-              <Label className="text-sm font-semibold">
-                3. Report Detail Level
+              <Label className="flex min-h-5 text-sm font-semibold">
+                Detail
               </Label>
               <Tabs filter
                 value={configuration.detailLevel}
@@ -324,7 +278,7 @@ export function AdminReportsView() {
 
           <Separator />
 
-          {/* 4. Advanced Filters */}
+          {/* Advanced Filters */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
@@ -334,13 +288,13 @@ export function AdminReportsView() {
                 className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] px-2 text-sm font-semibold text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
               >
                 <Filter className="size-4 text-[var(--primary)]" aria-hidden="true" />
-                <span>4. Advanced Filters</span>
+                <span>Advanced Filters</span>
                 {activeFilterCount > 0 ? (
-                  <Badge variant="success" className="text-[10px]">
+                  <Badge variant="success" className="text-xs">
                     {activeFilterCount} Active
                   </Badge>
                 ) : (
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-xs">
                     All Data
                   </Badge>
                 )}
@@ -463,7 +417,7 @@ export function AdminReportsView() {
                     {filterNotice}
                   </p>
                 ) : (
-                  <p className="text-[11px] text-[var(--muted-foreground)]">
+                  <p className="text-xs text-[var(--muted-foreground)]">
                     Filters refine activity totals, breakdowns, and detailed
                     rows without redefining the global shared cash balance.
                   </p>
@@ -472,9 +426,7 @@ export function AdminReportsView() {
             ) : null}
           </div>
 
-          <Separator />
-
-          {/* 5. Configurable Report Sections */}
+          {/* Customise sections */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
@@ -487,8 +439,8 @@ export function AdminReportsView() {
                   className="size-4 text-[var(--primary)]"
                   aria-hidden="true"
                 />
-                <span>5. Configurable Report Sections</span>
-                <Badge variant="neutral" className="text-[10px]">
+                <span>Customise sections</span>
+                <Badge variant="neutral" className="text-xs">
                   {configuration.selectedSections.length} Selected
                 </Badge>
                 {sectionsExpanded ? (
@@ -498,7 +450,7 @@ export function AdminReportsView() {
                 )}
               </button>
 
-              <div className="flex flex-wrap gap-2">
+              <div className={cn("flex flex-wrap gap-2", !sectionsExpanded && "hidden")}>
                 <Button
                   type="button"
                   variant="secondary"
@@ -527,7 +479,7 @@ export function AdminReportsView() {
               </div>
             </div>
 
-            {sectionsExpanded ? (
+            <div hidden={!sectionsExpanded}>
               <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {REPORT_SECTION_DEFINITIONS.map((section) => {
                   const checked = configuration.selectedSections.includes(
@@ -555,12 +507,12 @@ export function AdminReportsView() {
                         <span className="flex flex-wrap items-center gap-1.5 font-semibold text-[var(--foreground)]">
                           <span>{section.label}</span>
                           {section.kind === "detail" ? (
-                            <Badge variant="outline" className="text-[9px]">
+                            <Badge variant="outline" className="text-xs">
                               Detail
                             </Badge>
                           ) : null}
                         </span>
-                        <span className="block text-[11px] leading-snug text-[var(--muted-foreground)]">
+                        <span className="block text-xs leading-snug text-[var(--muted-foreground)]">
                           {section.description}
                         </span>
                       </span>
@@ -568,7 +520,7 @@ export function AdminReportsView() {
                   );
                 })}
               </div>
-            ) : null}
+            </div>
           </div>
 
           <Separator />
@@ -639,7 +591,7 @@ export function AdminReportsView() {
                 {previewLoading ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Sparkles className="size-4" aria-hidden="true" />
+                  <FileText className="size-4" aria-hidden="true" />
                 )}
                 <span>
                   {previewLoading ? "Generating Preview..." : "Generate Preview"}
@@ -673,7 +625,7 @@ export function AdminReportsView() {
                 ? `PDF filename: ${previewState.report.suggestedFileName}`
                 : isPreviewStale
                   ? "Regenerate preview to enable PDF download."
-                  : "Generate a data-driven preview before downloading PDF."}
+                  : "Generate a preview first."}
             </p>
           </div>
         </CardContent>

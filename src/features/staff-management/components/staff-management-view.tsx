@@ -5,16 +5,13 @@ import {
   KeyRound,
   Pencil,
   Plus,
-  ShieldCheck,
-  UserCheck,
   Users,
-  UserX,
 } from "lucide-react";
 import {
   EmptyState,
   ErrorState,
-  LoadingState,
   PageHeader,
+  SkeletonRows,
 } from "@/components/shared";
 import {
   Avatar,
@@ -85,7 +82,11 @@ export function StaffManagementView() {
       <div className="space-y-6">
         <PageHeader
           title="Staff & Access Management"
-          description="Admin-controlled Staff account directory, department assignments, category permissions, and mock credential resets."
+          description={`Add people, choose what they can record, and reset passwords.${
+            workspace
+              ? ` ${workspace.totalStaffCount} staff: ${workspace.activeStaffCount} active, ${workspace.inactiveStaffCount} inactive.`
+              : ""
+          }`}
           actions={
             <Button
               type="button"
@@ -101,7 +102,7 @@ export function StaffManagementView() {
         />
 
         {isLoading ? (
-          <LoadingState label="Loading Staff directory..." rows={4} />
+          <Card role="status" aria-label="Loading Staff"><CardContent className="p-2 sm:p-3"><SkeletonRows rows={4} /></CardContent></Card>
         ) : error ? (
           <ErrorState
             title="Unable to load Staff directory"
@@ -110,71 +111,6 @@ export function StaffManagementView() {
           />
         ) : workspace ? (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Card>
-                <CardContent className="flex items-center justify-between p-5">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[var(--foreground-muted)]">
-                      Total Staff Accounts
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-[var(--foreground)]">
-                      {workspace.totalStaffCount}
-                    </p>
-                  </div>
-                  <div className="flex size-11 items-center justify-center rounded-[16px] bg-[var(--background)] text-[var(--primary)] shadow-[var(--shadow-inset-sm)]">
-                    <Users className="size-5" aria-hidden="true" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="flex items-center justify-between p-5">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[var(--foreground-muted)]">
-                      Active Staff
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-[var(--primary)]">
-                      {workspace.activeStaffCount}
-                    </p>
-                  </div>
-                  <div className="flex size-11 items-center justify-center rounded-[16px] bg-[var(--background)] text-[var(--primary)] shadow-[var(--shadow-inset-sm)]">
-                    <UserCheck className="size-5" aria-hidden="true" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="flex items-center justify-between p-5">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[var(--foreground-muted)]">
-                      Inactive Staff
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-[var(--foreground)]">
-                      {workspace.inactiveStaffCount}
-                    </p>
-                  </div>
-                  <div className="flex size-11 items-center justify-center rounded-[16px] bg-[var(--background)] text-[var(--foreground-muted)] shadow-[var(--shadow-inset-sm)]">
-                    <UserX className="size-5" aria-hidden="true" />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="flex items-start gap-3 rounded-[20px] border border-white/60 bg-[var(--surface)] px-4 py-3 text-xs text-[var(--foreground-muted)] shadow-[var(--shadow-raised-sm)]">
-              <ShieldCheck
-                className="mt-0.5 size-4 shrink-0 text-[var(--primary)]"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="font-semibold text-[var(--foreground)]">
-                  Closed Admin-Managed Access Policy (Provisional Scale Note)
-                </p>
-                <p className="mt-0.5 leading-relaxed">
-                  {workspace.provisionalAccountScaleLimitNote} Single Owner / Admin access cannot be granted or modified here, and passwords are never displayed or logged.
-                </p>
-              </div>
-            </div>
-
             <Card>
               <CardContent className="space-y-4 p-4 sm:p-5">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
@@ -183,7 +119,7 @@ export function StaffManagementView() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onClear={() => setSearchQuery("")}
-                      placeholder="Search Staff name or @username..."
+                      placeholder="Search name or username"
                       aria-label="Search Staff accounts"
                     />
                   </div>
@@ -255,7 +191,7 @@ export function StaffManagementView() {
                 ) : (
                   <>
                     {/* Mobile / Tablet Stacked Cards */}
-                    <div className="space-y-3 lg:hidden">
+                    <div className="space-y-3 xl:hidden">
                       {filteredStaff.map((staff) => (
                         <div
                           key={staff.id}
@@ -270,7 +206,7 @@ export function StaffManagementView() {
                                 <p className="truncate text-sm font-semibold text-[var(--foreground)]">
                                   {staff.name}
                                 </p>
-                                <p className="truncate text-xs text-[var(--foreground-muted)]">
+                                <p className="truncate text-xs text-[var(--muted-foreground)]">
                                   @{staff.username} · {staff.departmentName}
                                 </p>
                               </div>
@@ -296,9 +232,9 @@ export function StaffManagementView() {
                             )}
                           </div>
 
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--foreground-muted)]">
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
                             <span>
-                              {staff.historicalTransactionCount} historical transaction(s)
+                              {staff.historicalTransactionCount} entries
                             </span>
                             {staff.updatedAt ? (
                               <span>Updated {formatDateTimeIST(staff.updatedAt)}</span>
@@ -352,14 +288,14 @@ export function StaffManagementView() {
                     </div>
 
                     {/* Desktop Table */}
-                    <div className="hidden overflow-x-auto lg:block">
+                    <div className="hidden xl:block">
                       <table className="w-full border-separate border-spacing-y-2 text-left text-sm">
                         <thead>
-                          <tr className="text-xs font-semibold uppercase tracking-[0.04em] text-[var(--foreground-muted)]">
+                          <tr className="text-xs font-semibold text-[var(--muted-foreground)]">
                             <th className="px-3 py-2">Staff Member</th>
                             <th className="px-3 py-2">Department</th>
                             <th className="px-3 py-2">Assigned Categories</th>
-                            <th className="px-3 py-2">Status &amp; Audit</th>
+                            <th className="px-3 py-2">Status</th>
                             <th className="px-3 py-2 text-right">Actions</th>
                           </tr>
                         </thead>
@@ -369,7 +305,7 @@ export function StaffManagementView() {
                               key={staff.id}
                               className="rounded-[18px] bg-[var(--surface)] shadow-[var(--shadow-raised-sm)]"
                             >
-                              <td className="rounded-l-[18px] px-3 py-3 align-top">
+                              <td className="rounded-l-[18px] px-3 py-3 align-middle">
                                 <div className="flex items-center gap-3">
                                   <Avatar>
                                     <AvatarFallback>
@@ -380,21 +316,21 @@ export function StaffManagementView() {
                                     <p className="font-semibold text-[var(--foreground)]">
                                       {staff.name}
                                     </p>
-                                    <p className="text-xs text-[var(--foreground-muted)]">
+                                    <p className="text-xs text-[var(--muted-foreground)]">
                                       @{staff.username}
                                     </p>
                                   </div>
                                 </div>
                               </td>
-                              <td className="px-3 py-3 align-top">
+                              <td className="px-3 py-3 align-middle">
                                 <span className="font-medium text-[var(--foreground)]">
                                   {staff.departmentName}
                                 </span>
-                                <p className="mt-0.5 text-xs text-[var(--foreground-muted)]">
-                                  {staff.historicalTransactionCount} historical entries
+                                <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+                                  {staff.historicalTransactionCount} entries
                                 </p>
                               </td>
-                              <td className="px-3 py-3 align-top">
+                              <td className="px-3 py-3 align-middle">
                                 <div className="flex max-w-[300px] flex-wrap gap-1.5">
                                   {staff.assignedCategories.length === 0 ? (
                                     <Badge variant="warning">
@@ -413,20 +349,20 @@ export function StaffManagementView() {
                                   )}
                                 </div>
                               </td>
-                              <td className="px-3 py-3 align-top">
+                              <td className="px-3 py-3 align-middle">
                                 <Badge variant={staff.active ? "success" : "destructive"}>
                                   {staff.active ? "Active" : "Inactive"}
                                 </Badge>
-                                <p className="mt-1 text-[11px] text-[var(--foreground-muted)]">
+                                <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                                   {staff.updatedAt
                                     ? `Updated ${formatDateTimeIST(staff.updatedAt)}`
                                     : staff.createdAt
                                       ? `Created ${formatDateTimeIST(staff.createdAt)}`
-                                      : "Initial seed account"}
+                                      : "Original account"}
                                 </p>
                               </td>
                               <td className="rounded-r-[18px] px-3 py-3 text-right align-top">
-                                <div className="inline-flex flex-wrap justify-end gap-2">
+                                <div className="inline-flex justify-end gap-2">
                                   <Button
                                     type="button"
                                     variant="secondary"

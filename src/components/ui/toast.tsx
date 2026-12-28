@@ -10,19 +10,19 @@ const VARIANT_STYLES: Record<
   { container: string; icon: React.ComponentType<{ className?: string }> }
 > = {
   default: {
-    container: "border-white/60 bg-[var(--surface)] text-[var(--foreground)]",
+    container: "border-white/60 bg-[var(--card)] text-[var(--foreground)]",
     icon: Info,
   },
   success: {
-    container: "border-[#1F6D47]/30 bg-[#E2EDE8] text-[var(--foreground)]",
+    container: "border-[#1F6D47]/30 bg-[var(--success-soft)] text-[var(--foreground)]",
     icon: CheckCircle2,
   },
   warning: {
-    container: "border-[#855312]/30 bg-[#EFEAE0] text-[var(--foreground)]",
+    container: "border-[#855312]/30 bg-[var(--warning-soft)] text-[var(--foreground)]",
     icon: AlertTriangle,
   },
   destructive: {
-    container: "border-[#B64336]/30 bg-[#F0E4E3] text-[var(--foreground)]",
+    container: "border-[#B64336]/30 bg-[var(--destructive-soft)] text-[var(--foreground)]",
     icon: XCircle,
   },
 };
@@ -41,7 +41,7 @@ export function Toaster() {
   React.useEffect(() => {
     if (toasts.length === 0) return;
     const timers = toasts.map((item) =>
-      window.setTimeout(() => dismissToast(item.id), 3000)
+      window.setTimeout(() => dismissToast(item.id), 5000)
     );
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [toasts, dismissToast]);
@@ -84,7 +84,7 @@ export function Toaster() {
               type="button"
               onClick={() => dismissToast(item.id)}
               aria-label="Dismiss notification"
-              className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--foreground-secondary)] hover:bg-black/5 hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+              className="inline-flex size-11 -my-2 -mr-2 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--foreground-secondary)] hover:bg-black/5 hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
             >
               <X className="size-4" aria-hidden="true" />
             </button>

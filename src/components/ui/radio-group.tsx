@@ -26,7 +26,7 @@ export function RadioGroupItem({
       data-slot="radio-group-item"
       className={cn(
         "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full",
-        "bg-[var(--surface)] border border-white/60 shadow-[var(--shadow-raised-sm)]",
+        "bg-[var(--surface)] border border-[var(--border-strong)]/35 shadow-[var(--shadow-recessed-sm)]",
         "transition-[box-shadow,border-color] duration-150 ease-out",
         "data-[state=checked]:border-[var(--primary)]/50 data-[state=checked]:shadow-[var(--shadow-recessed-sm)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]",

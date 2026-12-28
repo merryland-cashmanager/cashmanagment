@@ -19,9 +19,9 @@ const cardVariants = cva(
       },
       tone: {
         neutral: "",
-        success: "bg-[#E2EDE8] border-[#1F6D47]/25",
-        warning: "bg-[#EFEAE0] border-[#855312]/25",
-        destructive: "bg-[#F0E4E3] border-[#B64336]/25",
+        success: "bg-[var(--success-soft)] border-[#1F6D47]/25",
+        warning: "bg-[var(--warning-soft)] border-[#855312]/25",
+        destructive: "bg-[var(--destructive-soft)] border-[#B64336]/25",
         info: "bg-[#E2EBE8] border-[#287653]/25",
       },
     },

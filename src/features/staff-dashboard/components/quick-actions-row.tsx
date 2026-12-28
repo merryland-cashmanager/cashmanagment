@@ -24,7 +24,7 @@ export function QuickActionsRow({
 
   return (
     <section aria-label="Quick actions" className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3">
         {isBlocked ? (
           <Button
             type="button"
@@ -77,7 +77,7 @@ export function QuickActionsRow({
           size="lg"
           disabled
           aria-describedby="staff-handover-policy-note"
-          className="w-full"
+          className="col-span-2 w-full"
         >
           <HandCoins className="size-4" aria-hidden="true" />
           <span>Handover (Admin Only)</span>

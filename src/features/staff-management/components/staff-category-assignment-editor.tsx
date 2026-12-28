@@ -79,7 +79,7 @@ export function StaffCategoryAssignmentEditor({
 
   if (activeDeptCategories.length === 0) {
     return (
-      <div className="rounded-[18px] bg-[var(--background)] px-4 py-3 text-sm text-[var(--foreground-muted)] shadow-[var(--shadow-inset-sm)]">
+      <div className="rounded-[18px] bg-[var(--background)] px-4 py-3 text-sm text-[var(--muted-foreground)] shadow-[var(--shadow-recessed-sm)]">
         No active categories are currently enabled in this department.
       </div>
     );
@@ -112,7 +112,7 @@ export function StaffCategoryAssignmentEditor({
                     <Badge variant="warning">Provisional</Badge>
                   ) : null}
                 </div>
-                <p className="mt-0.5 text-xs text-[var(--foreground-muted)]">
+                <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
                   Permitted usage:{" "}
                   {allowsCashIn && allowsExpense
                     ? "Cash In & Expense"
@@ -173,13 +173,13 @@ export function StaffCategoryAssignmentEditor({
       </div>
 
       {assignments.length === 0 ? (
-        <p className="rounded-[14px] bg-[var(--warning-tint)] px-3.5 py-2.5 text-xs text-[var(--foreground)]">
+        <p className="rounded-[14px] bg-[var(--warning-soft)] px-3.5 py-2.5 text-xs text-[var(--foreground)]">
           No active categories selected yet. This Staff member will see an unavailable category notice until at least one active category is assigned.
         </p>
       ) : null}
 
       {inactiveSameDept.length > 0 ? (
-        <div className="rounded-[16px] bg-[var(--background)] px-3.5 py-2.5 text-xs text-[var(--foreground-muted)] shadow-[var(--shadow-inset-sm)]">
+        <div className="rounded-[16px] bg-[var(--background)] px-3.5 py-2.5 text-xs text-[var(--muted-foreground)] shadow-[var(--shadow-recessed-sm)]">
           <span className="font-semibold text-[var(--foreground)]">
             Dormant inactive assignments preserved:{" "}
           </span>

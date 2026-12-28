@@ -39,8 +39,7 @@ export function CategoryBreakdownSection({
       className="space-y-3"
     >
       <SectionHeader
-        title="Category Breakdown"
-        description="Current-day collections and expenses by category; consolidated sales counts stay distinct from ledger entry counts."
+        title="Categories today"
         actions={
           <Tabs filter
             value={mode}
@@ -76,27 +75,24 @@ export function CategoryBreakdownSection({
                 return (
                   <div
                     key={cat.categoryId}
-                    className="flex flex-col gap-2 py-3 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1"
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-sm font-semibold text-[var(--foreground)]">
                           {cat.categoryName}
                         </span>
-                        <Badge variant="neutral" className="text-[10px]">
-                          {cat.departmentName}
-                        </Badge>
                         {cat.isProvisional ? (
-                          <Badge variant="warning" className="text-[10px]">
+                          <Badge variant="warning" className="text-xs">
                             Provisional
                           </Badge>
                         ) : null}
                       </div>
                       <p className="text-xs text-[var(--muted-foreground)]">
-                        {entryCount}{" "}
-                        {entryCount === 1 ? "ledger entry" : "ledger entries"}
+                        {cat.departmentName} · {entryCount}{" "}
+                        {entryCount === 1 ? "entry" : "entries"}
                         {mode === "cash_in" && cat.consolidatedSalesCount > 0
-                          ? ` · ${cat.consolidatedSalesCount} consolidated batch receipts`
+                          ? ` · ${cat.consolidatedSalesCount} sales in batch`
                           : ""}
                       </p>
                     </div>

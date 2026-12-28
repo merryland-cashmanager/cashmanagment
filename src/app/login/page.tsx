@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   AlertCircle,
-  Eye,
-  EyeOff,
   Loader2,
   LogIn,
   Wallet,
@@ -15,6 +13,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { getDefaultRouteForUser } from "@/lib/permissions";
 import { signInSchema, type SignInFormValues } from "@/schemas";
@@ -30,7 +29,6 @@ export default function LoginPage() {
   const signIn = useSessionStore((state) => state.signIn);
   const clearError = useSessionStore((state) => state.clearError);
 
-  const [showPassword, setShowPassword] = React.useState(false);
 
   const {
     register,
@@ -155,10 +153,8 @@ export default function LoginPage() {
                 <Label htmlFor="login-password" required>
                   Password
                 </Label>
-                <div className="relative">
-                  <Input
+                <PasswordInput
                     id="login-password"
-                    type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="Enter your password"
                     disabled={submitting}
@@ -166,24 +162,8 @@ export default function LoginPage() {
                     aria-describedby={
                       errors.password ? "login-password-error" : undefined
                     }
-                    className="pr-12"
                     {...passwordField}
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    aria-pressed={showPassword}
-                    disabled={submitting}
-                    className="absolute top-1/2 right-1.5 inline-flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[10px] text-[var(--foreground-secondary)] transition-colors hover:bg-black/5 hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:pointer-events-none disabled:opacity-50"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="size-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="size-4" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
                 {errors.password ? (
                   <p
                     id="login-password-error"

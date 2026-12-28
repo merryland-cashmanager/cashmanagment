@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Eye, EyeOff, KeyRound, UserCheck, UserX } from "lucide-react";
+import { KeyRound, UserCheck, UserX } from "lucide-react";
 import { ConfirmActionDialog } from "@/components/shared";
 import {
   Badge,
@@ -15,6 +15,7 @@ import {
   DialogTitle,
   Input,
   Label,
+  PasswordInput,
   Select,
   SelectContent,
   SelectItem,
@@ -63,31 +64,34 @@ export function CreateStaffDialog({
   const [username, setUsername] = React.useState("");
   const [initialPassword, setInitialPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
-  const [showInitialPassword, setShowInitialPassword] = React.useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
   const [departmentId, setDepartmentId] = React.useState(defaultDeptId);
   const [assignments, setAssignments] = React.useState<StaffCategoryAssignment[]>([]);
   const [active, setActive] = React.useState(true);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [discardOpen, setDiscardOpen] = React.useState(false);
 
   const resetForm = React.useCallback(() => {
     setName("");
     setUsername("");
     setInitialPassword("");
     setConfirmPassword("");
-    setShowInitialPassword(false);
-    setShowConfirmPassword(false);
     setDepartmentId(departments[0]?.id ?? "dept_wellness");
     setAssignments([]);
     setActive(true);
     setErrorMessage(null);
   }, [departments]);
 
+  const hasInput = Boolean(name || username || initialPassword || confirmPassword || assignments.length);
+
+  const close = () => {
+    resetForm();
+    onOpenChange(false);
+  };
+
   const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      resetForm();
-    }
-    onOpenChange(nextOpen);
+    if (nextOpen) onOpenChange(true);
+    else if (hasInput) setDiscardOpen(true);
+    else close();
   };
 
   const handleDepartmentChange = (nextDeptId: string) => {
@@ -125,15 +129,15 @@ export function CreateStaffDialog({
         <DialogHeader>
           <DialogTitle>Create Staff Account</DialogTitle>
           <DialogDescription>
-            Provision a fixed-role Staff account with explicit department and category access. Share initial credentials directly with the Staff member outside CashTrack.
+            Set a username, a first password and what they can record. Share the password with them yourself.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleFormSubmit} className="mt-2 space-y-4">
+        <form onSubmit={handleFormSubmit} noValidate className="mt-4 space-y-4">
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-[16px] bg-[var(--danger-tint)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]"
+              className="rounded-[16px] bg-[var(--destructive-soft)] px-4 py-3 text-sm font-medium text-[var(--destructive)]"
             >
               {errorMessage}
             </div>
@@ -164,7 +168,7 @@ export function CreateStaffDialog({
                 autoCorrect="off"
                 required
               />
-              <p className="text-[11px] text-[var(--foreground-muted)]">
+              <p className="text-xs text-[var(--muted-foreground)]">
                 3–32 chars (letters, numbers, _, -, .). Case-insensitive uniqueness.
               </p>
             </div>
@@ -173,58 +177,28 @@ export function CreateStaffDialog({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="create-staff-password">Initial Password</Label>
-              <div className="relative">
-                <Input
+              <PasswordInput
                   id="create-staff-password"
-                  type={showInitialPassword ? "text" : "password"}
+                  toggleLabel="initial password"
                   value={initialPassword}
                   onChange={(e) => setInitialPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="pr-12"
                   autoComplete="new-password"
                   required
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowInitialPassword((v) => !v)}
-                  className="absolute inset-y-0 right-1 my-auto inline-flex size-10 items-center justify-center rounded-[10px] text-[var(--foreground-muted)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-                  aria-label={showInitialPassword ? "Hide initial password" : "Show initial password"}
-                >
-                  {showInitialPassword ? (
-                    <EyeOff className="size-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="size-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="create-staff-confirm-password">Confirm Initial Password</Label>
-              <div className="relative">
-                <Input
+              <PasswordInput
                   id="create-staff-confirm-password"
-                  type={showConfirmPassword ? "text" : "password"}
+                  toggleLabel="confirm password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
-                  className="pr-12"
                   autoComplete="new-password"
                   required
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword((v) => !v)}
-                  className="absolute inset-y-0 right-1 my-auto inline-flex size-10 items-center justify-center rounded-[10px] text-[var(--foreground-muted)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff className="size-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="size-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
             </div>
           </div>
 
@@ -252,7 +226,7 @@ export function CreateStaffDialog({
                 <p className="text-sm font-medium text-[var(--foreground)]">
                   Account Active
                 </p>
-                <p className="text-[11px] text-[var(--foreground-muted)]">
+                <p className="text-xs text-[var(--muted-foreground)]">
                   Fixed Role: Staff (counter access only)
                 </p>
               </div>
@@ -296,6 +270,16 @@ export function CreateStaffDialog({
           </DialogFooter>
         </form>
       </DialogContent>
+      <ConfirmActionDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title="Discard this new Staff account?"
+        description="What you have typed will be lost."
+        confirmLabel="Discard"
+        cancelLabel="Keep editing"
+        destructive
+        onConfirm={close}
+      />
     </Dialog>
   );
 }
@@ -397,11 +381,11 @@ export function EditStaffDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="mt-2 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-[16px] bg-[var(--danger-tint)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]"
+              className="rounded-[16px] bg-[var(--destructive-soft)] px-4 py-3 text-sm font-medium text-[var(--destructive)]"
             >
               {errorMessage}
             </div>
@@ -431,7 +415,7 @@ export function EditStaffDialog({
                 required
               />
               {username.trim() !== staff.username ? (
-                <p className="text-[11px] font-medium text-[var(--warning)]">
+                <p className="text-xs font-medium text-[var(--warning)]">
                   Changing username invalidates active Staff sessions on next verification.
                 </p>
               ) : null}
@@ -457,9 +441,9 @@ export function EditStaffDialog({
           </div>
 
           {departmentChanged ? (
-            <div className="rounded-[18px] bg-[var(--warning-tint)] px-4 py-3 text-sm text-[var(--foreground)]">
+            <div className="rounded-[18px] bg-[var(--warning-soft)] px-4 py-3 text-sm text-[var(--foreground)]">
               <p className="font-semibold">Department Reassignment Warning</p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--foreground-muted)]">
+              <p className="mt-1 text-xs leading-relaxed text-[var(--muted-foreground)]">
                 Switching from <strong>{previousDeptName}</strong> to{" "}
                 <strong>{nextDeptName}</strong> removes previous department category access, invalidates active Staff sessions, and preserves historical {previousDeptName} transaction ownership.
               </p>
@@ -533,16 +517,12 @@ export function ResetStaffPasswordDialog({
 }: ResetStaffPasswordDialogProps) {
   const [newPassword, setNewPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
-  const [showNewPassword, setShowNewPassword] = React.useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
   const [confirmed, setConfirmed] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
   const resetInputs = React.useCallback(() => {
     setNewPassword("");
     setConfirmPassword("");
-    setShowNewPassword(false);
-    setShowConfirmPassword(false);
     setConfirmed(false);
     setErrorMessage(null);
   }, []);
@@ -587,10 +567,10 @@ export function ResetStaffPasswordDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="mt-2 space-y-4">
-          <div className="rounded-[16px] bg-[var(--background)] px-4 py-3 text-sm shadow-[var(--shadow-inset-sm)]">
+        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
+          <div className="rounded-[16px] bg-[var(--background)] px-4 py-3 text-sm shadow-[var(--shadow-recessed-sm)]">
             <p className="font-semibold text-[var(--foreground)]">{staff.name}</p>
-            <p className="text-xs text-[var(--foreground-muted)]">
+            <p className="text-xs text-[var(--muted-foreground)]">
               Username: @{staff.username} · {staff.departmentName}
             </p>
           </div>
@@ -598,7 +578,7 @@ export function ResetStaffPasswordDialog({
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-[16px] bg-[var(--danger-tint)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]"
+              className="rounded-[16px] bg-[var(--destructive-soft)] px-4 py-3 text-sm font-medium text-[var(--destructive)]"
             >
               {errorMessage}
             </div>
@@ -606,61 +586,31 @@ export function ResetStaffPasswordDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="reset-new-password">New Password</Label>
-            <div className="relative">
-              <Input
+            <PasswordInput
                 id="reset-new-password"
-                type={showNewPassword ? "text" : "password"}
+                toggleLabel="new password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="pr-12"
                 autoComplete="new-password"
                 required
               />
-              <button
-                type="button"
-                onClick={() => setShowNewPassword((v) => !v)}
-                className="absolute inset-y-0 right-1 my-auto inline-flex size-10 items-center justify-center rounded-[10px] text-[var(--foreground-muted)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-                aria-label={showNewPassword ? "Hide new password" : "Show new password"}
-              >
-                {showNewPassword ? (
-                  <EyeOff className="size-4" aria-hidden="true" />
-                ) : (
-                  <Eye className="size-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="reset-confirm-password">Confirm New Password</Label>
-            <div className="relative">
-              <Input
+            <PasswordInput
                 id="reset-confirm-password"
-                type={showConfirmPassword ? "text" : "password"}
+                toggleLabel="confirmation password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter new password"
-                className="pr-12"
                 autoComplete="new-password"
                 required
               />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword((v) => !v)}
-                className="absolute inset-y-0 right-1 my-auto inline-flex size-10 items-center justify-center rounded-[10px] text-[var(--foreground-muted)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-                aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}
-              >
-                {showConfirmPassword ? (
-                  <EyeOff className="size-4" aria-hidden="true" />
-                ) : (
-                  <Eye className="size-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
           </div>
 
-          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[16px] bg-[var(--warning-tint)] px-3.5 py-2.5 text-xs font-medium text-[var(--foreground)]">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[16px] bg-[var(--warning-soft)] px-3.5 py-2.5 text-xs font-medium text-[var(--foreground)]">
             <Checkbox
               checked={confirmed}
               onCheckedChange={(val) => setConfirmed(val === true)}
@@ -731,27 +681,27 @@ export function StaffDetailDialog({
             </Badge>
             <Badge variant="outline">{staff.departmentName}</Badge>
             <Badge variant="outline">
-              {staff.historicalTransactionCount} Recorded Tx
+              {staff.historicalTransactionCount} entries
             </Badge>
           </div>
 
-          <div className="grid grid-cols-1 gap-2 rounded-[18px] bg-[var(--background)] px-4 py-3 text-xs shadow-[var(--shadow-inset-sm)] sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 rounded-[18px] bg-[var(--background)] px-4 py-3 text-xs shadow-[var(--shadow-recessed-sm)] sm:grid-cols-2">
             <div>
-              <p className="text-[var(--foreground-muted)]">User ID</p>
+              <p className="text-[var(--muted-foreground)]">User ID</p>
               <p className="font-mono font-medium text-[var(--foreground)]">{staff.id}</p>
             </div>
             <div>
-              <p className="text-[var(--foreground-muted)]">Session Revision</p>
+              <p className="text-[var(--muted-foreground)]">Session Revision</p>
               <p className="font-medium text-[var(--foreground)]">v{staff.sessionVersion}</p>
             </div>
             <div>
-              <p className="text-[var(--foreground-muted)]">Created</p>
+              <p className="text-[var(--muted-foreground)]">Created</p>
               <p className="font-medium text-[var(--foreground)]">
-                {staff.createdAt ? formatDateTimeIST(staff.createdAt) : "Initial clinic seed account"}
+                {staff.createdAt ? formatDateTimeIST(staff.createdAt) : "Original account"}
               </p>
             </div>
             <div>
-              <p className="text-[var(--foreground-muted)]">Last Updated</p>
+              <p className="text-[var(--muted-foreground)]">Last Updated</p>
               <p className="font-medium text-[var(--foreground)]">
                 {staff.updatedAt ? formatDateTimeIST(staff.updatedAt) : "Not modified"}
               </p>
@@ -759,11 +709,11 @@ export function StaffDetailDialog({
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[var(--foreground-muted)]">
+            <p className="text-xs font-semibold text-[var(--muted-foreground)]">
               Assigned Categories
             </p>
             {staff.assignedCategories.length === 0 ? (
-              <p className="rounded-[14px] bg-[var(--warning-tint)] px-3 py-2 text-xs text-[var(--foreground)]">
+              <p className="rounded-[14px] bg-[var(--warning-soft)] px-3 py-2 text-xs text-[var(--foreground)]">
                 No categories currently assigned.
               </p>
             ) : (
@@ -775,9 +725,9 @@ export function StaffDetailDialog({
                   >
                     <span>{cat.name}</span>
                     {!cat.active ? (
-                      <span className="text-[var(--danger-text)]">(Inactive)</span>
+                      <span className="text-[var(--destructive)]">(Inactive)</span>
                     ) : null}
-                    <span className="text-[var(--foreground-muted)]">
+                    <span className="text-[var(--muted-foreground)]">
                       ({[
                         cat.canCashIn ? "Cash In" : null,
                         cat.canExpense ? "Expense" : null,

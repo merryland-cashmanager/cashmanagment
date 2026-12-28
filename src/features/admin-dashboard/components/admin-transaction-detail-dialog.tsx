@@ -217,7 +217,7 @@ export function AdminTransactionDetailDialog({
                       {transaction.categoryName}
                     </p>
                     {transaction.currentCategoryName ? (
-                      <p className="text-[11px] text-[var(--foreground-muted)]">
+                      <p className="text-xs text-[var(--muted-foreground)]">
                         Current catalog name: {transaction.currentCategoryName}
                       </p>
                     ) : null}
@@ -429,7 +429,7 @@ export function AdminTransactionDetailDialog({
                             transaction.reversesTransactionId!
                           )
                         }
-                        className="min-h-11 font-mono text-[11px]"
+                        className="min-h-11 font-mono text-xs"
                       >
                         Reverses: {transaction.reversesReferenceCode ?? transaction.reversesTransactionId}
                       </Button>
@@ -444,7 +444,7 @@ export function AdminTransactionDetailDialog({
                             transaction.replacesTransactionId!
                           )
                         }
-                        className="min-h-11 font-mono text-[11px]"
+                        className="min-h-11 font-mono text-xs"
                       >
                         Replaces Original: {transaction.replacesReferenceCode ?? transaction.replacesTransactionId}
                       </Button>
@@ -459,7 +459,7 @@ export function AdminTransactionDetailDialog({
                             transaction.reversedByTransactionId!
                           )
                         }
-                        className="min-h-11 font-mono text-[11px]"
+                        className="min-h-11 font-mono text-xs"
                       >
                         Reversed By: {transaction.reversedByReferenceCode ?? transaction.reversedByTransactionId}
                       </Button>
@@ -474,7 +474,7 @@ export function AdminTransactionDetailDialog({
                             transaction.replacedByTransactionId!
                           )
                         }
-                        className="min-h-11 font-mono text-[11px]"
+                        className="min-h-11 font-mono text-xs"
                       >
                         Replaced By: {transaction.replacedByReferenceCode ?? transaction.replacedByTransactionId}
                       </Button>
@@ -491,9 +491,7 @@ export function AdminTransactionDetailDialog({
               <Separator />
 
               <p className="text-xs text-[var(--muted-foreground)]">
-                Read-only counter record. Original entries are preserved
-                immutably; Admin corrections create linked audit reversals and
-                optional replacements.
+                Entries are never edited. A correction reverses the original and adds a new one.
               </p>
             </div>
           ) : null}

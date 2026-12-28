@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AlertTriangle } from "lucide-react";
+import { ConfirmActionDialog } from "@/components/shared";
 import {
   Badge,
   Button,
@@ -64,6 +65,7 @@ export function CreateCategoryDialog({
   const [usage, setUsage] = React.useState<CategoryUsageOption>("cash_in");
   const [active, setActive] = React.useState(true);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [discardOpen, setDiscardOpen] = React.useState(false);
 
   const resetForm = React.useCallback(() => {
     setName("");
@@ -73,9 +75,15 @@ export function CreateCategoryDialog({
     setErrorMessage(null);
   }, [departments]);
 
+  const close = () => {
+    resetForm();
+    onOpenChange(false);
+  };
+
   const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) resetForm();
-    onOpenChange(nextOpen);
+    if (nextOpen) onOpenChange(true);
+    else if (name) setDiscardOpen(true);
+    else close();
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -102,15 +110,15 @@ export function CreateCategoryDialog({
         <DialogHeader>
           <DialogTitle>Add Transaction Category</DialogTitle>
           <DialogDescription>
-            Create a department category for Cash In, Expense, or Both. New categories are not auto-assigned to Staff and must be explicitly enabled on Staff Management.
+            Staff can use a new category only after you allow it for them on the Staff page.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="mt-2 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-[16px] bg-[var(--danger-tint)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]"
+              className="rounded-[16px] bg-[var(--destructive-soft)] px-4 py-3 text-sm font-medium text-[var(--destructive)]"
             >
               {errorMessage}
             </div>
@@ -126,7 +134,7 @@ export function CreateCategoryDialog({
               maxLength={80}
               required
             />
-            <p className="text-[11px] text-[var(--foreground-muted)]">
+            <p className="text-xs text-[var(--muted-foreground)]">
               Up to 80 characters. Case-insensitive uniqueness is enforced within each department.
             </p>
           </div>
@@ -173,7 +181,7 @@ export function CreateCategoryDialog({
               <p className="text-sm font-medium text-[var(--foreground)]">
                 Category Active
               </p>
-              <p className="text-[11px] text-[var(--foreground-muted)]">
+              <p className="text-xs text-[var(--muted-foreground)]">
                 Only active assigned categories appear in Cash In and Expense forms.
               </p>
             </div>
@@ -205,6 +213,16 @@ export function CreateCategoryDialog({
           </DialogFooter>
         </form>
       </DialogContent>
+      <ConfirmActionDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title="Discard this new category?"
+        description="What you have typed will be lost."
+        confirmLabel="Discard"
+        cancelLabel="Keep editing"
+        destructive
+        onConfirm={close}
+      />
     </Dialog>
   );
 }
@@ -278,19 +296,19 @@ export function EditCategoryDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="mt-2 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-[16px] bg-[var(--danger-tint)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]"
+              className="rounded-[16px] bg-[var(--destructive-soft)] px-4 py-3 text-sm font-medium text-[var(--destructive)]"
             >
               {errorMessage}
             </div>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] bg-[var(--background)] px-4 py-3 text-xs shadow-[var(--shadow-inset-sm)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] bg-[var(--background)] px-4 py-3 text-xs shadow-[var(--shadow-recessed-sm)]">
             <div>
-              <span className="text-[var(--foreground-muted)]">Department (locked): </span>
+              <span className="text-[var(--muted-foreground)]">Department (locked): </span>
               <strong className="text-[var(--foreground)]">
                 {category.departmentName}
               </strong>
@@ -329,15 +347,15 @@ export function EditCategoryDialog({
                 <SelectItem value="both">Cash In &amp; Expense</SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-[11px] text-[var(--foreground-muted)]">
+            <p className="text-xs text-[var(--muted-foreground)]">
               Current setting: {USAGE_LABELS[category.usage]}. Applies to future entries only.
             </p>
           </div>
 
           {restrictsAccess ? (
-            <div className="rounded-[18px] bg-[var(--warning-tint)] px-4 py-3 text-xs text-[var(--foreground)]">
+            <div className="rounded-[18px] bg-[var(--warning-soft)] px-4 py-3 text-xs text-[var(--foreground)]">
               <p className="font-semibold">Staff Operational Impact Warning</p>
-              <p className="mt-1 leading-relaxed text-[var(--foreground-muted)]">
+              <p className="mt-1 leading-relaxed text-[var(--muted-foreground)]">
                 Removing {dropsCashIn ? "Cash In" : "Expense"} usage affects{" "}
                 <strong>{category.assignedStaffCount} assigned Staff account(s)</strong> for new transactions, while preserving existing historical records.
               </p>
@@ -433,13 +451,13 @@ export function CategoryActivationDialog({
           {errorMessage ? (
             <div
               role="alert"
-              className="rounded-[16px] bg-[var(--danger-tint)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]"
+              className="rounded-[16px] bg-[var(--destructive-soft)] px-4 py-3 text-sm font-medium text-[var(--destructive)]"
             >
               {errorMessage}
             </div>
           ) : null}
 
-          <div className="rounded-[16px] bg-[var(--background)] px-4 py-3 shadow-[var(--shadow-inset-sm)]">
+          <div className="rounded-[16px] bg-[var(--background)] px-4 py-3 shadow-[var(--shadow-recessed-sm)]">
             <p className="text-[var(--foreground)]">
               Affected Staff Assignments: <strong>{category.assignedStaffCount}</strong> · Historical Records:{" "}
               <strong>{category.historicalTransactionCount}</strong>
@@ -447,14 +465,14 @@ export function CategoryActivationDialog({
           </div>
 
           {!nextActive && category.staffAtRiskIfDisabledNames.length > 0 ? (
-            <div className="flex items-start gap-2.5 rounded-[18px] bg-[var(--warning-tint)] px-4 py-3 text-[var(--foreground)]">
+            <div className="flex items-start gap-2.5 rounded-[18px] bg-[var(--warning-soft)] px-4 py-3 text-[var(--foreground)]">
               <AlertTriangle
                 className="mt-0.5 size-4 shrink-0 text-[var(--warning)]"
                 aria-hidden="true"
               />
               <div>
                 <p className="font-semibold">Staff Category Coverage Warning</p>
-                <p className="mt-0.5 leading-relaxed text-[var(--foreground-muted)]">
+                <p className="mt-0.5 leading-relaxed text-[var(--muted-foreground)]">
                   Deactivating this category leaves{" "}
                   <strong>{category.staffAtRiskIfDisabledNames.join(", ")}</strong> without any usable active category for Cash In or Expense. CashTrack will not silently auto-assign replacements.
                 </p>

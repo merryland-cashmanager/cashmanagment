@@ -6,31 +6,26 @@ import {
   ArrowDownLeft,
   ArrowRight,
   ArrowUpRight,
-  Bell,
   CalendarCheck2,
-  Clock,
   FileBarChart2,
   HandCoins,
   History,
-  Landmark,
-  SlidersHorizontal,
 } from "lucide-react";
 import {
-  AmountDisplay,
+  CashEquation,
   EmptyState,
   ErrorState,
-  LoadingState,
   PageHeader,
+  PageSkeleton,
   SectionHeader,
   StatusBadge,
 } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { OperationalAlertsBanner } from "@/features/staff-dashboard/components/operational-alerts-banner";
 import { useAdminDashboard } from "@/features/admin-dashboard/hooks/use-admin-dashboard";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
+import { formatBusinessDate, formatTimeIST } from "@/lib/dates";
 import { adminDashboardService } from "@/services";
 import { useSessionStore } from "@/stores";
 import type { AdminSafeTransaction } from "@/types";
@@ -39,6 +34,7 @@ import { AdminTransactionListItem } from "./admin-transaction-list-item";
 import { CategoryBreakdownSection } from "./category-breakdown-section";
 import { DepartmentOverviewSection } from "./department-overview-section";
 import { StaffOverviewSection } from "./staff-overview-section";
+import { WeeklyFlowChart } from "./weekly-flow-chart";
 
 export function AdminDashboardView() {
   const sessionUserId = useSessionStore((state) =>
@@ -95,24 +91,7 @@ export function AdminDashboardView() {
   const activeDetail = scopedDetail.scopeKey === scopeKey ? scopedDetail : null;
 
   if (isLoading) {
-    return (
-      <div className="space-y-5" aria-label="Loading Admin dashboard">
-        <Card variant="elevated">
-          <CardContent className="space-y-4 p-6">
-            <Skeleton className="h-5 w-44" />
-            <Skeleton className="h-10 w-56" />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Skeleton className="h-14 w-full" />
-              <Skeleton className="h-14 w-full" />
-            </div>
-          </CardContent>
-        </Card>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <LoadingState label="Loading opening balance..." rows={2} />
-          <LoadingState label="Loading counter totals..." rows={2} />
-        </div>
-      </div>
-    );
+    return <PageSkeleton kind="dashboard" label="Loading Admin dashboard" />;
   }
 
   if (error || !data) {
@@ -157,7 +136,7 @@ export function AdminDashboardView() {
     <div className="space-y-6">
       <PageHeader
         title="Admin Counter Dashboard"
-        description={`${data.adminUser.name} · Current business day ${formatBusinessDate(
+        description={`${data.adminUser.name} · ${formatBusinessDate(
           data.businessDate
         )} (IST)`}
         badge={
@@ -166,255 +145,85 @@ export function AdminDashboardView() {
             label={closingBadgeLabel}
           />
         }
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild><Link href="/admin/cash-in">Cash In</Link></Button>
-            <Button asChild variant="secondary"><Link href="/admin/expense">Expense</Link></Button>
-            <Button asChild size="default" className="min-h-11 gap-2">
-              <Link href="/admin/handover">
-                <HandCoins className="size-4" aria-hidden="true" />
-                <span>Cash Handover</span>
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="secondary"
-              size="default"
-              className="min-h-11 gap-2"
-            >
-              <Link href="/admin/closing">
-                <CalendarCheck2
-                  className="size-4 text-[var(--primary)]"
-                  aria-hidden="true"
-                />
-                <span>Daily Closing</span>
-                {data.operationalStatus.outstandingClosingCount > 0 ? (
-                  <Badge
-                    variant="warning"
-                    className="ml-0.5 px-1.5 py-0 text-[10px]"
-                  >
-                    {data.operationalStatus.outstandingClosingCount}
-                  </Badge>
-                ) : null}
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="secondary"
-              size="default"
-              className="min-h-11 gap-2"
-            >
-              <Link href="/admin/notifications">
-                <Bell className="size-4 text-[var(--primary)]" aria-hidden="true" />
-                <span>Notifications</span>
-                {data.unreadNotificationCount > 0 ? (
-                  <Badge
-                    variant="destructive"
-                    className="ml-0.5 px-1.5 py-0 text-[10px]"
-                  >
-                    {data.unreadNotificationCount}
-                  </Badge>
-                ) : null}
-              </Link>
-            </Button>
-          </div>
-        }
       />
 
-      {/* 1. Prominent Shared Cash Balance Card */}
-      <Card variant="elevated">
-        <CardContent className="space-y-5 p-5 sm:p-7">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex size-9 items-center justify-center rounded-[11px] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[var(--shadow-primary-raised)]">
-                  <Landmark className="size-4.5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                    Shared Physical Cash Balance
-                  </p>
-                  <p className="text-xs text-[var(--foreground-secondary)]">
-                    Single shared counter · {formatBusinessDate(data.businessDate)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <AmountDisplay
-                  paise={data.sharedCounter.sharedCashBalancePaise}
-                  size="xl"
-                  className="text-3xl sm:text-4xl"
-                />
-                {data.sharedCounter.isProvisionalOpening ? (
-                  <p className="mt-1.5 text-xs font-medium text-[var(--warning)]">
-                    Includes provisional opening balance pending previous-day closing lock.
-                  </p>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2 rounded-[14px] bg-[var(--surface)] px-4 py-3 text-xs shadow-[var(--shadow-recessed-sm)] sm:items-end">
-              <span className="font-medium text-[var(--muted-foreground)]">
-                Last Counter Activity
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
-                <Clock className="size-3.5 text-[var(--primary)]" aria-hidden="true" />
-                {data.sharedCounter.lastUpdatedAt
-                  ? formatDateTimeIST(data.sharedCounter.lastUpdatedAt)
-                  : "No transactions today"}
-              </span>
-            </div>
-          </div>
+      <Card>
+        <CardContent className="p-4 sm:p-5">
+          <CashEquation
+            openingPaise={data.sharedCounter.openingBalancePaise}
+            cashInPaise={data.sharedCounter.totalCashInPaise}
+            expensesPaise={data.sharedCounter.totalExpensesPaise}
+            handoversPaise={data.sharedCounter.totalHandoversPaise}
+            adjustmentsPaise={data.sharedCounter.totalSignedAdjustmentsPaise}
+            totalPaise={data.sharedCounter.sharedCashBalancePaise}
+            notes={{
+              opening: data.sharedCounter.isProvisionalOpening
+                ? "Provisional"
+                : "Carried forward",
+              cashIn: `${totalCashInCount} ${totalCashInCount === 1 ? "entry" : "entries"}`,
+              expenses: `${totalExpenseCount} ${totalExpenseCount === 1 ? "entry" : "entries"}`,
+              handovers: "To Owner",
+              adjustments: "From closings",
+              total: data.sharedCounter.lastUpdatedAt
+                ? `Last entry ${formatTimeIST(data.sharedCounter.lastUpdatedAt)}`
+                : "No entries today",
+            }}
+          />
         </CardContent>
       </Card>
 
-      {/* 2. Authoritative Current-Day Financial Summary Cards */}
-      <section aria-label="Current-day financial summary" className="space-y-3">
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {/* Opening Balance */}
-          <Card>
-            <CardContent className="space-y-2 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Opening
-                </span>
-                {data.sharedCounter.isProvisionalOpening ? (
-                  <Badge variant="warning" className="text-[10px]">
-                    Provisional
-                  </Badge>
-                ) : null}
-              </div>
-              <AmountDisplay
-                paise={data.sharedCounter.openingBalancePaise}
-                size="lg"
-              />
-              <p className="text-[11px] text-[var(--foreground-secondary)]">
-                {data.sharedCounter.isProvisionalOpening
-                  ? "Unverified carry-forward"
-                  : "Carried forward"}
-              </p>
-            </CardContent>
-          </Card>
+      {/* The sidebar already carries these on desktop; the phone bottom bar does not. */}
+      <nav aria-label="Counter actions" className="grid grid-cols-2 gap-3 lg:hidden">
+        <Button asChild>
+          <Link href="/admin/cash-in">
+            <ArrowDownLeft aria-hidden="true" />
+            <span>Cash In</span>
+          </Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link href="/admin/expense">
+            <ArrowUpRight aria-hidden="true" />
+            <span>Expense</span>
+          </Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link href="/admin/handover">
+            <HandCoins aria-hidden="true" />
+            <span>Handover</span>
+          </Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link href="/admin/closing">
+            <CalendarCheck2 aria-hidden="true" />
+            <span>Closing</span>
+          </Link>
+        </Button>
+      </nav>
 
-          {/* Total Cash In */}
-          <Card>
-            <CardContent className="space-y-2 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Total Cash In
-                </span>
-                <span className="flex size-7 items-center justify-center rounded-[8px] bg-[#1F6D47]/12 text-[var(--success)]">
-                  <ArrowDownLeft className="size-4" aria-hidden="true" />
-                </span>
-              </div>
-              <AmountDisplay
-                paise={data.sharedCounter.totalCashInPaise}
-                tone="positive"
-                size="lg"
-              />
-              <p className="text-[11px] text-[var(--foreground-secondary)]">
-                {totalCashInCount}{" "}
-                {totalCashInCount === 1 ? "collection" : "collections"} today
-              </p>
-            </CardContent>
-          </Card>
+      <OperationalAlertsBanner
+        alerts={data.operationalStatus.safeAlerts}
+        action={
+          data.operationalStatus.outstandingClosingCount > 0 ? (
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/admin/closing">Review closing</Link>
+            </Button>
+          ) : undefined
+        }
+      />
 
-          {/* Total Expenses */}
-          <Card>
-            <CardContent className="space-y-2 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Total Expenses
-                </span>
-                <span className="flex size-7 items-center justify-center rounded-[8px] bg-[#B64336]/12 text-[var(--destructive)]">
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
-                </span>
-              </div>
-              <AmountDisplay
-                paise={data.sharedCounter.totalExpensesPaise}
-                tone="negative"
-                size="lg"
-              />
-              <p className="text-[11px] text-[var(--foreground-secondary)]">
-                {totalExpenseCount}{" "}
-                {totalExpenseCount === 1 ? "expense" : "expenses"} today
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Handover */}
-          <Card>
-            <CardContent className="space-y-2 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Handover
-                </span>
-                <span className="flex size-7 items-center justify-center rounded-[8px] bg-[#855312]/12 text-[var(--warning)]">
-                  <HandCoins className="size-4" aria-hidden="true" />
-                </span>
-              </div>
-              <AmountDisplay
-                paise={data.sharedCounter.totalHandoversPaise}
-                tone={
-                  data.sharedCounter.totalHandoversPaise > 0
-                    ? "negative"
-                    : "muted"
-                }
-                size="lg"
-              />
-              <p className="text-[11px] text-[var(--foreground-secondary)]">
-                Transferred to Owner
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Signed Adjustments */}
-          <Card>
-            <CardContent className="space-y-2 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Adjustments
-                </span>
-                <span className="flex size-7 items-center justify-center rounded-[8px] bg-[var(--surface-subtle)] text-[var(--foreground-secondary)]">
-                  <SlidersHorizontal className="size-4" aria-hidden="true" />
-                </span>
-              </div>
-              <AmountDisplay
-                paise={data.sharedCounter.totalSignedAdjustmentsPaise}
-                tone={
-                  data.sharedCounter.totalSignedAdjustmentsPaise > 0
-                    ? "positive"
-                    : data.sharedCounter.totalSignedAdjustmentsPaise < 0
-                      ? "negative"
-                      : "muted"
-                }
-                showPlus={data.sharedCounter.totalSignedAdjustmentsPaise > 0}
-                size="lg"
-              />
-              <p className="text-[11px] text-[var(--foreground-secondary)]">
-                Signed closing variance
-              </p>
-            </CardContent>
-          </Card>
+      <div className="grid gap-4 xl:grid-cols-[3fr_2fr]">
+        <WeeklyFlowChart days={data.weeklyFlow} />
+        <div className="grid content-start gap-4 md:grid-cols-2 xl:grid-cols-1">
+          <DepartmentOverviewSection departments={data.departmentSummaries} />
+          <StaffOverviewSection staffSummaries={data.staffSummaries} />
         </div>
-      </section>
-
-      {/* 3. Operational Warnings */}
-      <OperationalAlertsBanner alerts={data.operationalStatus.safeAlerts} />
-
-      {/* 4. Department & Staff Summaries */}
-      <DepartmentOverviewSection departments={data.departmentSummaries} />
-      <StaffOverviewSection staffSummaries={data.staffSummaries} />
-
-      {/* 5. Category Breakdown */}
-      <CategoryBreakdownSection categories={data.categorySummaries} />
+      </div>
 
       {/* 6. Recent Current-Day Activity */}
       <section aria-label="Recent counter activity" className="space-y-3">
         <SectionHeader
-          title="Recent Counter Activity"
-          description={`Latest ${data.recentTransactions.length} of ${data.allTodayTransactionsCount} current-day records across the shared counter.`}
+          title="Recent activity"
+          description={`Latest ${data.recentTransactions.length} of ${data.allTodayTransactionsCount} entries today`}
           actions={
             <Button asChild variant="secondary" size="sm" className="gap-1.5">
               <Link href="/admin/today">
@@ -428,7 +237,7 @@ export function AdminDashboardView() {
         {data.recentTransactions.length === 0 ? (
           <EmptyState
             title="No counter activity today"
-            description="Transactions recorded by Staff 01 or Staff 02 today will appear here immediately."
+            description="Entries appear here as soon as they are recorded."
           />
         ) : (
           <Card>
@@ -447,13 +256,15 @@ export function AdminDashboardView() {
         )}
       </section>
 
-      {/* 7. Scheduled Operations Navigation */}
-      <section aria-label="Upcoming operations" className="space-y-3">
+      {/* 5. Category Breakdown */}
+      <CategoryBreakdownSection categories={data.categorySummaries} />
+
+      {/* Shortcuts, with what is waiting on the Owner */}
+      <section aria-label="Shortcuts" className="space-y-3">
         <SectionHeader
-          title="Operations & Scheduled Modules"
-          description="Upcoming Admin workflows preserving approved phase boundaries."
+          title="Shortcuts"
         />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Button
             asChild
             variant="secondary"
@@ -480,7 +291,7 @@ export function AdminDashboardView() {
               </span>
               <span className="flex items-center gap-1.5">
                 {data.operationalStatus.outstandingClosingCount > 0 ? (
-                  <Badge variant="warning" className="text-[10px]">
+                  <Badge variant="warning" className="text-xs">
                     {data.operationalStatus.outstandingClosingCount} Pending
                   </Badge>
                 ) : null}
@@ -501,7 +312,7 @@ export function AdminDashboardView() {
               </span>
               <span className="flex items-center gap-1.5">
                 {(data.operationalStatus.pendingCorrectionCount ?? 0) > 0 ? (
-                  <Badge variant="warning" className="text-[10px]">
+                  <Badge variant="warning" className="text-xs">
                     {data.operationalStatus.pendingCorrectionCount} Correction
                   </Badge>
                 ) : null}

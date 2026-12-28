@@ -100,8 +100,8 @@ function StaffShellContent({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[var(--background)]">
       {/* Compact Staff Header */}
-      <header className="sticky top-0 z-30 bg-[var(--background)]/95 px-4 py-3 backdrop-blur-xs sm:px-6">
-        <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 rounded-[16px] border border-white/55 bg-[var(--surface)] px-3.5 py-2.5 shadow-[var(--shadow-raised-sm)]">
+      <header className="sticky top-0 z-30 bg-[var(--background)]/95 px-4 py-3 backdrop-blur-xs sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-[60rem] items-center justify-between gap-3 rounded-[16px] border border-white/55 bg-[var(--surface)] px-3.5 py-2.5 shadow-[var(--shadow-raised-sm)]">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[var(--shadow-primary-raised)]">
               <Wallet className="size-4.5" aria-hidden="true" />
@@ -166,7 +166,7 @@ function StaffShellContent({ children }: { children: React.ReactNode }) {
                   <span className="block max-w-28 truncate text-xs font-semibold leading-tight text-[var(--foreground)]">
                     {user?.name ?? "Staff"}
                   </span>
-                  <span className="block max-w-28 truncate text-[11px] leading-tight text-[var(--muted-foreground)]">
+                  <span className="block max-w-28 truncate text-xs leading-tight text-[var(--muted-foreground)]">
                     {department?.name ?? "Staff"}
                   </span>
                 </span>
@@ -177,7 +177,7 @@ function StaffShellContent({ children }: { children: React.ReactNode }) {
                 <span className="block font-semibold text-[var(--foreground)]">
                   {user?.name ?? "Staff"}
                 </span>
-                <span className="block text-[11px] font-normal text-[var(--muted-foreground)]">
+                <span className="block text-xs font-normal text-[var(--muted-foreground)]">
                   {department?.name ?? "Staff"} (@{user?.username ?? "staff"})
                 </span>
               </DropdownMenuLabel>
@@ -204,11 +204,6 @@ function StaffShellContent({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main className="flex-1 pt-2 pb-24 md:pb-10">
         <ResponsiveContainer maxWidth="lg">
-          <div className="mb-3 flex items-center justify-end md:hidden">
-            <span className="text-xs font-medium text-[var(--muted-foreground)]">
-              IST · {businessDate}
-            </span>
-          </div>
           {children}
         </ResponsiveContainer>
       </main>

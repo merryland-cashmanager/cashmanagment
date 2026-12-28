@@ -42,7 +42,7 @@ const TYPE_META = {
     label: "Handover",
     variant: "warning" as const,
     iconBg: "bg-[#855312]/12 text-[var(--warning)]",
-    tone: "negative" as const,
+    tone: "default" as const,
     showPlus: false,
     Icon: HandCoins,
   },
@@ -105,43 +105,43 @@ export function AdminTransactionListItem({
             <span className="text-sm font-semibold text-[var(--foreground)]">
               {transaction.categoryName}
             </span>
-            <Badge variant={meta.variant} className="px-1.5 py-0.5 text-[10px]">
+            <Badge variant={meta.variant} className="px-1.5 py-0.5 text-xs max-sm:sr-only">
               {meta.label}
             </Badge>
             {transaction.isProvisionalCategory ? (
-              <Badge variant="warning" className="px-1.5 py-0.5 text-[10px]">
+              <Badge variant="warning" className="px-1.5 py-0.5 text-xs">
                 Provisional
               </Badge>
             ) : null}
             {transaction.collectionMode === "consolidated" ? (
-              <Badge variant="outline" className="px-1.5 py-0.5 text-[10px]">
+              <Badge variant="outline" className="px-1.5 py-0.5 text-xs">
                 Consolidated
               </Badge>
             ) : null}
             {transaction.type === "expense" && transaction.receiptAttachment ? (
               <Badge
                 variant="outline"
-                className="gap-1 px-1.5 py-0.5 text-[10px]"
+                className="gap-1 px-1.5 py-0.5 text-xs"
               >
                 <ImageIcon className="size-2.5" aria-hidden="true" />
                 <span>Receipt</span>
               </Badge>
             ) : null}
             {transaction.effectiveStatus === "superseded" ? (
-              <Badge variant="outline" className="px-1.5 py-0.5 text-[10px]">
+              <Badge variant="outline" className="px-1.5 py-0.5 text-xs">
                 Superseded
               </Badge>
             ) : transaction.entryRole === "reversal" ? (
-              <Badge variant="warning" className="px-1.5 py-0.5 text-[10px]">
+              <Badge variant="warning" className="px-1.5 py-0.5 text-xs">
                 Reversal
               </Badge>
             ) : transaction.entryRole === "replacement" ? (
-              <Badge variant="success" className="px-1.5 py-0.5 text-[10px]">
+              <Badge variant="success" className="px-1.5 py-0.5 text-xs">
                 Corrected Version
               </Badge>
             ) : null}
             {transaction.pendingCorrectionRequestId ? (
-              <Badge variant="warning" className="px-1.5 py-0.5 text-[10px]">
+              <Badge variant="warning" className="px-1.5 py-0.5 text-xs">
                 Correction Requested
               </Badge>
             ) : null}
@@ -151,10 +151,9 @@ export function AdminTransactionListItem({
             {primaryLabel}
           </p>
 
-          <p className="truncate text-[11px] text-[var(--muted-foreground)]">
-            {transaction.actorName} · {transaction.departmentName} ·{" "}
-            {formatTimeIST(transaction.createdAt)} IST ·{" "}
-            <span className="font-mono">{transaction.referenceCode}</span>
+          <p className="truncate text-xs text-[var(--muted-foreground)]">
+            {formatTimeIST(transaction.createdAt)} · {transaction.referenceCode} ·{" "}
+            {transaction.actorName} · {transaction.departmentName}
           </p>
         </div>
       </div>

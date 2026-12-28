@@ -125,6 +125,8 @@ export function useCategoryManagement() {
             ? err.message
             : "Category management operation failed.";
         const code = err instanceof AccessManagementError ? err.code : undefined;
+        // Confirm dialogs close on click, so this toast is their only failure notice.
+        toast({ variant: "destructive", title: "Category not saved", description: message });
         return { ok: false, code, message };
       } finally {
         setIsMutating(false);

@@ -19,11 +19,11 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-wrap items-center justify-between gap-x-6 gap-y-3",
         className
       )}
     >
-      <div className="min-w-0 space-y-1">
+      <div className="min-w-0 flex-1 basis-72 space-y-1">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-xl font-semibold tracking-tight text-[var(--foreground)] sm:text-2xl">
             {title}
@@ -37,7 +37,7 @@ export function PageHeader({
         ) : null}
       </div>
       {actions ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           {actions}
         </div>
       ) : null}
