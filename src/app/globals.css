@@ -97,6 +97,13 @@
   /* Chart series: checked for colour-blind separation on --card */
   --chart-cash-in: #0b6b45;
   --chart-expense: #d06a58;
+  --chart-1: #1b7f56;
+  --chart-2: #c98a1b;
+  --chart-3: #3c78b4;
+  --chart-4: #c2573f;
+  --chart-5: #7d62b3;
+  --chart-6: #6f9a2f;
+  --chart-other: #7d878d;
 
   --disabled-bg: #e2e6eb;
   --disabled-fg: #6b757b;
@@ -117,6 +124,8 @@
     -9px -9px 18px var(--shadow-light);
   /* Over a dimmed page a white highlight would glow, so dialogs cast a plain shadow. */
   --shadow-overlay: 0 20px 48px rgba(38, 51, 45, 0.28);
+  /* Same reason: a white highlight would wash out the chart underneath. */
+  --shadow-chart-tip: 0 6px 18px rgba(38, 51, 45, 0.2);
   --shadow-hover:
     7px 7px 14px var(--shadow-dark),
     -7px -7px 14px var(--shadow-light);

@@ -2,6 +2,7 @@ export * from "./access-denied";
 export * from "./amount-display";
 export * from "./auth-guard";
 export * from "./cash-equation";
+export * from "./chart-tooltip";
 export * from "./confirm-action-dialog";
 export * from "./empty-state";
 export * from "./error-state";

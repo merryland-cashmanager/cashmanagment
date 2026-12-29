@@ -146,4 +146,5 @@ Retain the raised and inset surfaces. Use darker semantic colors, visible input 
 - **Shared layout:** `CashEquation` (opening + cash in - expenses - handover), `FilterPanel`, `FormActions`, `PageSkeleton`.
 - **Feedback:** every save and failure raises a toast (`useErrorToast` for failures). Removing, deactivating or discarding asks first through `ConfirmActionDialog`.
 - **Colour:** red is for expenses, errors and destructive actions. A handover is a transfer, so it stays neutral. Text is 12px or larger in sentence case.
+- **Charts:** Recharts, with `ChartTooltip` and `ChartSwatch`. `--chart-cash-in` and `--chart-expense` mean money in and out; `--chart-1` to `--chart-6` tell categories apart, and any further category uses `--chart-other`. The figures must also be readable without the chart.
 - Browsers do not allow a custom dialog when a tab is closed, so the native unsaved-changes prompt remains there.

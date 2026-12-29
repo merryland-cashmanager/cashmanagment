@@ -55,6 +55,22 @@ function DashboardBody() {
         <Skeleton className="h-11" />
         <Skeleton className="h-11" />
       </div>
+      <div className="grid gap-4 xl:grid-cols-[3fr_2fr]">
+        <Card>
+          <CardContent className="space-y-5 p-5">
+            <div className="flex justify-between gap-4">
+              <Skeleton className="h-5 w-24" />
+              <Skeleton className="h-10 w-48" />
+            </div>
+            <Skeleton className="h-64 w-full" />
+          </CardContent>
+        </Card>
+        <Card className="hidden xl:block">
+          <CardContent className="p-2 sm:p-3">
+            <SkeletonRows rows={4} />
+          </CardContent>
+        </Card>
+      </div>
       <Card>
         <CardContent className="p-2 sm:p-3">
           <SkeletonRows rows={5} />

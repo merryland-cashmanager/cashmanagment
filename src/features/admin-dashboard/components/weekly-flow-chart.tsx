@@ -1,83 +1,191 @@
+"use client";
+
 import * as React from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type TooltipContentProps,
+} from "recharts";
+import { ChartSwatch, ChartTooltip } from "@/components/shared";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatBusinessDate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import type { DailyCashFlow } from "@/types";
 
-const compact = new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 });
-const weekday = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" });
+const SERIES = [
+  { key: "cashInPaise", label: "Cash in", color: "var(--chart-cash-in)", fillOpacity: 0.34 },
+  { key: "expensePaise", label: "Expenses", color: "var(--chart-expense)", fillOpacity: 0.3 },
+] as const;
 
-function Bar({ paise, peak, color }: { paise: number; peak: number; color: string }) {
-  if (paise <= 0) return <span className="w-full max-w-6" />;
+const compactINR = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+const weekday = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" });
+const TICK = { fill: "var(--foreground-secondary)", fontSize: 12 };
+
+function DayTooltip({ active, payload }: Partial<TooltipContentProps>) {
+  const day = payload?.[0]?.payload as DailyCashFlow | undefined;
+  if (!active || !day) return null;
   return (
-    <span
-      className="w-full max-w-6 rounded-t-[4px]"
-      style={{ height: `${Math.max((paise / peak) * 100, 2)}%`, backgroundColor: color }}
+    <ChartTooltip
+      title={formatBusinessDate(day.businessDate)}
+      rows={
+        day.hasRecords
+          ? SERIES.map((s) => ({ label: s.label, paise: day[s.key], color: s.color }))
+          : []
+      }
+      note={day.hasRecords ? undefined : "No records"}
     />
   );
 }
 
 export function WeeklyFlowChart({ days }: { days: readonly DailyCashFlow[] }) {
-  const [active, setActive] = React.useState(days.length - 1);
-  const peak = Math.max(1, ...days.flatMap((d) => [d.cashInPaise, d.expensePaise]));
-  const selected = days[active] ?? days[days.length - 1];
+  const gradientId = React.useId();
+  const hasRecords = days.some((day) => day.hasRecords);
 
   return (
-    <Card className="h-full">
-      <CardContent className="flex h-full flex-col gap-4 p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <Card className="h-full" data-testid="admin-weekly-flow">
+      <CardContent className="flex h-full flex-col gap-5 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
           <h2 className="text-base font-semibold text-[var(--foreground)]">Last 7 days</h2>
-          <ul className="flex gap-4 text-xs text-[var(--foreground-secondary)]">
-            <li className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2.5 rounded-[3px] bg-[var(--chart-cash-in)]" />
-              Cash in
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2.5 rounded-[3px] bg-[var(--chart-expense)]" />
-              Expenses
-            </li>
-          </ul>
+          <dl className="flex flex-wrap gap-x-7 gap-y-2">
+            {SERIES.map((s) => (
+              <div key={s.key}>
+                <dt className="flex items-center gap-1.5 text-xs text-[var(--foreground-secondary)]">
+                  <ChartSwatch color={s.color} />
+                  {s.label}
+                </dt>
+                <dd className="tabular-nums-inr mt-0.5 text-lg font-semibold text-[var(--foreground)]">
+                  {formatINR(days.reduce((sum, day) => sum + day[s.key], 0))}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        <p aria-live="polite" className="tabular-nums-inr text-sm text-[var(--foreground-secondary)]">
-          <span className="font-semibold text-[var(--foreground)]">
-            {formatBusinessDate(selected.businessDate)}
-          </span>
-          {selected.hasRecords
-            ? ` · ${formatINR(selected.cashInPaise)} in · ${formatINR(selected.expensePaise)} spent`
-            : " · No records"}
-        </p>
+        {hasRecords ? (
+          <div className="relative min-h-64 flex-1">
+            {/* Absolute, so the chart fills the card without holding it open when it shrinks. */}
+            <div className="absolute inset-0">
+              <ResponsiveContainer
+                width="100%"
+                height="100%"
+                initialDimension={{ width: 320, height: 256 }}
+              >
+                <AreaChart
+                  data={[...days]}
+                  margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+                  aria-label="Cash in and expenses for the last 7 days"
+                >
+                  <defs>
+                    {SERIES.map((s) => (
+                      <linearGradient
+                        key={s.key}
+                        id={`${gradientId}-${s.key}`}
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop offset="0%" stopColor={s.color} stopOpacity={s.fillOpacity} />
+                        <stop offset="100%" stopColor={s.color} stopOpacity={0.02} />
+                      </linearGradient>
+                    ))}
+                  </defs>
+                  <CartesianGrid vertical={false} stroke="var(--hairline)" />
+                  <XAxis
+                    dataKey="businessDate"
+                    tickFormatter={(date: string) =>
+                      weekday.format(new Date(`${date}T00:00:00Z`))
+                    }
+                    tick={TICK}
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={10}
+                    interval={0}
+                    padding={{ left: 12, right: 12 }}
+                  />
+                  <YAxis
+                    tickFormatter={(paise: number) => compactINR.format(paise / 100)}
+                    tick={TICK}
+                    tickLine={false}
+                    axisLine={false}
+                    width={52}
+                    tickCount={5}
+                  />
+                  <Tooltip
+                    content={<DayTooltip />}
+                    cursor={{ stroke: "var(--border-strong)", strokeDasharray: "4 4" }}
+                  />
+                  {SERIES.map((s) => (
+                    <Area
+                      key={s.key}
+                      type="monotone"
+                      dataKey={s.key}
+                      name={s.label}
+                      stroke={s.color}
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      fill={`url(#${gradientId}-${s.key})`}
+                      dot={(dot) =>
+                        (dot.payload as DailyCashFlow).hasRecords ? (
+                          <circle
+                            key={dot.key}
+                            cx={dot.cx}
+                            cy={dot.cy}
+                            r={4}
+                            fill={s.color}
+                            stroke="var(--card)"
+                            strokeWidth={2}
+                          />
+                        ) : (
+                          <React.Fragment key={dot.key} />
+                        )
+                      }
+                      activeDot={{ r: 6, fill: s.color, stroke: "var(--card)", strokeWidth: 3 }}
+                    />
+                  ))}
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        ) : (
+          <p className="grid min-h-64 flex-1 place-items-center text-sm text-[var(--foreground-secondary)]">
+            No cash recorded in the last 7 days
+          </p>
+        )}
 
-        <div className="grid flex-1 grid-cols-7 gap-1">
-          {days.map((day, index) => (
-            <button
-              key={day.businessDate}
-              type="button"
-              aria-pressed={index === active}
-              aria-label={
-                day.hasRecords
-                  ? `${formatBusinessDate(day.businessDate)}: ${formatINR(day.cashInPaise)} cash in, ${formatINR(day.expensePaise)} expenses`
-                  : `${formatBusinessDate(day.businessDate)}: no records`
-              }
-              onMouseEnter={() => setActive(index)}
-              onFocus={() => setActive(index)}
-              onClick={() => setActive(index)}
-              style={{ minWidth: 0 }}
-              className="flex cursor-pointer flex-col items-stretch rounded-[10px] px-0.5 pt-2 pb-1.5 transition-colors aria-pressed:shadow-[var(--shadow-recessed-sm)]"
-            >
-              <span className="tabular-nums-inr h-5 text-center text-xs text-[var(--foreground-secondary)]">
-                {day.cashInPaise > 0 ? compact.format(day.cashInPaise / 100) : ""}
-              </span>
-              <span className="flex min-h-36 flex-1 items-end justify-center gap-0.5 border-b border-[var(--border-strong)]/40">
-                <Bar paise={day.cashInPaise} peak={peak} color="var(--chart-cash-in)" />
-                <Bar paise={day.expensePaise} peak={peak} color="var(--chart-expense)" />
-              </span>
-              <span className="pt-1.5 text-center text-xs text-[var(--foreground-secondary)]">
-                {weekday.format(new Date(`${day.businessDate}T00:00:00Z`))}
-              </span>
-            </button>
-          ))}
-        </div>
+        <table className="sr-only">
+          <caption>Cash in and expenses by day</caption>
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              {SERIES.map((s) => (
+                <th key={s.key} scope="col">{s.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {days.map((day) => (
+              <tr key={day.businessDate}>
+                <th scope="row">{formatBusinessDate(day.businessDate)}</th>
+                {day.hasRecords ? (
+                  SERIES.map((s) => <td key={s.key}>{formatINR(day[s.key])}</td>)
+                ) : (
+                  <td colSpan={2}>No records</td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </CardContent>
     </Card>
   );
