@@ -4,8 +4,8 @@ import { CalendarCheck2, ChevronRight } from "lucide-react";
 import { StatusBadge } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatBusinessDate } from "@/lib/dates";
-import type { OperationalStatusSnapshot } from "@/types";
+import { formatBusinessDate } from "@shared/utils/dates";
+import type { OperationalStatusSnapshot } from "@shared/types/closing";
 
 export interface ClosingStatusCardProps {
   operationalStatus: OperationalStatusSnapshot;

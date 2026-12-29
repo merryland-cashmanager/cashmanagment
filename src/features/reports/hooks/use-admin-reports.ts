@@ -1,22 +1,21 @@
 "use client";
 
 import * as React from "react";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { useIstBusinessDate } from "@/hooks/use-ist-business-date";
 import {
   applyDetailLevelToSections,
   buildDefaultReportConfiguration,
   getReportPresetById,
   resolveSectionsForPresetAndDetailLevel,
-} from "@/lib/reports";
+} from "@shared/utils/report-options";
 import { reportService } from "@/services";
 import {
-  DEMO_LEDGER_EVENT,
-  DEMO_LEDGER_STORAGE_KEY,
   toast,
   useSessionStore,
 } from "@/stores";
+import type { HistoryDatePreset } from "@shared/types/history";
 import type {
-  HistoryDatePreset,
   ReportBuilderOptions,
   ReportConfiguration,
   ReportData,
@@ -24,7 +23,7 @@ import type {
   ReportSectionId,
   ReportTransactionTypeFilter,
   ReportType,
-} from "@/types";
+} from "@shared/types/report";
 
 export interface PreviewState {
   scopeKey: string;
@@ -119,22 +118,7 @@ export function useAdminReports() {
     };
   }, [sessionUserId, scopeKey, reloadTick]);
 
-  React.useEffect(() => {
-    function handleLedgerUpdate() {
-      reloadOptions();
-    }
-    function handleStorage(e: StorageEvent) {
-      if (e.key === DEMO_LEDGER_STORAGE_KEY || e.key === null) {
-        reloadOptions();
-      }
-    }
-    window.addEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, [reloadOptions]);
+  useDataRefresh(() => reloadOptions());
 
   const scopedOptionsState =
     scopeKey && optionsState?.scopeKey === scopeKey ? optionsState : null;

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { formatINR } from "@/lib/money";
+import { formatINR } from "@shared/utils/money";
 
 export interface ChartTooltipRow {
   label: string;

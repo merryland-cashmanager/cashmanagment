@@ -1,14 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { useIstBusinessDate } from "@/hooks/use-ist-business-date";
 import { adminDashboardService } from "@/services";
 import {
-  DEMO_LEDGER_EVENT,
-  DEMO_LEDGER_STORAGE_KEY,
   useSessionStore,
 } from "@/stores";
-import type { AdminDashboardData } from "@/types";
+import type { AdminDashboardData } from "@shared/types/admin-screens";
 
 interface AdminDashboardFetchResult {
   scopeKey: string;
@@ -59,23 +58,7 @@ export function useAdminDashboard() {
     };
   }, [sessionUserId, businessDate, scopeKey, refreshNonce]);
 
-  React.useEffect(() => {
-    function handleLedgerUpdate() {
-      setRefreshNonce((n) => n + 1);
-    }
-    function handleStorageChange(event: StorageEvent) {
-      if (event.key === DEMO_LEDGER_STORAGE_KEY || event.key === null) {
-        setRefreshNonce((n) => n + 1);
-      }
-    }
-
-    window.addEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
+  useDataRefresh(() => setRefreshNonce((n) => n + 1));
 
   const reload = React.useCallback(() => {
     setIsRefreshing(true);

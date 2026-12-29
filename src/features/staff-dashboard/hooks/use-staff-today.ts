@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { useIstBusinessDate } from "@/hooks/use-ist-business-date";
 import {
   filterStaffTodayTransactions,
@@ -8,11 +9,10 @@ import {
 } from "@/features/staff-dashboard/selectors/staff-selectors";
 import { staffWorkspaceService } from "@/services";
 import {
-  DEMO_LEDGER_EVENT,
-  DEMO_LEDGER_STORAGE_KEY,
   useSessionStore,
 } from "@/stores";
-import type { StaffSafeTransaction, StaffTodayWorkspaceData } from "@/types";
+import type { StaffTodayWorkspaceData } from "@shared/types/staff-screens";
+import type { StaffSafeTransaction } from "@shared/types/transaction";
 
 interface TodayFetchResult {
   scopeKey: string;
@@ -90,23 +90,7 @@ export function useStaffToday() {
     };
   }, [sessionUserId, businessDate, scopeKey, refreshNonce]);
 
-  React.useEffect(() => {
-    function handleLedgerUpdate() {
-      setRefreshNonce((n) => n + 1);
-    }
-    function handleStorageChange(event: StorageEvent) {
-      if (event.key === DEMO_LEDGER_STORAGE_KEY || event.key === null) {
-        setRefreshNonce((n) => n + 1);
-      }
-    }
-
-    window.addEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
+  useDataRefresh(() => setRefreshNonce((n) => n + 1));
 
   const reload = React.useCallback(() => {
     setIsRefreshing(true);

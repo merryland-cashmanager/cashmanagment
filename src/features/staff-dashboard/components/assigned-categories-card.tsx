@@ -2,7 +2,7 @@ import * as React from "react";
 import { Tag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { AssignedCategorySummary } from "@/types";
+import type { AssignedCategorySummary } from "@shared/types/catalog";
 
 export interface AssignedCategoriesCardProps {
   departmentName: string | null;

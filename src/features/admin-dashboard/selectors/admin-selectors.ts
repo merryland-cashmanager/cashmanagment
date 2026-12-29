@@ -1,4 +1,5 @@
-import type { AdminSafeTransaction, MoneyAmount, TransactionType } from "@/types";
+import type { MoneyAmount } from "@shared/types/money";
+import type { AdminSafeTransaction, TransactionType } from "@shared/types/transaction";
 
 export type AdminTransactionTypeFilter = "all" | TransactionType;
 

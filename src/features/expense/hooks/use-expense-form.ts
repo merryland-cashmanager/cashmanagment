@@ -4,21 +4,21 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { validateReceiptAttachment } from "@/lib/receipt";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { useIstBusinessDate } from "@/hooks/use-ist-business-date";
-import { formatBusinessDate } from "@/lib/dates";
-import { formatINR, parseRupeesToPaise } from "@/lib/money";
+import { formatBusinessDate } from "@shared/utils/dates";
+import { formatINR, parseRupeesToPaise } from "@shared/utils/money";
 import {
   expenseService,
   staffWorkspaceService,
 } from "@/services";
 import {
-  DEMO_LEDGER_EVENT,
-  DEMO_LEDGER_STORAGE_KEY,
   toast,
   useSessionStore,
-  validateReceiptAttachment,
 } from "@/stores";
-import type { AssignedCategorySummary, StaffDashboardData } from "@/types";
+import type { AssignedCategorySummary } from "@shared/types/catalog";
+import type { StaffDashboardData } from "@shared/types/staff-screens";
 import {
   createEmptyExpenseValues,
   expenseFormSchema,
@@ -53,21 +53,6 @@ function createIdempotencyKey(): string {
   return `expense_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function buildSubmissionSignature(
-  values: ExpenseFormValues,
-  receipt: SelectedReceiptDraft | null
-): string {
-  return JSON.stringify({
-    categoryId: values.categoryId.trim(),
-    amountInput: values.amountInput.trim(),
-    purpose: values.purpose.trim(),
-    recipient: values.recipient.trim(),
-    remarks: values.remarks.trim(),
-    receiptName: receipt?.fileName ?? null,
-    receiptSize: receipt?.sizeBytes ?? null,
-  });
-}
-
 export function useExpenseForm() {
   const router = useRouter();
   const sessionUserId = useSessionStore(
@@ -94,8 +79,9 @@ export function useExpenseForm() {
   const [leaveConfirmOpen, setLeaveConfirmOpen] = React.useState(false);
 
   const inFlightRef = React.useRef(false);
+  // One key until a save is confirmed, even if the details are edited meanwhile: if a lost reply hid a saved entry, the
+  // server then refuses the changed one instead of saving a second.
   const idempotencyKeyRef = React.useRef<string>(createIdempotencyKey());
-  const lastSignatureRef = React.useRef<string | null>(null);
   const initializedUserRef = React.useRef<string | null>(null);
   const activePreviewUrlRef = React.useRef<string | null>(null);
 
@@ -163,7 +149,6 @@ export function useExpenseForm() {
             result.data.assignedCategories.find((c) => c.canExpense)?.id ?? "";
           initializedUserRef.current = expectedUserId;
           idempotencyKeyRef.current = createIdempotencyKey();
-          lastSignatureRef.current = null;
           setSubmitError(null);
           setSubmitErrorCode(null);
           setReceiptError(null);
@@ -177,23 +162,7 @@ export function useExpenseForm() {
     };
   }, [sessionUserId, openedBusinessDate, refreshNonce, form]);
 
-  React.useEffect(() => {
-    function handleLedgerUpdate() {
-      setRefreshNonce((n) => n + 1);
-    }
-    function handleStorageChange(event: StorageEvent) {
-      if (event.key === DEMO_LEDGER_STORAGE_KEY || event.key === null) {
-        setRefreshNonce((n) => n + 1);
-      }
-    }
-
-    window.addEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
+  useDataRefresh(() => setRefreshNonce((n) => n + 1));
 
   const isContextReady = Boolean(
     sessionUserId &&
@@ -304,8 +273,6 @@ export function useExpenseForm() {
     if (!sessionUserId) return;
     const nextDate = liveBusinessDate;
     setOpenedScope({ userId: sessionUserId, businessDate: nextDate });
-    idempotencyKeyRef.current = createIdempotencyKey();
-    lastSignatureRef.current = null;
     setSubmitError(null);
     setSubmitErrorCode(null);
     setRefreshNonce((n) => n + 1);
@@ -384,7 +351,6 @@ export function useExpenseForm() {
     setSubmitError(null);
     setSubmitErrorCode(null);
     idempotencyKeyRef.current = createIdempotencyKey();
-    lastSignatureRef.current = null;
     form.reset(createEmptyExpenseValues(expenseCategories[0]?.id ?? ""));
   }, [expenseCategories, form]);
 
@@ -426,15 +392,6 @@ export function useExpenseForm() {
           return;
         }
 
-        const currentSignature = buildSubmissionSignature(values, activeReceipt);
-        if (
-          lastSignatureRef.current !== null &&
-          lastSignatureRef.current !== currentSignature
-        ) {
-          idempotencyKeyRef.current = createIdempotencyKey();
-        }
-        lastSignatureRef.current = currentSignature;
-
         inFlightRef.current = true;
         setIsSubmitting(true);
         setSubmitError(null);
@@ -456,7 +413,10 @@ export function useExpenseForm() {
             setSubmitError(result.error.message);
             setSubmitErrorCode(result.error.code);
 
-            if (result.error.code === "insufficient_balance") {
+            if (result.error.code === "duplicate_submission") {
+              // They have been told what happened, so the next press is a new entry.
+              idempotencyKeyRef.current = createIdempotencyKey();
+            } else if (result.error.code === "insufficient_balance") {
               form.setError("amountInput", {
                 type: "manual",
                 message: result.error.message,

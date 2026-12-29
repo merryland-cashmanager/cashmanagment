@@ -31,24 +31,17 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { formatBusinessDate } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { CORRECTION_LIMITS } from "@shared/utils/limits";
+import { formatBusinessDate } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
 import { catalogService } from "@/services";
-import {
-  CORRECTION_LIMITS,
-  correctionService,
-} from "@/services/correction-service";
-import { buildHandoverSourceOptions } from "@/services/handover-service";
+import { correctionService } from "@/services/correction-service";
+import { buildHandoverSources, type SourcePerson } from "@shared/utils/handover-sources";
 import { toast } from "@/stores";
-import type {
-  AdminSafeTransaction,
-  Category,
-  CorrectionImpactPreview,
-  CorrectionKind,
-  CorrectionRequest,
-  Department,
-  User,
-} from "@/types";
+import type { User } from "@shared/types/auth";
+import type { Category, Department } from "@shared/types/catalog";
+import type { CorrectionImpactPreview, CorrectionRequest } from "@shared/types/correction";
+import type { AdminSafeTransaction, CorrectionKind } from "@shared/types/transaction";
 import { useErrorToast } from "@/hooks/use-error-toast";
 
 export interface AdminCorrectionDialogProps {
@@ -72,7 +65,7 @@ function AdminCorrectionDialogBody({
 }) {
   const [categories, setCategories] = React.useState<readonly Category[]>([]);
   const [departments, setDepartments] = React.useState<readonly Department[]>([]);
-  const [users, setUsers] = React.useState<readonly User[]>([]);
+  const [users, setUsers] = React.useState<readonly SourcePerson[]>([]);
 
   const proposed = request?.proposedChanges;
   const initAmount = proposed?.amountPaise ?? transaction.amountPaise;
@@ -155,7 +148,7 @@ function AdminCorrectionDialogBody({
   );
   const handoverOptions =
     transaction.type === "handover"
-      ? buildHandoverSourceOptions(users, departments)
+      ? buildHandoverSources(users, departments)
       : [];
 
   async function handlePreview(e: React.FormEvent<HTMLFormElement>) {

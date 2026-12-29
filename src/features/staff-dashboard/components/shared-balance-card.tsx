@@ -2,9 +2,10 @@ import * as React from "react";
 import { IndianRupee } from "lucide-react";
 import { AmountDisplay, StatusBadge } from "@/components/shared";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatTimeIST } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
-import type { ClosingStatus, SharedCounterSnapshot } from "@/types";
+import { formatTimeIST } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
+import type { SharedCounterSnapshot } from "@shared/types/balance";
+import type { ClosingStatus } from "@shared/types/closing";
 
 export interface SharedBalanceCardProps {
   sharedCounter: SharedCounterSnapshot;

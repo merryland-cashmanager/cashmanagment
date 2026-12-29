@@ -1,7 +1,7 @@
 import * as React from "react";
 import { AmountDisplay } from "@/components/shared/amount-display";
 import { cn } from "@/lib/utils";
-import type { MoneyAmount } from "@/types";
+import type { MoneyAmount } from "@shared/types/money";
 
 export interface CashEquationProps {
   /** Null when the ledger does not cover the period. */

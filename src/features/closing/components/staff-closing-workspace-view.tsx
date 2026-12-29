@@ -40,10 +40,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useStaffClosingWorkspace } from "@/features/closing/hooks/use-staff-closing-workspace";
 import { OperationalAlertsBanner } from "@/features/staff-dashboard/components/operational-alerts-banner";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { CLOSING_LIMITS } from "@shared/utils/limits";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
 import { cn } from "@/lib/utils";
-import { CLOSING_LIMITS } from "@/services/closing-service";
 import { useErrorToast } from "@/hooks/use-error-toast";
 
 function renderDifferenceBadge(diffPaise: number) {

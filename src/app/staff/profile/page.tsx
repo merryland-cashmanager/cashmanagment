@@ -58,7 +58,7 @@ export default function StaffProfilePage() {
     if (!(await signOut())) {
       toast({
         title: "Sign out incomplete",
-        description: "Browser storage is blocked. Close this profile and restore storage access before retrying.",
+        description: "Check the connection and try again.",
         variant: "destructive",
       });
       return;

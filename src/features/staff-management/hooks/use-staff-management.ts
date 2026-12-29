@@ -1,11 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { AccessManagementError } from "@/lib/access-management";
 import { staffManagementService } from "@/services";
 import {
-  DEMO_LEDGER_EVENT,
-  DEMO_LEDGER_STORAGE_KEY,
   toast,
   useSessionStore,
 } from "@/stores";
@@ -15,7 +14,7 @@ import type {
   StaffActivationInput,
   StaffManagementWorkspaceData,
   StaffPasswordResetInput,
-} from "@/types";
+} from "@shared/types/catalog";
 
 export function useStaffManagement() {
   const session = useSessionStore((state) => state.session);
@@ -66,23 +65,7 @@ export function useStaffManagement() {
     };
   }, [activeAdminId, reloadTick]);
 
-  React.useEffect(() => {
-    const handleEvent = () => reload();
-    const handleStorage = (event: StorageEvent) => {
-      if (
-        event.key === null ||
-        event.key === DEMO_LEDGER_STORAGE_KEY
-      ) {
-        reload();
-      }
-    };
-    window.addEventListener(DEMO_LEDGER_EVENT, handleEvent);
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleEvent);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, [reload]);
+  useDataRefresh(() => reload());
 
   const workspace =
     activeAdminId && workspaceState?.adminId === activeAdminId

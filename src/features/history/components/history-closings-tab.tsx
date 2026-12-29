@@ -10,6 +10,7 @@ import {
   LoadingState,
   StatusBadge,
 } from "@/components/shared";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,11 +22,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
 import { historyService } from "@/services";
-import { DEMO_LEDGER_EVENT, DEMO_LEDGER_STORAGE_KEY } from "@/stores";
-import type { AdminClosingHistoryResult, AdminClosingRecordView } from "@/types";
+import type { AdminClosingRecordView } from "@shared/types/closing";
+import type { AdminClosingHistoryResult } from "@shared/types/history";
 
 export function HistoryClosingsTab() {
   const [reloadTick, setReloadTick] = React.useState(0);
@@ -60,22 +61,7 @@ export function HistoryClosingsTab() {
   const data = settled?.data ?? null;
   const error = settled?.error ?? null;
 
-  React.useEffect(() => {
-    function handleUpdate() {
-      triggerReload();
-    }
-    function handleStorage(e: StorageEvent) {
-      if (e.key === DEMO_LEDGER_STORAGE_KEY || e.key === null) {
-        triggerReload();
-      }
-    }
-    window.addEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, [triggerReload]);
+  useDataRefresh(() => triggerReload());
 
   if (isLoading) {
     return <LoadingState label="Loading daily closing history..." rows={4} />;

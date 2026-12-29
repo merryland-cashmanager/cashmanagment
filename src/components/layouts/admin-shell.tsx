@@ -18,6 +18,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { AuthGuard } from "@/components/shared/auth-guard";
 import { ResponsiveContainer } from "@/components/shared/responsive-container";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -41,12 +42,10 @@ import {
 } from "@/components/ui/sheet";
 import { toast } from "@/stores";
 import { useIstBusinessDate } from "@/hooks/use-ist-business-date";
-import { formatBusinessDate } from "@/lib/dates";
+import { formatBusinessDate } from "@shared/utils/dates";
 import { cn } from "@/lib/utils";
 import { notificationService } from "@/services";
 import {
-  DEMO_LEDGER_EVENT,
-  DEMO_LEDGER_STORAGE_KEY,
   useSessionStore,
 } from "@/stores";
 
@@ -163,23 +162,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
     };
   }, [adminUserId, refreshNonce]);
 
-  React.useEffect(() => {
-    function handleLedgerUpdate() {
-      setRefreshNonce((n) => n + 1);
-    }
-    function handleStorageChange(event: StorageEvent) {
-      if (event.key === DEMO_LEDGER_STORAGE_KEY || event.key === null) {
-        setRefreshNonce((n) => n + 1);
-      }
-    }
-
-    window.addEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
+  useDataRefresh(() => setRefreshNonce((n) => n + 1));
 
   const unreadCount =
     adminUserId && unreadState?.userId === adminUserId ? unreadState.count : 0;
@@ -189,7 +172,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
     if (!(await signOut())) {
       toast({
         title: "Sign out incomplete",
-        description: "Browser storage is blocked. Close this profile and restore storage access before retrying.",
+        description: "Check the connection and try again.",
         variant: "destructive",
       });
       return;

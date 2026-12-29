@@ -1,5 +1,5 @@
 import { pdf } from "@react-pdf/renderer";
-import type { ReportData } from "@/types";
+import type { ReportData } from "@shared/types/report";
 import {
   createReportPdfElement,
   ensureReportPdfFontRegistered,

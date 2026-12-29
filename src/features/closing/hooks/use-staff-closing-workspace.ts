@@ -3,17 +3,17 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { useIstBusinessDate } from "@/hooks/use-ist-business-date";
-import { formatBusinessDate } from "@/lib/dates";
-import { formatINR, parseRupeesToPaise } from "@/lib/money";
+import { formatBusinessDate } from "@shared/utils/dates";
+import { formatINR, parseRupeesToPaise } from "@shared/utils/money";
 import { closingService } from "@/services";
 import {
-  DEMO_LEDGER_EVENT,
-  DEMO_LEDGER_STORAGE_KEY,
   toast,
   useSessionStore,
 } from "@/stores";
-import type { MoneyAmount, StaffClosingWorkspaceData } from "@/types";
+import type { StaffClosingWorkspaceData } from "@shared/types/closing";
+import type { MoneyAmount } from "@shared/types/money";
 import {
   buildClosingSubmissionSchema,
   createEmptyClosingSubmissionValues,
@@ -155,23 +155,7 @@ export function useStaffClosingWorkspace() {
     };
   }, [sessionUserId, openedBusinessDate, scopeKey, refreshNonce, form]);
 
-  React.useEffect(() => {
-    function handleLedgerUpdate() {
-      setRefreshNonce((n) => n + 1);
-    }
-    function handleStorageChange(event: StorageEvent) {
-      if (event.key === DEMO_LEDGER_STORAGE_KEY || event.key === null) {
-        setRefreshNonce((n) => n + 1);
-      }
-    }
-
-    window.addEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
+  useDataRefresh(() => setRefreshNonce((n) => n + 1));
 
   const isCurrentScope =
     Boolean(scopeKey) && fetchState?.scopeKey === scopeKey;

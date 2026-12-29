@@ -31,11 +31,11 @@ import {
   Textarea,
 } from "@/components/ui";
 import { useExpenseForm } from "@/features/expense/hooks/use-expense-form";
-import { formatBusinessDate } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { EXPENSE_LIMITS } from "@shared/utils/limits";
+import { formatBusinessDate } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
 import { cn } from "@/lib/utils";
-import { EXPENSE_LIMITS } from "@/services/expense-service";
-import { formatReceiptFileSize } from "@/stores/receipt-storage";
+import { formatReceiptFileSize } from "@/lib/receipt";
 import { useErrorToast } from "@/hooks/use-error-toast";
 
 export function ExpenseForm() {
@@ -433,8 +433,8 @@ export function ExpenseForm() {
 
                 <FilePicker
                   id="expense-receipt-input"
-                  accept="image/jpeg,image/png,image/webp"
-                  hint={`JPEG, PNG or WebP, up to ${formatReceiptFileSize(EXPENSE_LIMITS.RECEIPT_MAX_BYTES)}`}
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                  hint="A JPEG, PNG or WebP photo. Large photos are made smaller."
                   busy={isValidatingReceipt}
                   disabled={inputsDisabled}
                   selected={

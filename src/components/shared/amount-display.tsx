@@ -1,7 +1,7 @@
 import * as React from "react";
-import { formatINR } from "@/lib/money";
+import { formatINR } from "@shared/utils/money";
 import { cn } from "@/lib/utils";
-import type { MoneyAmount } from "@/types";
+import type { MoneyAmount } from "@shared/types/money";
 
 export interface AmountDisplayProps {
   paise: MoneyAmount;

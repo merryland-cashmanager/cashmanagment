@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { parseRupeesToPaise } from "@/lib/money";
-import { CASH_IN_LIMITS } from "@/services/cash-in-service";
+import { CASH_IN_LIMITS } from "@shared/utils/limits";
+import { parseRupeesToPaise } from "@shared/utils/money";
 
 export const cashInFormSchema = z
   .object({

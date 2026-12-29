@@ -9,7 +9,7 @@ import {
   formatBusinessDate,
   getCurrentBusinessDateIST,
   isValidBusinessDate,
-} from "@/lib/dates";
+} from "@shared/utils/dates";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];

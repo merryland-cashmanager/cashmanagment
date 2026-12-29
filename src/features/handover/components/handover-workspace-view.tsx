@@ -46,10 +46,10 @@ import {
   HANDOVER_QUICK_AMOUNTS_PAISE,
   useHandover,
 } from "@/features/handover/hooks/use-handover";
-import { formatBusinessDate } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { HANDOVER_LIMITS } from "@shared/utils/limits";
+import { formatBusinessDate } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
 import { cn } from "@/lib/utils";
-import { HANDOVER_LIMITS } from "@/services/handover-service";
 import { useErrorToast } from "@/hooks/use-error-toast";
 
 export function HandoverWorkspaceView() {

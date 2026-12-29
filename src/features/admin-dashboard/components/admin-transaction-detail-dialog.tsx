@@ -28,11 +28,11 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdminCorrectionDialog } from "@/features/corrections/components/admin-correction-dialog";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
 import { adminDashboardService } from "@/services";
 import { useSessionStore } from "@/stores";
-import { formatReceiptFileSize } from "@/stores/receipt-storage";
-import type { AdminSafeTransaction } from "@/types";
+import { formatReceiptFileSize } from "@/lib/receipt";
+import type { AdminSafeTransaction } from "@shared/types/transaction";
 
 export interface AdminTransactionDetailDialogProps {
   open: boolean;

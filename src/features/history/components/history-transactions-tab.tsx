@@ -9,6 +9,7 @@ import {
   FilterPanel,
   SkeletonRows,
 } from "@/components/shared";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,17 +26,16 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminTransactionDetailDialog } from "@/features/admin-dashboard/components/admin-transaction-detail-dialog";
 import { AdminTransactionListItem } from "@/features/admin-dashboard/components/admin-transaction-list-item";
 import { getAdminTransactionPrimaryLabel } from "@/features/admin-dashboard/selectors/admin-selectors";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
 import { adminDashboardService, historyService } from "@/services";
-import { DEMO_LEDGER_EVENT, DEMO_LEDGER_STORAGE_KEY } from "@/stores";
 import type {
   AdminHistoryTransactionsResult,
-  AdminSafeTransaction,
   HistoryCorrectionStatusFilter,
   HistoryDatePreset,
   HistoryTransactionTypeFilter,
-} from "@/types";
+} from "@shared/types/history";
+import type { AdminSafeTransaction } from "@shared/types/transaction";
 
 export interface HistoryTransactionsTabProps {
   onSharedBalanceRefresh?: (balancePaise: number) => void;
@@ -138,22 +138,7 @@ export function HistoryTransactionsTab({
   const data = settled?.data ?? null;
   const error = settled?.queryKey === currentQueryKey ? settled.error : null;
 
-  React.useEffect(() => {
-    function handleUpdate() {
-      triggerReload();
-    }
-    function handleStorage(e: StorageEvent) {
-      if (e.key === DEMO_LEDGER_STORAGE_KEY || e.key === null) {
-        triggerReload();
-      }
-    }
-    window.addEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, [triggerReload]);
+  useDataRefresh(() => triggerReload());
 
   async function openTransactionDetail(txId: string) {
     const seq = ++detailSeqRef.current;

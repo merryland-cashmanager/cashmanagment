@@ -13,9 +13,9 @@ import {
 } from "recharts";
 import { ChartSwatch, ChartTooltip } from "@/components/shared";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatBusinessDate } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
-import type { DailyCashFlow } from "@/types";
+import { formatBusinessDate } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
+import type { DailyCashFlow } from "@shared/types/balance";
 
 const SERIES = [
   { key: "cashInPaise", label: "Cash in", color: "var(--chart-cash-in)", fillOpacity: 0.34 },

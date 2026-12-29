@@ -53,10 +53,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAdminClosingWorkspace } from "@/features/closing/hooks/use-admin-closing-workspace";
 import { formatPaiseAsEditableRupees } from "@/features/handover/hooks/use-handover";
 import { OperationalAlertsBanner } from "@/features/staff-dashboard/components/operational-alerts-banner";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { CLOSING_LIMITS } from "@shared/utils/limits";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
 import { cn } from "@/lib/utils";
-import { CLOSING_LIMITS } from "@/services/closing-service";
 import { useErrorToast } from "@/hooks/use-error-toast";
 
 function DifferenceBadge({ paise }: { paise: number }) {
@@ -519,8 +519,8 @@ export function AdminClosingWorkspaceView() {
         </Card>
       ) : null}
 
-      {/* Admin-Initiated Submission Form (when selected date is OPEN) */}
-      {rec.lifecycle === "open" ? (
+      {/* The owner's own count: a day never counted, or one waiting for a recount (staff can only count today). */}
+      {rec.lifecycle === "open" || rec.lifecycle === "recount_required" ? (
         <Card>
           <CardContent className="p-5 sm:p-6">
             <form
@@ -534,7 +534,9 @@ export function AdminClosingWorkspaceView() {
                     Count the cash
                   </h2>
                   <p className="text-xs text-[var(--foreground-secondary)]">
-                    Staff have not submitted a count for{" "}
+                    {rec.lifecycle === "open"
+                      ? "Staff have not submitted a count for "
+                      : "A new count is needed for "}
                     {formatBusinessDate(rec.closing.businessDate)}. You can
                     count it yourself, then check and lock.
                   </p>
@@ -716,7 +718,7 @@ export function AdminClosingWorkspaceView() {
                 />
                 <div className="space-y-0.5">
                   <p className="font-semibold text-[var(--foreground)]">
-                    Recount pending from Staff
+                    Recount pending
                   </p>
                   <p className="text-[var(--foreground-secondary)]">
                     Reason: &ldquo;{closing.recountRequest.reason}&rdquo; · Final

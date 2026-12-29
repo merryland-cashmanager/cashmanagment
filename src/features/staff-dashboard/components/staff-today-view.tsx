@@ -24,7 +24,7 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useStaffToday } from "@/features/staff-dashboard/hooks/use-staff-today";
 import type { StaffTransactionTypeFilter } from "@/features/staff-dashboard/selectors/staff-selectors";
-import { formatBusinessDate } from "@/lib/dates";
+import { formatBusinessDate } from "@shared/utils/dates";
 import { PersonalSummaryCards } from "./personal-summary-cards";
 import { TransactionDetailDialog } from "./transaction-detail-dialog";
 import { TransactionListItem } from "./transaction-list-item";

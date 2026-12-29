@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import type { StaffSafeTransaction } from "@/types";
+import type { StaffSafeTransaction } from "@shared/types/transaction";
 import { TransactionListItem } from "./transaction-list-item";
 
 export interface RecentActivityCardProps {

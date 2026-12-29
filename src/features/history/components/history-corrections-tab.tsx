@@ -14,6 +14,7 @@ import {
   ErrorState,
   LoadingState,
 } from "@/components/shared";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -37,20 +38,13 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { AdminTransactionDetailDialog } from "@/features/admin-dashboard/components/admin-transaction-detail-dialog";
 import { AdminCorrectionDialog } from "@/features/corrections/components/admin-correction-dialog";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
-import {
-  CORRECTION_LIMITS,
-  adminDashboardService,
-  correctionService,
-} from "@/services";
-import { DEMO_LEDGER_EVENT, DEMO_LEDGER_STORAGE_KEY, toast } from "@/stores";
-import type {
-  AdminCorrectionRequestsResult,
-  AdminSafeTransaction,
-  CorrectionRequest,
-  CorrectionRequestStatus,
-} from "@/types";
+import { CORRECTION_LIMITS } from "@shared/utils/limits";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
+import { adminDashboardService, correctionService } from "@/services";
+import { toast } from "@/stores";
+import type { AdminCorrectionRequestsResult, CorrectionRequest } from "@shared/types/correction";
+import type { AdminSafeTransaction, CorrectionRequestStatus } from "@shared/types/transaction";
 import { useErrorToast } from "@/hooks/use-error-toast";
 
 export interface HistoryCorrectionsTabProps {
@@ -121,22 +115,7 @@ export function HistoryCorrectionsTab({
   const data = settled?.data ?? null;
   const error = settled?.error ?? null;
 
-  React.useEffect(() => {
-    function handleUpdate() {
-      triggerReload();
-    }
-    function handleStorage(e: StorageEvent) {
-      if (e.key === DEMO_LEDGER_STORAGE_KEY || e.key === null) {
-        triggerReload();
-      }
-    }
-    window.addEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, [triggerReload]);
+  useDataRefresh(() => triggerReload());
 
   async function openReviewDialog(req: CorrectionRequest) {
     const res = await adminDashboardService.getAuthorizedAdminTransactionDetail(

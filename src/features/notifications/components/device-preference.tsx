@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { useState } from "react";
 import { toast } from "@/stores";
 
-const key = "cashtrack:demo:admin-device-preference:v1";
+const key = "cashtrack:admin-device-preference:v1";
 const changed = "cashtrack:device-preference";
 function subscribe(refresh: () => void) {
   window.addEventListener("storage", refresh);

@@ -10,13 +10,13 @@ import {
   History,
   ShieldCheck,
 } from "lucide-react";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { AmountDisplay, PageHeader } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { adminDashboardService, correctionService } from "@/services";
-import { DEMO_LEDGER_EVENT, DEMO_LEDGER_STORAGE_KEY } from "@/stores";
-import type { MoneyAmount } from "@/types";
+import type { MoneyAmount } from "@shared/types/money";
 import { HistoryAuditTab } from "./history-audit-tab";
 import { HistoryClosingsTab } from "./history-closings-tab";
 import { HistoryCorrectionsTab } from "./history-corrections-tab";
@@ -59,22 +59,7 @@ export function AdminHistoryView() {
     };
   }, [headerTick]);
 
-  React.useEffect(() => {
-    function handleUpdate() {
-      setHeaderTick((t) => t + 1);
-    }
-    function handleStorage(e: StorageEvent) {
-      if (e.key === DEMO_LEDGER_STORAGE_KEY || e.key === null) {
-        setHeaderTick((t) => t + 1);
-      }
-    }
-    window.addEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, []);
+  useDataRefresh(() => setHeaderTick((t) => t + 1));
 
   function handleTabChange(next: string) {
     const valid = next as HistoryTabKey;
