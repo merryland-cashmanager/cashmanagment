@@ -5,14 +5,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  Info,
-  RotateCcw,
   ShieldCheck,
 } from "lucide-react";
 import {
   EmptyState,
   ErrorState,
-  LoadingState,
+  FilterPanel,
+  SkeletonRows,
 } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,9 +24,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
-import { SearchInput } from "@/components/ui/search-input";
 import {
   Select,
   SelectContent,
@@ -180,23 +178,28 @@ export function HistoryAuditTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-2.5 rounded-[14px] border border-[var(--primary)]/25 bg-[#287653]/8 p-3.5 text-xs text-[var(--foreground)]">
-        <Info
-          className="mt-0.5 size-4 shrink-0 text-[var(--primary)]"
-          aria-hidden="true"
-        />
-        <span>
-          Read-only operational audit stream. Records created prior to Phase 09
-          do not have fabricated audit entries; production append-only audit
-          immutability requires server-side PostgreSQL triggers.
-        </span>
-      </div>
+      <p className="text-sm text-[var(--foreground-secondary)]">
+        Every change, in order. This record is read-only.
+      </p>
 
-      {/* Filters */}
-      <Card>
-        <CardContent className="space-y-4 p-4 sm:p-5">
+      <FilterPanel
+        searchId="history-audit-search"
+        searchLabel="Search audit trail"
+        searchPlaceholder="Ref, action, person"
+        searchValue={searchQuery}
+        onSearchChange={(value) => {
+          setSearchQuery(value);
+          setPage(1);
+        }}
+        activeCount={
+          [actorUserId, eventType].filter((value) => value !== "all").length +
+          (datePreset === "last_7_days" ? 0 : 1)
+        }
+        summary={data ? `${data.totalMatchedCount} events` : "Loading events"}
+        onClear={clearFilters}
+      >
           <div className="space-y-1.5">
-            <Label>Date Range (IST Business Date)</Label>
+            <Label>Dates (IST)</Label>
             <Tabs filter
               value={datePreset}
               onValueChange={(v) => {
@@ -218,24 +221,22 @@ export function HistoryAuditTab() {
             <div className="grid gap-3 rounded-[14px] bg-[var(--surface-subtle)]/60 p-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="audit-from-date">From Date (IST)</Label>
-                <Input
+                <DatePicker
                   id="audit-from-date"
-                  type="date"
                   value={fromDate}
-                  onChange={(e) => {
-                    setFromDate(e.target.value);
+                  onValueChange={(next) => {
+                    setFromDate(next);
                     setPage(1);
                   }}
                 />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="audit-to-date">To Date (IST)</Label>
-                <Input
+                <DatePicker
                   id="audit-to-date"
-                  type="date"
                   value={toDate}
-                  onChange={(e) => {
-                    setToDate(e.target.value);
+                  onValueChange={(next) => {
+                    setToDate(next);
                     setPage(1);
                   }}
                 />
@@ -243,7 +244,7 @@ export function HistoryAuditTab() {
             </div>
           ) : null}
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="audit-actor-filter">Actor</Label>
               <Select
@@ -288,48 +289,11 @@ export function HistoryAuditTab() {
                 </SelectContent>
               </Select>
             </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="history-audit-search">
-                Search Entity Ref / Summary
-              </Label>
-              <SearchInput
-                id="history-audit-search"
-                elevation="recessed"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setPage(1);
-                }}
-                onClear={() => {
-                  setSearchQuery("");
-                  setPage(1);
-                }}
-                placeholder="Ref, action, actor..."
-              />
-            </div>
           </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-[var(--foreground-secondary)]">
-              {data ? `${data.totalMatchedCount} audit events matched` : ""}
-            </span>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={clearFilters}
-              className="min-h-11 gap-1.5"
-            >
-              <RotateCcw className="size-3.5" aria-hidden="true" />
-              <span>Clear Filters</span>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      </FilterPanel>
 
       {isLoading ? (
-        <LoadingState label="Loading audit events..." rows={4} />
+        <Card role="status" aria-label="Loading events"><CardContent className="p-2 sm:p-3"><SkeletonRows rows={6} /></CardContent></Card>
       ) : error ? (
         <ErrorState
           title="Unable to load audit trail"
@@ -352,11 +316,11 @@ export function HistoryAuditTab() {
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="outline" className="font-mono text-[10px]">
+                      <Badge variant="outline" className="font-mono text-xs">
                         {evt.eventType}
                       </Badge>
                       {evt.entityReferenceCode ? (
-                        <Badge variant="neutral" className="font-mono text-[10px]">
+                        <Badge variant="neutral" className="font-mono text-xs">
                           {evt.entityReferenceCode}
                         </Badge>
                       ) : null}
@@ -367,7 +331,7 @@ export function HistoryAuditTab() {
                     <p className="text-xs text-[var(--foreground-secondary)]">
                       {evt.summary}
                     </p>
-                    <p className="text-[11px] text-[var(--muted-foreground)]">
+                    <p className="text-xs text-[var(--muted-foreground)]">
                       {evt.actorName} ({evt.actorRole}) · IST Day{" "}
                       {formatBusinessDate(evt.businessDate)} ·{" "}
                       {formatDateTimeIST(evt.occurredAt)}
@@ -439,8 +403,7 @@ export function HistoryAuditTab() {
               <span>Audit Event Details</span>
             </DialogTitle>
             <DialogDescription>
-              Read-only operational audit record. Edit and deletion controls are
-              disabled.
+              This record cannot be edited or deleted.
             </DialogDescription>
           </DialogHeader>
 
@@ -501,20 +464,20 @@ export function HistoryAuditTab() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   {selectedEvent.beforeValues ? (
                     <div className="rounded-[12px] bg-[var(--surface)] p-3 shadow-[var(--shadow-recessed-sm)]">
-                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                      <p className="mb-1 text-xs font-semibold text-[var(--muted-foreground)]">
                         Before Values
                       </p>
-                      <pre className="overflow-x-auto font-mono text-[11px] text-[var(--foreground)]">
+                      <pre className="overflow-x-auto font-mono text-xs text-[var(--foreground)]">
                         {JSON.stringify(selectedEvent.beforeValues, null, 2)}
                       </pre>
                     </div>
                   ) : null}
                   {selectedEvent.afterValues ? (
                     <div className="rounded-[12px] bg-[var(--surface)] p-3 shadow-[var(--shadow-recessed-sm)]">
-                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--primary)]">
+                      <p className="mb-1 text-xs font-semibold text-[var(--primary)]">
                         After Values
                       </p>
-                      <pre className="overflow-x-auto font-mono text-[11px] text-[var(--foreground)]">
+                      <pre className="overflow-x-auto font-mono text-xs text-[var(--foreground)]">
                         {JSON.stringify(selectedEvent.afterValues, null, 2)}
                       </pre>
                     </div>

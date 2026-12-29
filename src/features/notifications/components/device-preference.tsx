@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { useState } from "react";
+import { toast } from "@/stores";
 
 const key = "cashtrack:demo:admin-device-preference:v1";
 const changed = "cashtrack:device-preference";
@@ -31,6 +32,7 @@ export function DevicePreference() {
       localStorage.setItem(key, next ? "on" : "off");
       window.dispatchEvent(new Event(changed));
       setFailed(false);
+      toast({ variant: "success", title: "Preference saved", description: next ? "Alerts: on" : "Alerts: off" });
     } catch {
       setFailed(true);
     }
@@ -38,18 +40,18 @@ export function DevicePreference() {
   return (
     <Card className="mt-5">
       <CardContent className="space-y-2 p-5">
-        <h2 className="font-semibold">Device alerts · Simulation only</h2>
+        <h2 className="font-semibold">Phone alerts</h2>
         <label className="flex min-h-11 items-center justify-between gap-3 text-sm">
-          Simulate alerts on this browser
+          Turn on alerts for this browser
           <Switch checked={enabled === true} disabled={enabled === null} onCheckedChange={change} aria-describedby="device-note" />
         </label>
         <p id="device-note" className="text-sm text-[var(--foreground-secondary)]">
-          This demo saves a preference in this browser only. It never requests permission,
-          registers a device or sends push notifications. In-app alerts remain in Notification Centre.
+          Phone alerts are not available yet. This only saves your choice in this browser.
+          Alerts still appear in Notifications.
         </p>
         {failed || enabled === null ? (
-          <p role="alert">Preference unavailable. Check browser storage and retry.</p>
-        ) : <p role="status">Simulated alerts are {enabled ? "on" : "off"}.</p>}
+          <p role="alert" className="text-sm text-[var(--destructive)]">Preference unavailable. Check browser storage and retry.</p>
+        ) : <p role="status" className="text-sm">Your choice: {enabled ? "on" : "off"}.</p>}
       </CardContent>
     </Card>
   );

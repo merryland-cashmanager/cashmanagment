@@ -17,8 +17,8 @@ import {
   ConfirmActionDialog,
   EmptyState,
   ErrorState,
-  LoadingState,
   PageHeader,
+  PageSkeleton,
   SectionHeader,
   StatusBadge,
 } from "@/components/shared";
@@ -31,11 +31,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
@@ -50,6 +50,7 @@ import { formatBusinessDate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { HANDOVER_LIMITS } from "@/services/handover-service";
+import { useErrorToast } from "@/hooks/use-error-toast";
 
 export function HandoverWorkspaceView() {
   const {
@@ -92,12 +93,11 @@ export function HandoverWorkspaceView() {
     openHandoverDetail,
     closeHandoverDetail,
   } = useHandover();
+  useErrorToast("Handover not saved", submitError);
 
   if (isLoading) {
     return (
-      <div className="space-y-5" aria-label="Loading Cash Handover workspace">
-        <LoadingState label="Loading Cash Handover workspace..." rows={4} />
-      </div>
+      <PageSkeleton kind="form" label="Loading Cash Handover" />
     );
   }
 
@@ -142,7 +142,7 @@ export function HandoverWorkspaceView() {
           className="-ml-2 min-h-11 gap-2 text-[var(--foreground-secondary)]"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          <span>Back to Dashboard</span>
+          <span>Back</span>
         </Button>
 
         <StatusBadge
@@ -159,7 +159,7 @@ export function HandoverWorkspaceView() {
 
       <PageHeader
         title="Cash Handover"
-        description={`Owner / Admin physical cash collection from the shared counter for ${formatBusinessDate(
+        description={`Cash you take from the counter on ${formatBusinessDate(
           data.businessDate
         )} (IST).`}
       />
@@ -225,36 +225,31 @@ export function HandoverWorkspaceView() {
       ) : null}
 
       {/* Operational Alerts (Provisional Opening, etc.) */}
-      <OperationalAlertsBanner alerts={data.operationalStatus.safeAlerts} />
+      <OperationalAlertsBanner alerts={data.operationalStatus.safeAlerts} hideProvisional />
 
       {/* Authoritative Shared Counter & Handover Summary */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card variant="elevated">
+        <Card>
           <CardContent className="space-y-2 p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="inline-flex size-8 items-center justify-center rounded-[10px] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[var(--shadow-primary-raised)]">
                   <Landmark className="size-4" aria-hidden="true" />
                 </span>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Available Shared Cash
+                <span className="text-xs font-semibold text-[var(--muted-foreground)]">
+                  Cash in counter
                 </span>
               </div>
-              {data.sharedCounter.isProvisionalOpening ? (
-                <Badge variant="warning" className="text-[10px]">
-                  Provisional Opening
-                </Badge>
-              ) : null}
-            </div>
+              </div>
             <AmountDisplay
               paise={availableBalancePaise}
               size="xl"
-              tone={availableBalancePaise > 0 ? "positive" : "muted"}
+              tone={availableBalancePaise > 0 ? "default" : "muted"}
               className="text-2xl sm:text-3xl"
             />
             <p className="text-xs text-[var(--foreground-secondary)]">
-              Single shared physical counter · Opening{" "}
-              {formatINR(data.sharedCounter.openingBalancePaise)}
+              Opened at {formatINR(data.sharedCounter.openingBalancePaise)}
+              {data.sharedCounter.isProvisionalOpening ? " (provisional)" : ""}
             </p>
           </CardContent>
         </Card>
@@ -266,11 +261,11 @@ export function HandoverWorkspaceView() {
                 <span className="inline-flex size-8 items-center justify-center rounded-[10px] bg-[#855312]/12 text-[var(--warning)] shadow-[var(--shadow-raised-sm)]">
                   <HandCoins className="size-4" aria-hidden="true" />
                 </span>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Today&apos;s Total Handover
+                <span className="text-xs font-semibold text-[var(--muted-foreground)]">
+                  Handed over today
                 </span>
               </div>
-              <Badge variant="neutral" className="text-[10px]">
+              <Badge variant="neutral" className="text-xs">
                 {data.todayHandoverCount}{" "}
                 {data.todayHandoverCount === 1 ? "transfer" : "transfers"}
               </Badge>
@@ -278,11 +273,11 @@ export function HandoverWorkspaceView() {
             <AmountDisplay
               paise={data.todayHandoverTotalPaise}
               size="xl"
-              tone={data.todayHandoverTotalPaise > 0 ? "negative" : "muted"}
+              tone={data.todayHandoverTotalPaise > 0 ? "default" : "muted"}
               className="text-2xl sm:text-3xl"
             />
             <p className="text-xs text-[var(--foreground-secondary)]">
-              Unlimited partial or full handovers supported per business day.
+              You can hand over any part of the cash, as often as needed.
             </p>
           </CardContent>
         </Card>
@@ -295,7 +290,7 @@ export function HandoverWorkspaceView() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <h2 className="text-base font-semibold text-[var(--foreground)]">
-                  Record Physical Cash Handover
+                  Record a handover
                 </h2>
                 <p className="text-xs text-[var(--foreground-secondary)]">
                   Count physical cash received first. Recorded &amp; received by{" "}
@@ -305,7 +300,7 @@ export function HandoverWorkspaceView() {
                   .
                 </p>
               </div>
-              <Badge variant="neutral" className="text-[10px]">
+              <Badge variant="neutral" className="text-xs">
                 No approval needed
               </Badge>
             </div>
@@ -360,19 +355,8 @@ export function HandoverWorkspaceView() {
                 </Button>
               </div>
 
-              <div className="relative">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-base font-semibold text-[var(--muted-foreground)]"
-                >
-                  ₹
-                </span>
-                <Input
-                  id="handover-amount"
-                  type="text"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="0.00"
+              <AmountInput
+                    id="handover-amount"
                   disabled={formDisabled}
                   aria-invalid={Boolean(amountError || exceedsAvailableBalance)}
                   aria-describedby={
@@ -382,9 +366,7 @@ export function HandoverWorkspaceView() {
                   }
                   value={watchedValues.amountInput ?? ""}
                   onChange={(e) => setAmountInputWithReset(e.target.value)}
-                  className="tabular-nums-inr pl-9 text-lg font-semibold"
-                />
-              </div>
+                  />
 
               {/* Quick preset pills */}
               <div
@@ -438,11 +420,10 @@ export function HandoverWorkspaceView() {
             <div className="space-y-2.5">
               <div className="space-y-0.5">
                 <Label id="handover-source-label">
-                  Cash Handed Over By (Source Attribution)
+                  Handed over by
                 </Label>
                 <p className="text-xs text-[var(--muted-foreground)]">
-                  Attribution only — handovers deduct from the single shared
-                  counter and never limit or alter Staff personal totals.
+                  For the record only. Staff totals do not change.
                 </p>
               </div>
 
@@ -481,7 +462,7 @@ export function HandoverWorkspaceView() {
                         <span className="block text-sm font-semibold text-[var(--foreground)]">
                           {option.label}
                         </span>
-                        <span className="block text-[11px] text-[var(--muted-foreground)]">
+                        <span className="block text-xs text-[var(--muted-foreground)]">
                           {option.description}
                         </span>
                       </span>
@@ -509,7 +490,7 @@ export function HandoverWorkspaceView() {
                     (optional)
                   </span>
                 </Label>
-                <span className="text-[11px] text-[var(--muted-foreground)]">
+                <span className="text-xs text-[var(--muted-foreground)]">
                   {remarksLength}/{HANDOVER_LIMITS.REMARKS_MAX}
                 </span>
               </div>
@@ -539,12 +520,9 @@ export function HandoverWorkspaceView() {
               className="space-y-2.5 rounded-[14px] bg-[var(--surface-subtle)] p-4 shadow-[var(--shadow-recessed-sm)]"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Handover Preview (Not Yet Committed)
+                <span className="text-xs font-semibold text-[var(--muted-foreground)]">
+                  After this handover
                 </span>
-                <Badge variant="outline" className="text-[10px]">
-                  Informational Preview
-                </Badge>
               </div>
               <div className="grid gap-2 text-xs sm:grid-cols-3 sm:gap-4">
                 <div>
@@ -563,7 +541,7 @@ export function HandoverWorkspaceView() {
                   </span>
                   <AmountDisplay
                     paise={parsedAmount ?? 0}
-                    tone={parsedAmount && parsedAmount > 0 ? "negative" : "muted"}
+                    tone={parsedAmount && parsedAmount > 0 ? "default" : "muted"}
                     size="sm"
                     className="mt-0.5 font-semibold"
                   />
@@ -657,7 +635,7 @@ export function HandoverWorkspaceView() {
       <section aria-label="Today's handover records" className="space-y-3">
         <SectionHeader
           title="Today's Handover Records"
-          description="Immutable current-day cash transfers confirmed by Owner / Admin."
+          description="Cash you have taken from the counter today."
           actions={
             <Badge variant="neutral" className="px-2.5 py-1 text-xs">
               {data.todayHandoverCount}{" "}
@@ -739,7 +717,6 @@ export function HandoverWorkspaceView() {
                   <dd>
                     <AmountDisplay
                       paise={reviewSnapshot.amountPaise}
-                      tone="negative"
                       size="md"
                     />
                   </dd>

@@ -11,6 +11,7 @@ import type {
   ClosingLifecycleStage,
   CorrectionOperation,
   CorrectionRequest,
+  DailyCashFlow,
   DailyClosing,
   Department,
   EffectiveTransactionStatus,
@@ -831,6 +832,25 @@ export function selectAdminTodayTransactions(params: {
       return a.item.id > b.item.id ? -1 : 1;
     })
     .map(({ item }) => item);
+}
+
+/** Cash In and Expense totals per business day, for the dashboard trend. */
+export function computeDailyCashFlow(params: {
+  transactions: readonly CashTransaction[];
+  businessDates: readonly string[];
+}): DailyCashFlow[] {
+  return params.businessDates.map((businessDate) => {
+    const rows = params.transactions.filter((tx) => tx.businessDate === businessDate);
+    // Reversals carry negative amounts, so a plain sum stays correct after corrections.
+    const total = (type: CashTransaction["type"]) =>
+      rows.reduce((sum, tx) => (tx.type === type ? sum + tx.amountPaise : sum), 0);
+    return {
+      businessDate,
+      cashInPaise: total("cash_in"),
+      expensePaise: total("expense"),
+      hasRecords: rows.length > 0,
+    };
+  });
 }
 
 /**

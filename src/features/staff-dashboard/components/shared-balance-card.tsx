@@ -1,9 +1,9 @@
 import * as React from "react";
-import { Clock, IndianRupee } from "lucide-react";
+import { IndianRupee } from "lucide-react";
 import { AmountDisplay, StatusBadge } from "@/components/shared";
 import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { formatBusinessDate, formatTimeIST } from "@/lib/dates";
+import { formatTimeIST } from "@/lib/dates";
+import { formatINR } from "@/lib/money";
 import type { ClosingStatus, SharedCounterSnapshot } from "@/types";
 
 export interface SharedBalanceCardProps {
@@ -23,7 +23,7 @@ export function SharedBalanceCard({
   const badgeInfo = statusMap[closingStatus];
 
   return (
-    <Card variant="elevated" aria-label="Shared Cash Counter Summary">
+    <Card aria-label="Shared Cash Counter Summary">
       <CardContent className="space-y-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -31,11 +31,8 @@ export function SharedBalanceCard({
               <IndianRupee className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                Shared Cash Balance
-              </p>
-              <p className="text-xs text-[var(--foreground-secondary)]">
-                Single shared counter · {formatBusinessDate(sharedCounter.businessDate)}
+              <p className="text-sm font-medium text-[var(--foreground-secondary)]">
+                Cash in counter
               </p>
             </div>
           </div>
@@ -49,45 +46,16 @@ export function SharedBalanceCard({
             size="xl"
             className="text-3xl sm:text-4xl"
           />
-          {sharedCounter.isProvisionalOpening ? (
-            <p className="mt-1 text-xs font-medium text-[var(--warning)]">
-              Includes provisional opening balance pending previous-day closing verification.
-            </p>
-          ) : null}
         </div>
 
-        <Separator />
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-[12px] bg-[var(--surface)] px-3.5 py-2.5 shadow-[var(--shadow-recessed-sm)]">
-            <p className="text-xs font-medium text-[var(--muted-foreground)]">
-              Today&apos;s Opening Balance
-              {sharedCounter.isProvisionalOpening ? " (Provisional)" : ""}
-            </p>
-            <AmountDisplay
-              paise={sharedCounter.openingBalancePaise}
-              size="md"
-              className="mt-0.5"
-            />
-          </div>
-
-          <div className="rounded-[12px] bg-[var(--surface)] px-3.5 py-2.5 shadow-[var(--shadow-recessed-sm)]">
-            <p className="text-xs font-medium text-[var(--muted-foreground)]">
-              Counter Activity Timestamp
-            </p>
-            <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-[var(--foreground)]">
-              <Clock
-                className="size-3.5 shrink-0 text-[var(--foreground-secondary)]"
-                aria-hidden="true"
-              />
-              <span>
-                {sharedCounter.lastUpdatedAt
-                  ? `Updated ${formatTimeIST(sharedCounter.lastUpdatedAt)} IST`
-                  : "No entries recorded today"}
-              </span>
-            </p>
-          </div>
-        </div>
+        <p className="tabular-nums-inr text-sm text-[var(--foreground-secondary)]">
+          Opened at {formatINR(sharedCounter.openingBalancePaise)}
+          {sharedCounter.isProvisionalOpening ? " (provisional)" : ""}
+          {" · "}
+          {sharedCounter.lastUpdatedAt
+            ? `Last entry ${formatTimeIST(sharedCounter.lastUpdatedAt)}`
+            : "No entries today"}
+        </p>
       </CardContent>
     </Card>
   );

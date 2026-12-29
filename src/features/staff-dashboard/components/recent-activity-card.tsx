@@ -24,9 +24,9 @@ export function RecentActivityCard({
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <CardTitle className="text-base">Recent Personal Activity</CardTitle>
+            <CardTitle className="text-base">My recent entries</CardTitle>
             <p className="mt-0.5 text-xs text-[var(--foreground-secondary)]">
-              Your own current-day entries ({totalTodayCount} today)
+              {totalTodayCount} today
             </p>
           </div>
           <Button asChild variant="secondary" size="sm">
@@ -45,7 +45,7 @@ export function RecentActivityCard({
             description="Your current-day Cash In and Expense entries will appear here once recorded."
           />
         ) : (
-          <div className="rounded-[14px] bg-[var(--surface)] p-1.5 shadow-[var(--shadow-recessed-sm)]">
+          <div className="-mx-3">
             {transactions.map((tx, index) => (
               <React.Fragment key={tx.id}>
                 {index > 0 ? <Separator className="my-1" /> : null}

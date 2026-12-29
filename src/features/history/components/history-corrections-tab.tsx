@@ -51,6 +51,7 @@ import type {
   CorrectionRequest,
   CorrectionRequestStatus,
 } from "@/types";
+import { useErrorToast } from "@/hooks/use-error-toast";
 
 export interface HistoryCorrectionsTabProps {
   onPendingCountChange?: (count: number) => void;
@@ -84,6 +85,7 @@ export function HistoryCorrectionsTab({
     React.useState<CorrectionRequest | null>(null);
   const [rejectReason, setRejectReason] = React.useState("");
   const [rejectError, setRejectError] = React.useState<string | null>(null);
+  useErrorToast("Request not rejected", rejectError);
   const [isRejecting, setIsRejecting] = React.useState(false);
   const rejectKeyRef = React.useRef("");
 
@@ -256,7 +258,7 @@ export function HistoryCorrectionsTab({
               </h2>
               <Badge
                 variant={data.pendingCount > 0 ? "warning" : "neutral"}
-                className="text-[11px]"
+                className="text-xs"
               >
                 {data.pendingCount} Pending
               </Badge>
@@ -361,7 +363,7 @@ export function HistoryCorrectionsTab({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="outline" className="font-mono text-[11px]">
+                        <Badge variant="outline" className="font-mono text-xs">
                           {req.referenceCode}
                         </Badge>
                         <Badge
@@ -372,7 +374,7 @@ export function HistoryCorrectionsTab({
                                 ? "success"
                                 : "destructive"
                           }
-                          className="text-[11px] capitalize"
+                          className="text-xs capitalize"
                         >
                           {req.status}
                         </Badge>
@@ -430,7 +432,7 @@ export function HistoryCorrectionsTab({
                   {/* Side-by-side comparison */}
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="rounded-[14px] bg-[var(--surface)] p-3 text-xs shadow-[var(--shadow-recessed-sm)]">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                      <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                         Original Record
                       </p>
                       <p className="mt-1 tabular-nums-inr text-sm font-semibold text-[var(--foreground)]">
@@ -445,7 +447,7 @@ export function HistoryCorrectionsTab({
                     </div>
 
                     <div className="rounded-[14px] border border-[var(--primary)]/20 bg-[var(--surface)] p-3 text-xs shadow-[var(--shadow-recessed-sm)]">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--primary)]">
+                      <p className="text-xs font-semibold text-[var(--primary)]">
                         Proposed Correction (
                         {req.kind === "reversal_only"
                           ? "Reversal-Only"
@@ -542,7 +544,7 @@ export function HistoryCorrectionsTab({
                 <Label htmlFor="admin-reject-reason" required>
                   Rejection Reason
                 </Label>
-                <span className="text-[11px] text-[var(--muted-foreground)]">
+                <span className="text-xs text-[var(--muted-foreground)]">
                   {rejectReason.trim().length}/{CORRECTION_LIMITS.REASON_MAX}
                 </span>
               </div>

@@ -339,6 +339,14 @@ export interface AdminOperationalStatusSnapshot
   pendingCorrectionCount?: number;
 }
 
+export interface DailyCashFlow {
+  businessDate: string;
+  cashInPaise: number;
+  expensePaise: number;
+  /** False when the ledger holds nothing for the day, which is not the same as zero. */
+  hasRecords: boolean;
+}
+
 export interface AdminDashboardData {
   adminUser: {
     id: string;
@@ -350,6 +358,7 @@ export interface AdminDashboardData {
   departmentSummaries: readonly AdminDepartmentSummary[];
   staffSummaries: readonly AdminStaffSummary[];
   categorySummaries: readonly AdminCategorySummary[];
+  weeklyFlow: readonly DailyCashFlow[];
   recentTransactions: readonly AdminSafeTransaction[];
   allTodayTransactionsCount: number;
   unreadNotificationCount: number;

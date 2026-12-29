@@ -104,8 +104,7 @@ export function HistoryClosingsTab() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[var(--surface)] px-4 py-3 text-xs shadow-[var(--shadow-recessed-sm)]">
         <span className="text-[var(--foreground-secondary)]">
-          Locked closing snapshots remain immutable and cannot be generically
-          unlocked. Unresolved dates can be finalized in Daily Closing.
+          Locked days cannot be reopened. Close open days in Daily Closing.
         </span>
         <Button asChild variant="secondary" size="sm" className="min-h-11 gap-1.5">
           <Link href="/admin/closing">
@@ -149,12 +148,12 @@ export function HistoryClosingsTab() {
                       </h3>
                       <StatusBadge status={badgeStatus} label={badgeLabel} />
                       {rec.counterSnapshot.isProvisionalOpening ? (
-                        <Badge variant="warning" className="text-[10px]">
+                        <Badge variant="warning" className="text-xs">
                           Provisional Opening
                         </Badge>
                       ) : null}
                       {rec.isMissedUnclosedDay ? (
-                        <Badge variant="destructive" className="text-[10px]">
+                        <Badge variant="destructive" className="text-xs">
                           Missed Closing
                         </Badge>
                       ) : null}
@@ -183,7 +182,7 @@ export function HistoryClosingsTab() {
 
                 <div className="grid grid-cols-2 gap-3 rounded-[14px] bg-[var(--surface)] p-3 text-xs shadow-[var(--shadow-recessed-sm)] sm:grid-cols-5">
                   <div>
-                    <p className="text-[11px] text-[var(--muted-foreground)]">
+                    <p className="text-xs text-[var(--muted-foreground)]">
                       Opening
                     </p>
                     <AmountDisplay
@@ -192,7 +191,7 @@ export function HistoryClosingsTab() {
                     />
                   </div>
                   <div>
-                    <p className="text-[11px] text-[var(--muted-foreground)]">
+                    <p className="text-xs text-[var(--muted-foreground)]">
                       Expected
                     </p>
                     <AmountDisplay
@@ -201,7 +200,7 @@ export function HistoryClosingsTab() {
                     />
                   </div>
                   <div>
-                    <p className="text-[11px] text-[var(--muted-foreground)]">
+                    <p className="text-xs text-[var(--muted-foreground)]">
                       Submitted Count
                     </p>
                     {typeof closing.actualCountedPaise === "number" ? (
@@ -213,7 +212,7 @@ export function HistoryClosingsTab() {
                     )}
                   </div>
                   <div>
-                    <p className="text-[11px] text-[var(--muted-foreground)]">
+                    <p className="text-xs text-[var(--muted-foreground)]">
                       Signed Adjustment
                     </p>
                     {typeof closing.adjustmentPaise === "number" ? (
@@ -236,7 +235,7 @@ export function HistoryClosingsTab() {
                     )}
                   </div>
                   <div>
-                    <p className="text-[11px] text-[var(--muted-foreground)]">
+                    <p className="text-xs text-[var(--muted-foreground)]">
                       Final Closing
                     </p>
                     {typeof verifiedOrFinal === "number" ? (
@@ -283,7 +282,7 @@ export function HistoryClosingsTab() {
             <div className="mt-2 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-2.5 rounded-[14px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)] sm:grid-cols-3">
                 <div>
-                  <span className="text-[10px] uppercase text-[var(--muted-foreground)]">
+                  <span className="text-xs uppercase text-[var(--muted-foreground)]">
                     Opening
                   </span>
                   <p className="tabular-nums-inr font-semibold">
@@ -291,7 +290,7 @@ export function HistoryClosingsTab() {
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-[var(--muted-foreground)]">
+                  <span className="text-xs uppercase text-[var(--muted-foreground)]">
                     Cash In
                   </span>
                   <p className="tabular-nums-inr font-semibold text-[var(--success)]">
@@ -299,7 +298,7 @@ export function HistoryClosingsTab() {
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-[var(--muted-foreground)]">
+                  <span className="text-xs uppercase text-[var(--muted-foreground)]">
                     Expenses
                   </span>
                   <p className="tabular-nums-inr font-semibold text-[var(--destructive)]">
@@ -307,7 +306,7 @@ export function HistoryClosingsTab() {
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-[var(--muted-foreground)]">
+                  <span className="text-xs uppercase text-[var(--muted-foreground)]">
                     Handover
                   </span>
                   <p className="tabular-nums-inr font-semibold">
@@ -315,7 +314,7 @@ export function HistoryClosingsTab() {
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-[var(--muted-foreground)]">
+                  <span className="text-xs uppercase text-[var(--muted-foreground)]">
                     Signed Adjustments
                   </span>
                   <p className="tabular-nums-inr font-semibold">
@@ -325,7 +324,7 @@ export function HistoryClosingsTab() {
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-[var(--muted-foreground)]">
+                  <span className="text-xs uppercase text-[var(--muted-foreground)]">
                     Verified Balance
                   </span>
                   <p className="tabular-nums-inr font-semibold text-[var(--primary)]">
@@ -419,7 +418,7 @@ export function HistoryClosingsTab() {
                           <p className="font-semibold">
                             Rev #{rev.revisionNumber} · {rev.submittedByName}
                           </p>
-                          <p className="text-[11px] text-[var(--muted-foreground)]">
+                          <p className="text-xs text-[var(--muted-foreground)]">
                             {formatDateTimeIST(rev.submittedAt)}
                             {rev.remarks ? ` · "${rev.remarks}"` : ""}
                           </p>
@@ -428,7 +427,7 @@ export function HistoryClosingsTab() {
                           <p className="tabular-nums-inr font-semibold">
                             {formatINR(rev.actualCountedPaise)}
                           </p>
-                          <p className="text-[11px] text-[var(--muted-foreground)]">
+                          <p className="text-xs text-[var(--muted-foreground)]">
                             Diff {formatINR(rev.differencePaise)}
                           </p>
                         </div>
@@ -465,11 +464,10 @@ export function HistoryClosingsTab() {
               ) : null}
 
               {selectedRecord.closing.status === "locked" ? (
-                <div className="flex items-center gap-2 text-[11px] text-[var(--muted-foreground)]">
+                <div className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
                   <Lock className="size-3.5" aria-hidden="true" />
                   <span>
-                    Locked closing record preserved immutably. No unrestricted
-                    unlock exists.
+                    This day is locked and cannot be reopened.
                   </span>
                 </div>
               ) : null}

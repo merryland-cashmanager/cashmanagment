@@ -18,8 +18,8 @@ import {
 import {
   AmountDisplay,
   ErrorState,
-  LoadingState,
   PageHeader,
+  PageSkeleton,
   StatusBadge,
 } from "@/components/shared";
 import {
@@ -31,11 +31,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useStaffClosingWorkspace } from "@/features/closing/hooks/use-staff-closing-workspace";
@@ -44,6 +44,7 @@ import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { CLOSING_LIMITS } from "@/services/closing-service";
+import { useErrorToast } from "@/hooks/use-error-toast";
 
 function renderDifferenceBadge(diffPaise: number) {
   if (diffPaise === 0) {
@@ -98,12 +99,11 @@ export function StaffClosingWorkspaceView() {
     openConfirmationDialog,
     confirmSubmitClosing,
   } = useStaffClosingWorkspace();
+  useErrorToast("Closing not submitted", submitError);
 
   if (isLoading) {
     return (
-      <div className="space-y-5" aria-label="Loading daily closing workspace">
-        <LoadingState label="Loading daily closing workspace..." rows={4} />
-      </div>
+      <PageSkeleton kind="form" label="Loading Daily Closing" />
     );
   }
 
@@ -148,7 +148,7 @@ export function StaffClosingWorkspaceView() {
         >
           <Link href="/staff">
             <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Back to Dashboard</span>
+            <span>Back</span>
           </Link>
         </Button>
 
@@ -160,7 +160,7 @@ export function StaffClosingWorkspaceView() {
 
       <PageHeader
         title="Daily Closing"
-        description={`${data.user.name} · Shared physical counter count for ${formatBusinessDate(
+        description={`${data.user.name} · ${formatBusinessDate(
           data.businessDate
         )} (IST).`}
       />
@@ -197,58 +197,26 @@ export function StaffClosingWorkspaceView() {
         </div>
       ) : null}
 
-      <OperationalAlertsBanner alerts={data.operationalStatus.safeAlerts} />
+      <OperationalAlertsBanner alerts={data.operationalStatus.safeAlerts} hideProvisional />
 
       {/* Shared Expected & Opening Cash Summary (Staff-safe only) */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Card variant="elevated">
-          <CardContent className="space-y-2 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                Shared Expected Cash
-              </span>
-              {data.sharedCounter.isProvisionalOpening ? (
-                <Badge variant="warning" className="text-[10px]">
-                  Provisional Opening
-                </Badge>
-              ) : null}
-            </div>
-            <AmountDisplay
-              paise={expectedCashPaise}
-              size="xl"
-              tone={
-                expectedCashPaise < 0
-                  ? "negative"
-                  : expectedCashPaise > 0
-                    ? "positive"
-                    : "muted"
-              }
-              className="text-2xl sm:text-3xl"
-            />
-            <p className="text-xs text-[var(--foreground-secondary)]">
-              Single physical cash counter for {formatBusinessDate(data.businessDate)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="space-y-2 p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-              Today&apos;s Opening Balance
-            </p>
-            <AmountDisplay
-              paise={data.sharedCounter.openingBalancePaise}
-              size="xl"
-              className="text-2xl sm:text-3xl"
-            />
-            <p className="text-xs text-[var(--foreground-secondary)]">
-              {data.sharedCounter.isProvisionalOpening
-                ? "Provisional carry-forward pending previous-day lock"
-                : "Verified opening carry-forward"}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <Card>
+        <CardContent className="space-y-1 p-5">
+          <p className="text-sm font-medium text-[var(--foreground-secondary)]">
+            Cash that should be in the counter
+          </p>
+          <AmountDisplay
+            paise={expectedCashPaise}
+            size="xl"
+            tone={expectedCashPaise < 0 ? "negative" : "default"}
+            className="text-3xl"
+          />
+          <p className="tabular-nums-inr text-sm text-[var(--foreground-secondary)]">
+            Opened at {formatINR(data.sharedCounter.openingBalancePaise)}
+            {data.sharedCounter.isProvisionalOpening ? " (provisional)" : ""}
+          </p>
+        </CardContent>
+      </Card>
 
       {/* Recount Banner if Admin requested a fresh count */}
       {data.closingLifecycle === "recount_required" && data.recountRequest ? (
@@ -262,7 +230,7 @@ export function StaffClosingWorkspaceView() {
                 />
                 <span>Admin Requested a Fresh Physical Count</span>
               </div>
-              <Badge variant="warning" className="text-[10px]">
+              <Badge variant="warning" className="text-xs">
                 Revision #{data.submissionCount + 1}
               </Badge>
             </div>
@@ -290,12 +258,11 @@ export function StaffClosingWorkspaceView() {
                 <h2 className="text-base font-semibold text-[var(--foreground)]">
                   {data.closingLifecycle === "recount_required"
                     ? "Submit Revised Physical Cash Count"
-                    : "Submit Consolidated Physical Cash Count"}
+                    : "Count the cash"}
                 </h2>
                 <p className="text-xs text-[var(--foreground-secondary)]">
-                  Count all physical cash currently inside the shared counter
-                  box. Submitting pauses Cash In, Expense, and Handover writes
-                  until Owner / Admin verifies the day.
+                  Count everything in the counter box. Submitting pauses new
+                  entries until the Owner checks the day.
                 </p>
               </div>
 
@@ -316,21 +283,10 @@ export function StaffClosingWorkspaceView() {
               {/* Actual Physical Cash Input */}
               <div className="space-y-2">
                 <Label htmlFor="staff-closing-actual-cash">
-                  Actual Physical Cash Counted (INR)
+                  Cash counted (INR)
                 </Label>
-                <div className="relative">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-base font-semibold text-[var(--muted-foreground)]"
-                  >
-                    ₹
-                  </span>
-                  <Input
+                <AmountInput
                     id="staff-closing-actual-cash"
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    placeholder="0.00 (enter physical cash)"
                     disabled={isSubmitting}
                     aria-invalid={Boolean(countError)}
                     aria-describedby={
@@ -342,9 +298,7 @@ export function StaffClosingWorkspaceView() {
                     onChange={(e) =>
                       setActualCashInputWithReset(e.target.value)
                     }
-                    className="tabular-nums-inr pl-9 text-lg font-semibold"
                   />
-                </div>
                 {countError ? (
                   <p
                     id="staff-closing-cash-error"
@@ -358,34 +312,33 @@ export function StaffClosingWorkspaceView() {
                     id="staff-closing-cash-hint"
                     className="text-xs text-[var(--muted-foreground)]"
                   >
-                    Enter ₹0.00 if all counter cash was transferred via handover.
-                    Never auto-prefilled.
+                    Enter 0 if all the cash was handed over.
                   </p>
                 )}
               </div>
 
-              {/* Cash Difference Preview */}
+              {/* Difference */}
               <div
                 aria-label="Cash difference preview"
                 className="space-y-3 rounded-[14px] bg-[var(--surface-subtle)] p-4 shadow-[var(--shadow-recessed-sm)]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                    Cash Difference Preview
+                  <span className="text-xs font-semibold text-[var(--muted-foreground)]">
+                    Difference
                   </span>
                   {differencePreviewPaise !== null ? (
                     renderDifferenceBadge(differencePreviewPaise)
                   ) : (
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       Enter count to compare
                     </Badge>
                   )}
                 </div>
 
-                <div className="grid gap-3 text-xs sm:grid-cols-3">
+                <div className="grid grid-cols-3 gap-3 text-xs">
                   <div>
                     <span className="block text-[var(--muted-foreground)]">
-                      Expected Shared Cash
+                      Expected
                     </span>
                     <AmountDisplay
                       paise={expectedCashPaise}
@@ -395,7 +348,7 @@ export function StaffClosingWorkspaceView() {
                   </div>
                   <div>
                     <span className="block text-[var(--muted-foreground)]">
-                      Actual Physical Cash
+                      Counted
                     </span>
                     {parsedCount !== null ? (
                       <AmountDisplay
@@ -411,7 +364,7 @@ export function StaffClosingWorkspaceView() {
                   </div>
                   <div>
                     <span className="block text-[var(--muted-foreground)]">
-                      Difference (Actual − Expected)
+                      Difference
                     </span>
                     {differencePreviewPaise !== null ? (
                       <AmountDisplay
@@ -448,7 +401,7 @@ export function StaffClosingWorkspaceView() {
                         : "(optional for exact match)"}
                     </span>
                   </Label>
-                  <span className="text-[11px] text-[var(--muted-foreground)]">
+                  <span className="text-xs text-[var(--muted-foreground)]">
                     {remarksLength}/{CLOSING_LIMITS.REMARKS_MAX}
                   </span>
                 </div>
@@ -512,9 +465,6 @@ export function StaffClosingWorkspaceView() {
               </div>
 
               <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
-                <Button asChild variant="secondary" className="min-h-11">
-                  <Link href="/staff">Back to Dashboard</Link>
-                </Button>
                 <Button
                   type="submit"
                   disabled={isSubmitting}

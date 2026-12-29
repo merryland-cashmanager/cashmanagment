@@ -28,9 +28,10 @@ export async function checkFinance({send,sessionId,evaluate,until,origin,browser
     await fill("category",mode?"cat_ip":"cat_yoga");
     await fill("amount",value);
     if(mode==="batch"){
-      await run(id,`(()=>{const x=document.querySelector("select:not([name])");x.value="batch";x.dispatchEvent(new Event("change",{bubbles:true}))})()`);
+      await run(id,'[...document.querySelectorAll("button")].find(b=>b.innerText==="Batch of sales").click()');
+      await until(()=>run(id,'!!document.querySelector("[name=reference]")'),"batch fields");
       await fill("reference","QA Batch");
-      await run(id,'document.querySelector("[name=confirmed]").click()');
+      await run(id,'document.querySelector("#admin-entry-confirmed").click()');
     }else await fill(expense?"purpose":"customer","Fictional example");
     if(earlier && expense){
       for (const mime of ["image/jpeg","image/webp","invalid"]){
@@ -45,7 +46,10 @@ export async function checkFinance({send,sessionId,evaluate,until,origin,browser
         await run(id,'document.querySelector("button[type=submit]").click()');
         await until(()=>run(id,mime==="invalid"?'document.body.innerText.includes("could not be opened")':'document.querySelector("button[type=submit]").innerText.includes("Confirm")'),mime);
         await run(id,'[...document.querySelectorAll("button")].find(b=>b.innerText==="Remove receipt").click()');
-        await until(()=>run(id,'!document.querySelector("[name=receipt]").files.length'),"removed "+mime);
+        const confirm='[...document.querySelectorAll("[role=alertdialog] button")].find(b=>b.innerText==="Remove photo")';
+        await until(()=>run(id,"!!"+confirm),"remove confirmation");
+        await run(id,confirm+".click()");
+        await until(()=>run(id,`!document.querySelector("[aria-label='Receipt preview']") && !document.querySelector("[role=alertdialog]")`),"removed "+mime);
       }
       console.log("JPEG and WebP reviewed, corrupt PNG rejected, previews removed");
       await send("Runtime.evaluate",{awaitPromise:true,expression:`(async()=>{

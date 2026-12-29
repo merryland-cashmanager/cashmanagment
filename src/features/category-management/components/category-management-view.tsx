@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, Layers, Pencil, Plus, Power, Tag } from "lucide-react";
+import { Pencil, Plus, Power, Tag } from "lucide-react";
 import {
   EmptyState,
   ErrorState,
-  LoadingState,
   PageHeader,
+  SkeletonRows,
 } from "@/components/shared";
 import {
   Badge,
@@ -73,7 +73,11 @@ export function CategoryManagementView() {
       <div className="space-y-6">
         <PageHeader
           title="Category Management"
-          description="Admin-managed Cash In and Expense categories per department. Provisional Pharmacy expense categories stay marked until Owner confirmation."
+          description={`What money comes in for and goes out on, by department.${
+            workspace
+              ? ` ${workspace.totalCategoryCount} categories: ${workspace.activeCategoryCount} active, ${workspace.inactiveCategoryCount} inactive.`
+              : ""
+          }`}
           actions={
             <Button
               type="button"
@@ -89,7 +93,7 @@ export function CategoryManagementView() {
         />
 
         {isLoading ? (
-          <LoadingState label="Loading Category directory..." rows={4} />
+          <Card role="status" aria-label="Loading categories"><CardContent className="p-2 sm:p-3"><SkeletonRows rows={6} /></CardContent></Card>
         ) : error ? (
           <ErrorState
             title="Unable to load Category directory"
@@ -98,63 +102,6 @@ export function CategoryManagementView() {
           />
         ) : workspace ? (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Card>
-                <CardContent className="flex items-center justify-between p-5">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[var(--foreground-muted)]">
-                      Total Categories
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-[var(--foreground)]">
-                      {workspace.totalCategoryCount}
-                    </p>
-                  </div>
-                  <div className="flex size-11 items-center justify-center rounded-[16px] bg-[var(--background)] text-[var(--primary)] shadow-[var(--shadow-inset-sm)]">
-                    <Layers className="size-5" aria-hidden="true" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="flex items-center justify-between p-5">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[var(--foreground-muted)]">
-                      Active Categories
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-[var(--primary)]">
-                      {workspace.activeCategoryCount}
-                    </p>
-                  </div>
-                  <div className="flex size-11 items-center justify-center rounded-[16px] bg-[var(--background)] text-[var(--primary)] shadow-[var(--shadow-inset-sm)]">
-                    <CheckCircle2 className="size-5" aria-hidden="true" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="flex items-center justify-between p-5">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[var(--foreground-muted)]">
-                      Inactive Categories
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-[var(--foreground)]">
-                      {workspace.inactiveCategoryCount}
-                    </p>
-                  </div>
-                  <div className="flex size-11 items-center justify-center rounded-[16px] bg-[var(--background)] text-[var(--foreground-muted)] shadow-[var(--shadow-inset-sm)]">
-                    <Tag className="size-5" aria-hidden="true" />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="rounded-[20px] border border-white/60 bg-[var(--surface)] px-4 py-3 text-xs leading-relaxed text-[var(--foreground-muted)] shadow-[var(--shadow-raised-sm)]">
-              <strong className="text-[var(--foreground)]">
-                Clinic Scope Notice:{" "}
-              </strong>
-              Settings in this phase govern Cash In and Expense categories across Wellness &amp; Treatment and Pharmacy. Multi-counter settings, tax/GST configuration, clinic branding uploads, and automated notifications remain deferred outside Phase 11.
-            </div>
-
             <Card>
               <CardContent className="space-y-4 p-4 sm:p-5">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
@@ -163,7 +110,7 @@ export function CategoryManagementView() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onClear={() => setSearchQuery("")}
-                      placeholder="Search category name..."
+                      placeholder="Search categories"
                       aria-label="Search categories"
                     />
                   </div>
@@ -274,7 +221,7 @@ export function CategoryManagementView() {
                                   <Badge variant="warning">Provisional</Badge>
                                 ) : null}
                               </div>
-                              <p className="mt-0.5 text-xs text-[var(--foreground-muted)]">
+                              <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
                                 {cat.departmentName}
                               </p>
                             </div>
@@ -308,8 +255,8 @@ export function CategoryManagementView() {
                             </Badge>
                           </div>
 
-                          <p className="mt-2.5 text-xs text-[var(--foreground-muted)]">
-                            Assigned Staff: <strong>{cat.assignedStaffCount}</strong> · Historical entries:{" "}
+                          <p className="mt-2.5 text-xs text-[var(--muted-foreground)]">
+                            Assigned Staff: <strong>{cat.assignedStaffCount}</strong> · Entries:{" "}
                             <strong>{cat.historicalTransactionCount}</strong>
                           </p>
 
@@ -343,11 +290,11 @@ export function CategoryManagementView() {
                     <div className="hidden lg:block">
                       <table className="w-full table-fixed border-separate border-spacing-y-2 text-left text-sm">
                         <thead>
-                          <tr className="text-xs font-semibold uppercase tracking-[0.04em] text-[var(--foreground-muted)]">
+                          <tr className="text-xs font-semibold text-[var(--muted-foreground)]">
                             <th className="w-[24%] px-2.5 py-2">Category</th>
                             <th className="w-[16%] px-2.5 py-2">Department</th>
                             <th className="w-[18%] px-2.5 py-2">Usage</th>
-                            <th className="w-[14%] px-2.5 py-2">Staff &amp; Tx</th>
+                            <th className="w-[14%] px-2.5 py-2">Used by</th>
                             <th className="w-[10%] px-2.5 py-2">Status</th>
                             <th className="w-[18%] px-2.5 py-2 text-right">Actions</th>
                           </tr>
@@ -397,14 +344,17 @@ export function CategoryManagementView() {
                                   </Badge>
                                 </div>
                               </td>
-                              <td className="px-2.5 py-3 align-middle text-xs text-[var(--foreground-muted)]">
+                              <td className="px-2.5 py-3 align-middle text-xs text-[var(--muted-foreground)]">
                                 <p>
                                   <strong className="text-[var(--foreground)]">
                                     {cat.assignedStaffCount}
                                   </strong>{" "}
                                   Staff
                                 </p>
-                                <p>{cat.historicalTransactionCount} entries</p>
+                                <p>
+                                  {cat.historicalTransactionCount}{" "}
+                                  {cat.historicalTransactionCount === 1 ? "entry" : "entries"}
+                                </p>
                               </td>
                               <td className="px-2.5 py-3 align-middle">
                                 <Badge variant={cat.active ? "success" : "destructive"}>

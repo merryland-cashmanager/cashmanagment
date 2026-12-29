@@ -28,7 +28,7 @@ export function SheetOverlay({
 }
 
 const sheetVariants = cva(
-  "fixed z-50 overflow-y-auto flex flex-col bg-[var(--surface)] p-5 shadow-[var(--shadow-elevated)] outline-none",
+  "fixed z-50 overflow-y-auto flex flex-col bg-[var(--surface)] p-5 shadow-[var(--shadow-overlay)] outline-none",
   {
     variants: {
       side: {

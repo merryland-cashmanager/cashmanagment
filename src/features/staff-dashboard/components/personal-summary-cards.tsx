@@ -14,12 +14,12 @@ export function PersonalSummaryCards({ summary }: PersonalSummaryCardsProps) {
       className="grid gap-3 min-[360px]:grid-cols-2 sm:gap-4"
       aria-label="Personal current-day summaries"
     >
-      {/* My Cash In Today */}
+      {/* My cash in */}
       <Card>
         <CardContent className="flex items-start justify-between gap-2.5 p-4 sm:p-5">
           <div className="min-w-0 space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] sm:text-xs">
-              My Cash In Today
+            <p className="text-xs font-semibold text-[var(--muted-foreground)] sm:text-xs">
+              My cash in
             </p>
             <AmountDisplay
               paise={summary.cashInTotalPaise}
@@ -37,12 +37,12 @@ export function PersonalSummaryCards({ summary }: PersonalSummaryCardsProps) {
         </CardContent>
       </Card>
 
-      {/* My Expenses Today */}
+      {/* My expenses */}
       <Card>
         <CardContent className="flex items-start justify-between gap-2.5 p-4 sm:p-5">
           <div className="min-w-0 space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] sm:text-xs">
-              My Expenses Today
+            <p className="text-xs font-semibold text-[var(--muted-foreground)] sm:text-xs">
+              My expenses
             </p>
             <AmountDisplay
               paise={summary.expenseTotalPaise}

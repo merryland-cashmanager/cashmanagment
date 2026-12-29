@@ -5,14 +5,14 @@ import { RotateCcw } from "lucide-react";
 import {
   EmptyState,
   ErrorState,
-  LoadingState,
+  FilterPanel,
   PageHeader,
+  PageSkeleton,
   StatusBadge,
 } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { SearchInput } from "@/components/ui/search-input";
 import {
   Select,
   SelectContent,
@@ -51,9 +51,7 @@ export function StaffTodayView() {
 
   if (isLoading) {
     return (
-      <div className="space-y-5" aria-label="Loading today's transactions">
-        <LoadingState label="Loading today's personal transactions..." rows={4} />
-      </div>
+      <PageSkeleton kind="list" label="Loading today's entries" />
     );
   }
 
@@ -67,16 +65,11 @@ export function StaffTodayView() {
     );
   }
 
-  const hasActiveFilters =
-    typeFilter !== "all" ||
-    categoryId !== "all" ||
-    searchQuery.trim().length > 0;
-
   return (
     <div className="space-y-6">
       <PageHeader
         title="Today's Transactions"
-        description={`Own current-day records for ${formatBusinessDate(
+        description={`Your entries for ${formatBusinessDate(
           data.businessDate
         )} (IST) · ${data.department?.name ?? "Counter"}`}
         badge={
@@ -90,10 +83,17 @@ export function StaffTodayView() {
       {/* Personal Current-Day Totals */}
       <PersonalSummaryCards summary={data.personalSummary} />
 
-      {/* Filters & Search (Current Day Only) */}
-      <Card>
-        <CardContent className="space-y-4 p-5">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <FilterPanel
+        searchId="staff-today-search"
+        searchLabel="Search today"
+        searchPlaceholder="Name, ref, purpose"
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        activeCount={[typeFilter, categoryId].filter((value) => value !== "all").length}
+        summary={`${filteredTransactions.length} of ${data.transactions.length} entries`}
+        onClear={resetFilters}
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>Transaction Type</Label>
               <Tabs filter
@@ -109,8 +109,6 @@ export function StaffTodayView() {
                 </TabsList>
               </Tabs>
             </div>
-
-            <div className="grid flex-1 gap-3 sm:grid-cols-2 md:max-w-lg">
               <div className="space-y-1.5">
                 <Label htmlFor="staff-today-category">Category</Label>
                 <Select value={categoryId} onValueChange={setCategoryId}>
@@ -128,40 +126,8 @@ export function StaffTodayView() {
                   </SelectContent>
                 </Select>
               </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="staff-today-search">Search Today</Label>
-                <SearchInput
-                  id="staff-today-search"
-                  elevation="recessed"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onClear={() => setSearchQuery("")}
-                  placeholder="Name, ref, purpose..."
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--foreground-secondary)]">
-            <span>
-              Showing {filteredTransactions.length} of{" "}
-              {data.transactions.length} personal current-day entries
-            </span>
-            {hasActiveFilters ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={resetFilters}
-                className="h-8 px-2.5 text-xs"
-              >
-                <RotateCcw className="size-3.5" aria-hidden="true" />
-                <span>Reset Filters</span>
-              </Button>
-            ) : null}
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+      </FilterPanel>
 
       {/* Transaction List */}
       {data.transactions.length === 0 ? (
@@ -183,7 +149,7 @@ export function StaffTodayView() {
       ) : (
         <Card>
           <CardContent className="p-2.5 sm:p-3">
-            <div className="rounded-[14px] bg-[var(--surface)] p-1 shadow-[var(--shadow-recessed-sm)]">
+            <div>
               {filteredTransactions.map((tx, index) => (
                 <React.Fragment key={tx.id}>
                   {index > 0 ? <Separator className="my-1" /> : null}

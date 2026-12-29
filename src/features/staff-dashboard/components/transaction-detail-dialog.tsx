@@ -316,7 +316,7 @@ export function TransactionDetailDialog({
                             ? "success"
                             : "destructive"
                       }
-                      className="text-[10px]"
+                      className="text-xs"
                     >
                       {transaction.latestCorrectionRequest.status === "pending"
                         ? "Pending Review"

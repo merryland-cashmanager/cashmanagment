@@ -94,14 +94,14 @@ export function AdminHistoryView() {
         >
           <Link href="/admin">
             <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Back to Dashboard</span>
+            <span>Back</span>
           </Link>
         </Button>
 
         {liveBalancePaise !== null ? (
           <div className="flex items-center gap-2 rounded-full border border-white/60 bg-[var(--surface)] px-3.5 py-1.5 shadow-[var(--shadow-raised-sm)]">
             <span className="text-xs font-medium text-[var(--foreground-secondary)]">
-              Live Shared Counter (Unaffected by Filters)
+              Cash in counter now
             </span>
             <AmountDisplay
               paise={liveBalancePaise}
@@ -113,8 +113,8 @@ export function AdminHistoryView() {
       </div>
 
       <PageHeader
-        title="Transaction History & Audit Trail"
-        description="Inspect historical counter records, daily closings, Staff correction requests, and immutable operational audit logs."
+        title="History"
+        description="Past entries, daily closings, correction requests and the audit trail."
       />
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
@@ -131,7 +131,7 @@ export function AdminHistoryView() {
             <FileEdit className="size-3.5" aria-hidden="true" />
             <span>Correction Requests</span>
             {pendingCorrectionCount > 0 ? (
-              <Badge variant="warning" className="ml-1 px-1.5 py-0 text-[10px]">
+              <Badge variant="warning" className="ml-1 px-1.5 py-0 text-xs">
                 {pendingCorrectionCount}
               </Badge>
             ) : null}

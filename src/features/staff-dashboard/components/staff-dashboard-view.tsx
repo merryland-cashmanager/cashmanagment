@@ -3,12 +3,9 @@
 import * as React from "react";
 import {
   ErrorState,
-  LoadingState,
   PageHeader,
-  StatusBadge,
+  PageSkeleton,
 } from "@/components/shared";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useStaffDashboard } from "@/features/staff-dashboard/hooks/use-staff-dashboard";
 import { formatBusinessDate } from "@/lib/dates";
 import { staffWorkspaceService } from "@/services";
@@ -76,24 +73,7 @@ export function StaffDashboardView() {
     scopedDetail.scopeKey === scopeKey ? scopedDetail : null;
 
   if (isLoading) {
-    return (
-      <div className="space-y-5" aria-label="Loading Staff dashboard">
-        <Card variant="elevated">
-          <CardContent className="space-y-4 p-6">
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-10 w-52" />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Skeleton className="h-14 w-full" />
-              <Skeleton className="h-14 w-full" />
-            </div>
-          </CardContent>
-        </Card>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <LoadingState label="Loading Cash In summary..." rows={2} />
-          <LoadingState label="Loading Expense summary..." rows={2} />
-        </div>
-      </div>
-    );
+    return <PageSkeleton kind="dashboard" label="Loading Staff dashboard" />;
   }
 
   if (error || !data) {
@@ -112,30 +92,18 @@ export function StaffDashboardView() {
     <div className="space-y-6">
       <PageHeader
         title={`${data.department?.name ?? "Counter"} Dashboard`}
-        description={`${data.user.name} · Current business day ${formatBusinessDate(
+        description={`${data.user.name} · ${formatBusinessDate(
           data.sharedCounter.businessDate
         )} (IST)`}
-        badge={
-          <StatusBadge
-            status="active"
-            label={data.department?.name ?? "Staff Counter"}
-          />
-        }
       />
 
-      {/* 1 & 2. Shared Counter Balance & Opening Balance */}
+      {/* Shared Counter Balance & Opening Balance */}
       <SharedBalanceCard
         sharedCounter={data.sharedCounter}
         closingStatus={data.operationalStatus.closingStatus}
       />
 
-      {/* 3. Safe Operational Alerts (Provisional opening / closing reminders) */}
-      <OperationalAlertsBanner alerts={data.operationalStatus.safeAlerts} />
-
-      {/* 4. Personal Current-Day Cash In & Expense Summaries */}
-      <PersonalSummaryCards summary={data.personalSummary} />
-
-      {/* 5. Quick Actions (disabled when day submitted or locked + Admin-only Handover indicator) */}
+      {/* Quick Actions (disabled when day submitted or locked + Admin-only Handover indicator) */}
       <QuickActionsRow
         departmentCode={data.department?.code ?? null}
         departmentName={data.department?.name ?? null}
@@ -143,14 +111,19 @@ export function StaffDashboardView() {
         closingStatus={data.operationalStatus.closingStatus}
       />
 
-      {/* 6. Recent Personal Activity */}
+      {/* Safe Operational Alerts (Provisional opening / closing reminders) */}
+      <OperationalAlertsBanner alerts={data.operationalStatus.safeAlerts} />
+
+      {/* Personal Current-Day Cash In & Expense Summaries */}
+      <PersonalSummaryCards summary={data.personalSummary} />
+
+      {/* Recent Personal Activity */}
       <RecentActivityCard
         transactions={data.recentTransactions}
         totalTodayCount={data.personalSummary.transactionCount}
         onSelectTransaction={(txId) => void handleSelectTransaction(txId)}
       />
 
-      {/* 7. Assigned Categories & Daily Closing Status */}
       <div className="grid gap-5 lg:grid-cols-2">
         <AssignedCategoriesCard
           departmentName={data.department?.name ?? null}

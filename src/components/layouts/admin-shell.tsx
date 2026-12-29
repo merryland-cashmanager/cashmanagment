@@ -4,6 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ArrowDownLeft,
+  ArrowUpRight,
   Bell,
   CalendarCheck2,
   FileBarChart2,
@@ -12,13 +14,12 @@ import {
   Home,
   LogOut,
   Menu,
-  Settings,
+  Tag,
   Users,
   Wallet,
 } from "lucide-react";
 import { AuthGuard } from "@/components/shared/auth-guard";
 import { ResponsiveContainer } from "@/components/shared/responsive-container";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -60,12 +61,12 @@ const PRIMARY_ADMIN_NAV: readonly NavItem[] = [
   { label: "History", href: "/admin/history", icon: History },
   { label: "Reports", href: "/admin/reports", icon: FileBarChart2 },
   { label: "Staff", href: "/admin/staff", icon: Users },
-  { label: "Settings", href: "/admin/settings", icon: Settings },
+  { label: "Categories", href: "/admin/settings", icon: Tag },
 ];
 
 const SECONDARY_ADMIN_NAV: readonly NavItem[] = [
-  { label: "Cash In", href: "/admin/cash-in", icon: HandCoins },
-  { label: "Expense", href: "/admin/expense", icon: HandCoins },
+  { label: "Cash In", href: "/admin/cash-in", icon: ArrowDownLeft },
+  { label: "Expense", href: "/admin/expense", icon: ArrowUpRight },
   { label: "Cash Handover", href: "/admin/handover", icon: HandCoins },
   { label: "Daily Closing", href: "/admin/closing", icon: CalendarCheck2 },
   { label: "Notifications", href: "/admin/notifications", icon: Bell },
@@ -116,7 +117,7 @@ function SidebarNavLink({
         <span className="truncate">{item.label}</span>
       </span>
       {typeof badgeCount === "number" && badgeCount > 0 ? (
-        <span className="tabular-nums-inr inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--destructive)] px-1.5 py-0.5 text-[10px] font-bold text-white">
+        <span className="tabular-nums-inr inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--destructive)] px-1.5 py-0.5 text-xs font-semibold text-white">
           {badgeCount > 99 ? "99+" : badgeCount}
         </span>
       ) : null}
@@ -205,7 +206,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
       {/* Desktop Neumorphic Sidebar — Soft Neutral Material */}
       <aside
         aria-label="Admin navigation"
-        className="hidden w-64 shrink-0 flex-col bg-[var(--surface)] px-4 py-5 shadow-[4px_0_14px_rgba(184,192,204,0.55)] lg:flex"
+        className="relative z-40 hidden w-64 shrink-0 flex-col bg-[var(--surface)] px-4 py-5 shadow-[4px_0_14px_rgba(184,192,204,0.55)] lg:flex"
       >
         <div className="flex items-center gap-3 px-1.5">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[var(--shadow-primary-raised)]">
@@ -216,7 +217,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
               CashTrack
             </p>
             <p className="truncate text-xs text-[var(--foreground-secondary)]">
-              Admin Console
+              Owner / Admin
             </p>
           </div>
         </div>
@@ -225,7 +226,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
 
         <nav className="flex flex-1 flex-col gap-6">
           <div className="space-y-1.5">
-            <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            <p className="px-3 text-xs font-semibold text-[var(--muted-foreground)]">
               Workspace
             </p>
             <div className="space-y-1">
@@ -240,7 +241,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="space-y-1.5">
-            <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            <p className="px-3 text-xs font-semibold text-[var(--muted-foreground)]">
               Operations
             </p>
             <div className="space-y-1">
@@ -260,21 +261,13 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
 
-        <div className="mt-4 rounded-[14px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-          <p className="text-xs font-medium text-[var(--foreground)]">
-            Shared Counter Mode
-          </p>
-          <p className="mt-0.5 text-[11px] text-[var(--muted-foreground)]">
-            Frontend demo shell · IST {businessDate}
-          </p>
-        </div>
       </aside>
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Compact Header */}
         <header className="sticky top-0 z-30 bg-[var(--background)]/95 px-4 py-3 backdrop-blur-xs sm:px-6 lg:px-8">
-          <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-[16px] border border-white/55 bg-[var(--surface)] px-3.5 py-2.5 shadow-[var(--shadow-raised-sm)]">
+          <div className="mx-auto flex w-full max-w-[68rem] items-center justify-between gap-3 rounded-[16px] border border-white/55 bg-[var(--surface)] px-3.5 py-2.5 shadow-[var(--shadow-raised-sm)]">
             <div className="flex min-w-0 items-center gap-2.5">
               {/* Mobile Drawer Trigger */}
               <div className="lg:hidden">
@@ -292,7 +285,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
                     <SheetHeader>
                       <SheetTitle>CashTrack Admin</SheetTitle>
                       <SheetDescription>
-                        Shared counter navigation · IST {businessDate}
+                        {businessDate} (IST)
                       </SheetDescription>
                     </SheetHeader>
                     <Separator className="my-4" />
@@ -340,12 +333,9 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
                 </span>
               </div>
 
-              <div className="hidden items-center gap-2.5 lg:flex">
-                <StatusBadge status="demo" label={`IST · ${businessDate}`} />
-                <span className="text-xs text-[var(--foreground-secondary)]">
-                  Owner / Admin Workspace
-                </span>
-              </div>
+              <p className="hidden px-1 text-sm text-[var(--foreground-secondary)] lg:block">
+                {businessDate} (IST)
+              </p>
             </div>
 
             <div className="flex shrink-0 items-center gap-2.5">
@@ -369,7 +359,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
                 {unreadCount > 0 ? (
                   <span
                     aria-hidden="true"
-                    className="tabular-nums-inr absolute -top-1 -right-1 inline-flex min-w-5 items-center justify-center rounded-full border-2 border-[var(--surface)] bg-[var(--destructive)] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow-sm"
+                    className="tabular-nums-inr absolute -top-1 -right-1 inline-flex min-w-5 items-center justify-center rounded-full border-2 border-[var(--surface)] bg-[var(--destructive)] px-1.5 py-0.5 text-xs font-semibold leading-none text-white shadow-sm"
                   >
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
@@ -392,7 +382,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
                       <span className="block text-xs font-semibold leading-tight text-[var(--foreground)]">
                         {user?.name ?? "Admin"}
                       </span>
-                      <span className="block text-[11px] leading-tight text-[var(--muted-foreground)]">
+                      <span className="block text-xs leading-tight text-[var(--muted-foreground)]">
                         Owner / Admin
                       </span>
                     </span>
@@ -403,15 +393,15 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
                     <span className="block font-semibold text-[var(--foreground)]">
                       {user?.name ?? "Admin"}
                     </span>
-                    <span className="block text-[11px] font-normal text-[var(--muted-foreground)]">
+                    <span className="block text-xs font-normal text-[var(--muted-foreground)]">
                       Owner / Admin (@{user?.username ?? "admin"})
                     </span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href="/admin/settings">
-                      <Settings className="size-4" aria-hidden="true" />
-                      <span>Settings</span>
+                      <Tag className="size-4" aria-hidden="true" />
+                      <span>Categories</span>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -448,7 +438,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[12px] px-1 py-1 text-[11px] transition-[box-shadow,color] duration-150",
+                    "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[12px] px-1 py-1 text-xs transition-[box-shadow,color] duration-150",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
                     active
                       ? "bg-[#287653]/10 font-semibold text-[var(--primary)] shadow-[var(--shadow-selected)] border border-[var(--primary)]/25"

@@ -121,7 +121,15 @@ export async function checkReports({send,sessionId,evaluate,until,visit,browserC
       await tab(range);
       if(range==="Custom Range"){
         for(const [field,value] of [["from",scenario==="month"?Object.keys(state.openingBalanceByDate).sort()[0]:prior],["to",today]]){
-          await evaluate('(()=>{const x=document.querySelector("#report-'+field+'-date");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(x,"'+value+'");x.dispatchEvent(new Event("input",{bubbles:true}))})()');
+          const cell='document.querySelector(\'[data-date="'+value+'"]\')';
+          await evaluate('document.querySelector("#report-'+field+'-date").click()');
+          await until(()=>evaluate('!!document.querySelector("[data-date]")'),"calendar "+field);
+          for(let i=0;i<24&&!await evaluate("!!"+cell);i++){
+            await evaluate('document.querySelector("[aria-label=\\"Previous month\\"]").click()');
+            await pause(30);
+          }
+          await evaluate(cell+".click()");
+          await until(()=>evaluate('!document.querySelector("[data-date]")&&document.querySelector("#report-'+field+'-date").dataset.value==='+JSON.stringify(value)),"picked "+field);
           await pause(100);
         }
       }
@@ -197,6 +205,8 @@ export async function checkReports({send,sessionId,evaluate,until,visit,browserC
       assert.equal(files.length,1);
       assert.match(files[0],/^CashTrack_[a-zA-Z_]+_\d{4}-\d{2}-\d{2}(_to_\d{4}-\d{2}-\d{2})?\.pdf$/);
       const file=join(dir,files[0]),bytes=await readFile(file);
+      // Chrome creates the file before it writes the contents.
+      if(!bytes.length)continue;
       assert.equal(bytes.subarray(0,5).toString(),"%PDF-");
       if(output)await writeFile(join(output,name+".pdf"),bytes);
       await unlink(file);

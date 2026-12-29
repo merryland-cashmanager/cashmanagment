@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {computeSharedCounterSnapshot} from "@/lib/ledger";
+import {computeDailyCashFlow,computeSharedCounterSnapshot} from "@/lib/ledger";
 import {parseRupeesToPaise,MAX_SAFE_PAISE_LIMIT} from "@/lib/money";
 
 test("E015–019 canonical INR and checked sums",()=>{
@@ -16,4 +16,14 @@ test("E015–019 canonical INR and checked sums",()=>{
   const tx={businessDate,type:"cash_in",amountPaise:1};
   assert.throws(()=>computeSharedCounterSnapshot({businessDate,transactions:[tx],openingBalancePaise:Number.MAX_SAFE_INTEGER}),/Unsafe/);
   assert.throws(()=>computeSharedCounterSnapshot({businessDate,transactions:[{...tx,amountPaise:Number.MAX_SAFE_INTEGER},tx],openingBalancePaise:0}),/Unsafe/);
+});
+
+test("Daily cash flow nets corrections and marks days without records",()=>{
+  const row=(businessDate,type,amountPaise)=>({businessDate,type,amountPaise});
+  const days=computeDailyCashFlow({businessDates:["2026-12-11","2026-12-12"],transactions:[
+    row("2026-12-12","cash_in",850000),row("2026-12-12","cash_in",-850000),row("2026-12-12","cash_in",800000),
+    row("2026-12-12","expense",125000),row("2026-12-12","handover",500000),row("2026-12-10","cash_in",100)]});
+  assert.deepEqual(days,[
+    {businessDate:"2026-12-11",cashInPaise:0,expensePaise:0,hasRecords:false},
+    {businessDate:"2026-12-12",cashInPaise:800000,expensePaise:125000,hasRecords:true}]);
 });

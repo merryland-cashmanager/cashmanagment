@@ -1,139 +1,542 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import * as React from "react";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { ErrorState, FormActions, PageHeader, PageSkeleton } from "@/components/shared";
+import {
+  AmountInput,
+  Button,
+  Card,
+  CardContent,
+  Checkbox,
+  FilePicker,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui";
+import { useErrorToast } from "@/hooks/use-error-toast";
+import { formatBusinessDate } from "@/lib/dates";
 import { formatINR, parseRupeesToPaise } from "@/lib/money";
-import { entryOptions, reviewEntry } from "@/services/admin-entry-service";
 import { cashInService, expenseService } from "@/services";
-import { validateReceiptAttachment } from "@/stores/receipt-storage";
+import { entryOptions, reviewEntry } from "@/services/admin-entry-service";
+import { CASH_IN_LIMITS } from "@/services/cash-in-service";
+import { EXPENSE_LIMITS } from "@/services/expense-service";
+import { toast } from "@/stores";
+import { formatReceiptFileSize, validateReceiptAttachment } from "@/stores/receipt-storage";
 
-export function AdminEntry({type}:{type:"expense"|"cash_in"}) {
-  const expense = type==="expense";
+type Errors = Partial<Record<string, string>>;
+
+/** Label, control and message, wired together for screen readers. */
+function Field({
+  id,
+  label,
+  required,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  error?: string;
+  children: React.ReactElement<Record<string, unknown>>;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id} required={required}>
+        {label}
+      </Label>
+      {error
+        ? React.cloneElement(children, {
+            "aria-invalid": true,
+            "aria-describedby": `${id}-error`,
+          })
+        : children}
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="text-xs font-medium text-[var(--destructive)]">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function SelectControl({
+  id,
+  name,
+  value,
+  onValueChange,
+  placeholder,
+  disabled,
+  options,
+  ...aria
+}: {
+  id: string;
+  name: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  placeholder: string;
+  disabled?: boolean;
+  options: readonly { value: string; label: string }[];
+}) {
+  return (
+    <Select name={name} value={value} onValueChange={onValueChange} disabled={disabled}>
+      <SelectTrigger id={id} {...aria}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
+  const expense = type === "expense";
   const title = expense ? "Expense" : "Cash In";
-  const [options,setOptions] = useState<Awaited<ReturnType<typeof entryOptions>>>();
-  const [department,setDepartment] = useState("");
-  const [category,setCategory] = useState("");
-  const [date,setDate] = useState("");
-  const [batch,setBatch] = useState(false);
-  const [preview,setPreview] = useState<Awaited<ReturnType<typeof reviewEntry>>>();
-  const [message,setMessage] = useState("");
-  const [summary,setSummary] = useState("");
-  const [url,setUrl] = useState("");
-  const [busy,setBusy] = useState(false);
-  const key = useRef("");
-  const pending = useRef(false);
-  useEffect(()=>{
-    entryOptions().then(o=>{
-      setOptions(o);
-      setDate(o.dates.includes(o.today)?o.today:"");
-      if(!navigator.locks) setMessage("Saving requires Web Locks on localhost or HTTPS.");
-    }).catch(e=>setMessage(e.message));
-  },[]);
-  useEffect(()=>()=>{if(url) URL.revokeObjectURL(url)},[url]);
-  const categories = options?.categories.filter(c=>c.departmentId===department && c.allowedTransactionTypes.includes(type));
-  const selected = categories?.find(c=>c.id===category);
-  const earlier = date && date!==options?.today;
+  const [options, setOptions] = React.useState<Awaited<ReturnType<typeof entryOptions>>>();
+  const [loadError, setLoadError] = React.useState("");
+  const [department, setDepartment] = React.useState("");
+  const [category, setCategory] = React.useState("");
+  const [date, setDate] = React.useState("");
+  const [batch, setBatch] = React.useState(false);
+  const [confirmed, setConfirmed] = React.useState(false);
+  const [receipt, setReceipt] = React.useState<{ file: File; url: string } | null>(null);
+  const [preview, setPreview] = React.useState<Awaited<ReturnType<typeof reviewEntry>>>();
+  const [errors, setErrors] = React.useState<Errors>({});
+  const [message, setMessage] = React.useState("");
+  const [summary, setSummary] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const key = React.useRef("");
+  const pending = React.useRef(false);
+
+  useErrorToast(`${title} not saved`, message);
+
+  React.useEffect(() => {
+    entryOptions()
+      .then((loaded) => {
+        setOptions(loaded);
+        setDate(loaded.dates.includes(loaded.today) ? loaded.today : "");
+      })
+      .catch((error) => setLoadError(error.message));
+  }, []);
+
+  const receiptUrl = receipt?.url;
+  React.useEffect(
+    () => () => {
+      if (receiptUrl) URL.revokeObjectURL(receiptUrl);
+    },
+    [receiptUrl]
+  );
+
+  if (loadError) {
+    return <ErrorState title={`Unable to open ${title}`} description={loadError} />;
+  }
+  if (!options) return <PageSkeleton kind="form" label={`Loading ${title} form`} />;
+
+  const categories = options.categories.filter(
+    (c) => c.departmentId === department && c.allowedTransactionTypes.includes(type)
+  );
+  const selected = categories.find((c) => c.id === category);
+  const earlier = Boolean(date) && date !== options.today;
+  const canSave = Boolean(navigator.locks);
+
+  // Any edit makes the reviewed impact out of date.
+  function edited() {
+    setPreview(undefined);
+    setMessage("");
+    setErrors({});
+  }
+
+  function resetForm(form: HTMLFormElement, today: string, dates: readonly string[]) {
+    form.reset();
+    setBatch(false);
+    setConfirmed(false);
+    setReceipt(null);
+    setDepartment("");
+    setCategory("");
+    setDate(dates.includes(today) ? today : "");
+    setPreview(undefined);
+  }
 
   async function submit(form: HTMLFormElement) {
     if (!options || pending.current) return;
     const fields = new FormData(form);
-    const read = (field:string)=>String(fields.get(field)??"").trim();
-    pending.current=true;
+    const read = (field: string) => String(fields.get(field) ?? "").trim();
+    const amountInput = read("amount");
+    const amount = parseRupeesToPaise(amountInput);
+
+    const found: Errors = {};
+    if (!amount.ok) found.amount = amount.error;
+    if (!date) found.date = "Choose an open day.";
+    if (earlier && !read("reason")) found.reason = "Explain why this was missed.";
+    if (!department) found.department = "Choose a department.";
+    if (!category) found.category = "Choose a category.";
+    if (expense && !read("purpose")) found.purpose = "Enter what the money was spent on.";
+    if (!expense && batch && !read("reference")) found.reference = "Enter the batch reference.";
+    if (!expense && batch && !confirmed) found.confirmed = "Confirm there is no overlap.";
+    if (!expense && !batch && !read("customer")) found.customer = "Enter the customer or patient name.";
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first || !amount.ok) {
+      document.getElementById(`admin-entry-${first}`)?.focus();
+      return;
+    }
+
+    pending.current = true;
     setBusy(true);
     setMessage("");
     try {
-      const amountInput = read("amount");
-      const amount = parseRupeesToPaise(amountInput);
-      if(!amount.ok) throw new Error(amount.error);
-      const file = fields.get("receipt");
-      const receiptFile = file instanceof File && file.name ? file : null;
-      if(receiptFile) {
-        const result = await validateReceiptAttachment(receiptFile);
-        if(!result.ok) throw new Error(result.error);
+      if (receipt) {
+        const result = await validateReceiptAttachment(receipt.file);
+        if (!result.ok) throw new Error(result.error);
       }
       key.current ||= crypto.randomUUID();
       const input = {
-        departmentId:department,categoryId:category,businessDate:date,openedBusinessDate:options.today,
-        backdateReason:read("reason") || undefined,amountInput,amountPaise:amount.paise,
-        idempotencyKey:key.current,previewRevision:preview?.revision,remarks:read("remarks"),
+        departmentId: department,
+        categoryId: category,
+        businessDate: date,
+        openedBusinessDate: options.today,
+        backdateReason: read("reason") || undefined,
+        amountInput,
+        amountPaise: amount.paise,
+        idempotencyKey: key.current,
+        previewRevision: preview?.revision,
+        remarks: read("remarks"),
       };
-      if(!preview) {
-        setSummary([options.departments.find(d=>d.id===department)?.name,selected?.name,
-          formatINR(amount.paise), read("purpose") || read("customer") || read("reference"),
-          read("reason")].filter(Boolean).join(" · "));
-        setPreview(await reviewEntry(input,type));
+      if (!preview) {
+        setSummary(
+          [
+            options.departments.find((d) => d.id === department)?.name,
+            selected?.name,
+            formatINR(amount.paise),
+            read("purpose") || read("customer") || read("reference"),
+            read("reason"),
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        );
+        setPreview(await reviewEntry(input, type));
         return;
       }
       const result = expense
-        ? await expenseService.createExpense({...input,purpose:read("purpose"),recipient:read("recipient"),receiptFile})
-        : await cashInService.createCashIn({...input,customerName:read("customer"),
-            collectionMode:batch?"consolidated":"individual",consolidatedReference:read("reference"),
-            salesCountInput:read("count"),confirmNoOverlap:fields.has("confirmed")});
-      if(!result.ok) throw new Error(result.error.message);
-      setMessage(title+" saved for "+date+" · "+formatINR(amount.paise));
-      key.current="";
-      form.reset();
-      setBatch(false);
-      setDepartment("");
-      setCategory("");
-      setDate(options.dates.includes(options.today)?options.today:"");
-      setUrl("");
-      setPreview(undefined);
-    } catch(error) {
+        ? await expenseService.createExpense({
+            ...input,
+            purpose: read("purpose"),
+            recipient: read("recipient"),
+            receiptFile: receipt?.file ?? null,
+          })
+        : await cashInService.createCashIn({
+            ...input,
+            customerName: read("customer"),
+            collectionMode: batch ? "consolidated" : "individual",
+            consolidatedReference: read("reference"),
+            salesCountInput: read("count"),
+            confirmNoOverlap: confirmed,
+          });
+      if (!result.ok) throw new Error(result.error.message);
+      toast({
+        variant: "success",
+        title: `${title} saved`,
+        description: `${formatINR(amount.paise)} · ${formatBusinessDate(date)}`,
+      });
+      key.current = "";
+      resetForm(form, options.today, options.dates);
+    } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to save. Review before retrying.");
       setPreview(undefined);
-    } finally { pending.current=false; setBusy(false); }
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
 
-  return <section className="mx-auto max-w-2xl space-y-4">
-    <h1 className="text-2xl font-semibold">Admin {title}</h1>
-    <p>Shared cash counter · Recorded under your Admin account</p>
-    {options && <form className="space-y-5 rounded-xl border bg-card p-5" onSubmit={e=>{e.preventDefault();void submit(e.currentTarget)}} onChange={()=>{setPreview(undefined);setMessage("")}}>
-      <fieldset disabled={busy} className="grid min-w-0 gap-4 [&_label]:grid [&_label]:min-w-0 [&_label]:gap-1 [&_input]:min-h-11 [&_input]:min-w-0 [&_input]:rounded-md [&_input]:border [&_input]:p-2 [&_select]:h-11 [&_select]:w-full [&_select]:rounded-md [&_select]:border [&_select]:px-2">
-        <label>Business date · IST<select name="date" required value={date} onChange={e=>setDate(e.target.value)}>
-          <option value="">Choose an open day</option>{options.dates.map(d=><option key={d} value={d}>{d}{d===options.today?" · Today":" · Earlier open day"}</option>)}
-        </select></label>
-        {earlier && <label>Earlier entry affects later openings. Explain why this was missed.
-          <input name="reason" required pattern=".*\S.*" /></label>}
-        <label>Department<select required name="department" value={department} onChange={e=>{setDepartment(e.target.value);setCategory("");setBatch(false)}}>
-          <option value="">Select department</option>{options.departments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}
-        </select></label>
-        <label>Category<select required name="category" value={category} onChange={e=>{setCategory(e.target.value);setBatch(false)}}>
-          <option value="">Select category</option>{categories?.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
-        </select></label>
-        <label>Amount (₹)<input required inputMode="decimal" name="amount" placeholder="0.00" /></label>
-        {expense ? <>
-          <label>Purpose<input required name="purpose"/></label>
-          <label>Recipient (optional)<input name="recipient"/></label>
-          <label>Receipt (optional) · JPEG, PNG or WebP<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setUrl(e.target.files?.[0]?URL.createObjectURL(e.target.files[0]):"")}/></label>
-          {url && <Button type="button" variant="secondary" onClick={e=>{
-            const file = e.currentTarget.form?.elements.namedItem("receipt");
-            if(file instanceof HTMLInputElement) file.value="";
-            setUrl("");
-            setPreview(undefined);
-          }}>Remove receipt</Button>}
-          {url && <span role="img" aria-label="Receipt preview" className="h-44 bg-contain bg-center bg-no-repeat" style={{backgroundImage:`url(${url})`}}/>}
-        </> : <>
-          {selected?.supportsConsolidatedCollection && <label>Collection mode<select value={batch?"batch":"one"} onChange={e=>setBatch(e.target.value==="batch")}>
-            <option value="one">Individual</option><option value="batch">Consolidated</option></select></label>}
-          {batch ? <>
-            <label>Consolidated reference<input required name="reference"/></label>
-            <label>Sales count (optional)<input name="count" inputMode="numeric"/></label>
-            <label className="grid-cols-[auto_1fr] items-center"><input type="checkbox" required name="confirmed"/>No sales overlap with other entries</label>
-          </> : <label>Customer or patient name<input name="customer" required/></label>}
-        </>}
-        <label>Remarks (optional)<input name="remarks"/></label>
-      </fieldset>
-      {preview && <div className="space-y-2 rounded-lg bg-muted p-4" aria-live="polite">
-        <strong>Review {title} · {date}</strong>
-        <p className="break-words">{summary}</p>
-        {preview.rows.map(r=><p key={r.day}>{r.day} · {r.status}{r.status==="submitted"?" · recount required":""}<br/>
-          {r.day!==date && "Provisional "}Opening {formatINR(r.opening)} → {formatINR(r.nextOpening)}<br/>
-          Balance {formatINR(r.before)} → {formatINR(r.after)}</p>)}
-        {preview.issue && <p role="alert">{preview.issue}</p>}
-      </div>}
-      <Button disabled={busy || !!preview?.issue || !navigator.locks} type="submit">{preview?"Confirm ":"Review "}{title}</Button>
-    </form>}
-    <p role="status" className="break-words font-medium">{message}</p>
-  </section>;
+  return (
+    <div className="mx-auto w-full max-w-2xl space-y-6">
+      <PageHeader
+        title={expense ? "Add Expense" : "Record Cash In"}
+        description="Recorded under your Admin account"
+      />
+
+      <Card>
+        <CardContent className="p-5 sm:p-6">
+          <form
+            noValidate
+            className="space-y-6"
+            onInput={edited}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submit(event.currentTarget);
+            }}
+          >
+            <fieldset disabled={busy} className="min-w-0 space-y-6">
+              <Field id="admin-entry-amount" label="Amount (INR)" required error={errors.amount}>
+                <AmountInput id="admin-entry-amount" name="amount" />
+              </Field>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field id="admin-entry-department" label="Department" required error={errors.department}>
+                  <SelectControl
+                    id="admin-entry-department"
+                    name="department"
+                    value={department}
+                    placeholder="Choose department"
+                    disabled={busy}
+                    options={options.departments.map((d) => ({ value: d.id, label: d.name }))}
+                    onValueChange={(next) => {
+                      edited();
+                      setDepartment(next);
+                      setCategory("");
+                      setBatch(false);
+                    }}
+                  />
+                </Field>
+                <Field id="admin-entry-category" label="Category" required error={errors.category}>
+                  <SelectControl
+                    id="admin-entry-category"
+                    name="category"
+                    value={category}
+                    placeholder={department ? "Choose category" : "Choose department first"}
+                    disabled={busy || !department}
+                    options={categories.map((c) => ({ value: c.id, label: c.name }))}
+                    onValueChange={(next) => {
+                      edited();
+                      setCategory(next);
+                      setBatch(false);
+                    }}
+                  />
+                </Field>
+              </div>
+
+              {expense ? (
+                <>
+                  <Field id="admin-entry-purpose" label="Spent on" required error={errors.purpose}>
+                    <Input
+                      id="admin-entry-purpose"
+                      name="purpose"
+                      autoComplete="off"
+                      maxLength={EXPENSE_LIMITS.PURPOSE_MAX}
+                      placeholder="e.g. Kitchen vegetables"
+                    />
+                  </Field>
+                  <Field id="admin-entry-recipient" label="Paid to (optional)">
+                    <Input
+                      id="admin-entry-recipient"
+                      name="recipient"
+                      autoComplete="off"
+                      maxLength={EXPENSE_LIMITS.RECIPIENT_MAX}
+                    />
+                  </Field>
+                  <div className="space-y-2">
+                    <Label htmlFor="admin-entry-receipt">Receipt photo (optional)</Label>
+                    <FilePicker
+                      id="admin-entry-receipt"
+                      name="receipt"
+                      accept="image/jpeg,image/png,image/webp"
+                      hint={`JPEG, PNG or WebP, up to ${formatReceiptFileSize(EXPENSE_LIMITS.RECEIPT_MAX_BYTES)}`}
+                      disabled={busy}
+                      selected={
+                        receipt
+                          ? {
+                              previewUrl: receipt.url,
+                              fileName: receipt.file.name,
+                              detail: formatReceiptFileSize(receipt.file.size),
+                            }
+                          : null
+                      }
+                      onSelect={(file) => {
+                        edited();
+                        setReceipt({ file, url: URL.createObjectURL(file) });
+                      }}
+                      onRemove={() => {
+                        edited();
+                        setReceipt(null);
+                      }}
+                    />
+                  </div>
+                </>
+              ) : (
+                <>
+                  {selected?.supportsConsolidatedCollection ? (
+                    <div className="space-y-2">
+                      <Label id="admin-entry-mode">Collection</Label>
+                      <Tabs
+                        filter
+                        value={batch ? "batch" : "one"}
+                        onValueChange={(next) => {
+                          edited();
+                          setBatch(next === "batch");
+                        }}
+                      >
+                        <TabsList aria-labelledby="admin-entry-mode" className="grid w-full grid-cols-2">
+                          <TabsTrigger value="one">One customer</TabsTrigger>
+                          <TabsTrigger value="batch">Batch of sales</TabsTrigger>
+                        </TabsList>
+                      </Tabs>
+                    </div>
+                  ) : null}
+                  {batch ? (
+                    <>
+                      <div className="grid gap-5 sm:grid-cols-2">
+                        <Field id="admin-entry-reference" label="Batch reference" required error={errors.reference}>
+                          <Input
+                            id="admin-entry-reference"
+                            name="reference"
+                            autoComplete="off"
+                            maxLength={CASH_IN_LIMITS.CONSOLIDATED_REF_MAX}
+                          />
+                        </Field>
+                        <Field id="admin-entry-count" label="Number of sales (optional)">
+                          <Input id="admin-entry-count" name="count" inputMode="numeric" autoComplete="off" />
+                        </Field>
+                      </div>
+                      <div className="space-y-2">
+                        <label
+                          htmlFor="admin-entry-confirmed"
+                          className="flex min-h-12 cursor-pointer items-center gap-3 text-sm text-[var(--foreground)]"
+                        >
+                          <Checkbox
+                            id="admin-entry-confirmed"
+                            checked={confirmed}
+                            onCheckedChange={(next) => {
+                              edited();
+                              setConfirmed(next === true);
+                            }}
+                          />
+                          None of these sales were entered one by one
+                        </label>
+                        {errors.confirmed ? (
+                          <p role="alert" className="text-xs font-medium text-[var(--destructive)]">
+                            {errors.confirmed}
+                          </p>
+                        ) : null}
+                      </div>
+                    </>
+                  ) : (
+                    <Field id="admin-entry-customer" label="Customer or patient name" required error={errors.customer}>
+                      <Input
+                        id="admin-entry-customer"
+                        name="customer"
+                        autoComplete="off"
+                        maxLength={CASH_IN_LIMITS.CUSTOMER_NAME_MAX}
+                      />
+                    </Field>
+                  )}
+                </>
+              )}
+
+              <Field id="admin-entry-date" label="Business day (IST)" required error={errors.date}>
+                <SelectControl
+                  id="admin-entry-date"
+                  name="date"
+                  value={date}
+                  placeholder="Choose an open day"
+                  disabled={busy}
+                  options={options.dates.map((d) => ({
+                    value: d,
+                    label: `${formatBusinessDate(d)} · ${d === options.today ? "Today" : "Earlier open day"}`,
+                  }))}
+                  onValueChange={(next) => {
+                    edited();
+                    setDate(next);
+                  }}
+                />
+              </Field>
+              {earlier ? (
+                <Field
+                  id="admin-entry-reason"
+                  label="Why was this missed? It changes later openings"
+                  required
+                  error={errors.reason}
+                >
+                  <Input id="admin-entry-reason" name="reason" autoComplete="off" />
+                </Field>
+              ) : null}
+
+              <Field id="admin-entry-remarks" label="Remarks (optional)">
+                <Input
+                  id="admin-entry-remarks"
+                  name="remarks"
+                  autoComplete="off"
+                  maxLength={CASH_IN_LIMITS.REMARKS_MAX}
+                />
+              </Field>
+            </fieldset>
+
+            {preview ? (
+              <div
+                aria-live="polite"
+                className="space-y-3 rounded-[14px] bg-[var(--surface)] p-4 text-sm shadow-[var(--shadow-recessed)]"
+              >
+                <p className="font-semibold text-[var(--foreground)]">Check before saving</p>
+                <p className="break-words text-[var(--foreground-secondary)]">{summary}</p>
+                <ul className="divide-y divide-[var(--hairline)]">
+                  {preview.rows.map((row) => (
+                    <li key={row.day} className="space-y-1 py-2.5">
+                      <p className="font-medium text-[var(--foreground)]">
+                        {formatBusinessDate(row.day)}
+                        {row.status === "submitted" ? " · will need a recount" : ""}
+                      </p>
+                      {row.opening !== row.nextOpening ? (
+                        <p className="tabular-nums-inr flex flex-wrap items-center gap-1.5">
+                          Opening {formatINR(row.opening)}
+                          <ArrowRight className="size-3.5" aria-label="becomes" />
+                          {formatINR(row.nextOpening)}
+                        </p>
+                      ) : null}
+                      <p className="tabular-nums-inr flex flex-wrap items-center gap-1.5">
+                        Balance {formatINR(row.before)}
+                        <ArrowRight className="size-3.5" aria-label="becomes" />
+                        <strong className="font-semibold">{formatINR(row.after)}</strong>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+                {preview.issue ? (
+                  <p role="alert" className="font-medium text-[var(--destructive)]">
+                    {preview.issue}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {message || !canSave ? (
+              <p role="alert" className="text-sm font-medium break-words text-[var(--destructive)]">
+                {message || "Saving requires Web Locks on localhost or HTTPS."}
+              </p>
+            ) : null}
+
+            <FormActions>
+              {preview ? (
+                <Button variant="secondary" size="lg" disabled={busy} onClick={edited}>
+                  Edit
+                </Button>
+              ) : null}
+              <Button
+                type="submit"
+                size="lg"
+                className="only:col-span-2 sm:min-w-48"
+                disabled={busy || Boolean(preview?.issue) || !canSave}
+              >
+                {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+                <span>
+                  {preview ? "Confirm" : "Review"} {title}
+                </span>
+              </Button>
+            </FormActions>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }

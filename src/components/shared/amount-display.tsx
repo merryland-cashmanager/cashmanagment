@@ -23,7 +23,7 @@ const SIZE_CLASS: Record<NonNullable<AmountDisplayProps["size"]>, string> = {
   sm: "text-sm font-medium",
   md: "text-base font-semibold",
   lg: "text-xl font-semibold tracking-tight sm:text-2xl",
-  xl: "text-2xl font-bold tracking-tight sm:text-3xl",
+  xl: "text-2xl font-semibold tracking-tight sm:text-3xl",
 };
 
 export function AmountDisplay({

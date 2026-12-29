@@ -157,7 +157,7 @@ export function DesignSystemShowcase() {
                     <p className="truncate text-xs font-semibold text-[var(--foreground)]">
                       {item.name}
                     </p>
-                    <p className="truncate font-mono text-[11px] text-[var(--muted-foreground)]">
+                    <p className="truncate font-mono text-xs text-[var(--muted-foreground)]">
                       {item.hex} · {item.token}
                     </p>
                   </div>

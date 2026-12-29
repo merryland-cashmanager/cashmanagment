@@ -14,7 +14,7 @@ export interface AccessDeniedProps {
 
 export function AccessDenied({
   title = "Access restricted",
-  description = "Your current demo role does not have permission to open this area.",
+  description = "Your account does not have permission to open this area.",
   returnHref,
   returnLabel,
 }: AccessDeniedProps) {
@@ -30,10 +30,6 @@ export function AccessDenied({
           </h1>
           <p className="mt-2 text-sm text-[var(--foreground-secondary)]">
             {description}
-          </p>
-          <p className="mt-3 rounded-[var(--radius-control)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--muted-foreground)] shadow-[var(--shadow-recessed-sm)]">
-            Note: Frontend demo route guards simulate role boundaries and are
-            not production security.
           </p>
           <Button asChild className="mt-6 w-full">
             <Link href={returnHref}>{returnLabel}</Link>

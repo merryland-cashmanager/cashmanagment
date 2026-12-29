@@ -43,16 +43,16 @@ export function AssignedCategoriesCard({
             return (
               <div
                 key={category.id}
-                className="flex items-center gap-2 rounded-[10px] bg-[var(--surface)] px-3 py-1.5 text-xs shadow-[var(--shadow-recessed-sm)]"
+                className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] bg-[var(--surface)] px-3 py-1.5 text-xs shadow-[var(--shadow-recessed-sm)]"
               >
                 <span className="font-semibold text-[var(--foreground)]">
                   {category.name}
                 </span>
                 <span className="text-[var(--foreground-secondary)]">
-                  · {permissionsLabel}
+                  {permissionsLabel}
                 </span>
                 {category.isProvisional ? (
-                  <Badge variant="warning" className="px-1.5 py-0.5 text-[10px]">
+                  <Badge variant="warning" className="px-1.5 py-0.5 text-xs">
                     Provisional
                   </Badge>
                 ) : null}
@@ -62,7 +62,7 @@ export function AssignedCategoriesCard({
         </div>
 
         {categories.some((c) => c.isProvisional) ? (
-          <p className="text-[11px] text-[var(--muted-foreground)]">
+          <p className="text-xs text-[var(--muted-foreground)]">
             Provisional pharmacy expense categories remain pending final Owner /
             Admin confirmation.
           </p>

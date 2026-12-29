@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import {
   AmountDisplay,
+  CashEquation,
   EmptyState,
   LoadingState,
   SectionHeader,
@@ -134,7 +135,7 @@ function TransactionPreviewTable({
                     )}
                     {kind !== "handover" && tx.remarks ? <p>{tx.remarks}</p> : null}
                     {tx.entryRole === "replacement" ? (
-                      <p className="text-[11px] font-medium text-[var(--primary)]">
+                      <p className="text-xs font-medium text-[var(--primary)]">
                         Replacement for {tx.replacesReferenceCode ?? "prior entry"}
                       </p>
                     ) : null}
@@ -147,7 +148,7 @@ function TransactionPreviewTable({
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[640px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
                     <th className="py-2 pr-3">Ref</th>
                     <th className="py-2 pr-3">Date / Time</th>
                     {kind === "handover" ? (
@@ -176,14 +177,14 @@ function TransactionPreviewTable({
                       <td className="py-2.5 pr-3 font-mono font-semibold text-[var(--foreground)]">
                         <div>{tx.referenceCode}</div>
                         {tx.entryRole === "replacement" ? (
-                          <div className="font-sans text-[10px] font-normal text-[var(--primary)]">
+                          <div className="font-sans text-xs font-normal text-[var(--primary)]">
                             Repl. {tx.replacesReferenceCode ?? ""}
                           </div>
                         ) : null}
                       </td>
                       <td className="py-2.5 pr-3 whitespace-nowrap text-[var(--foreground-secondary)]">
                         <div>{formatBusinessDate(tx.businessDate)}</div>
-                        <div className="text-[11px] text-[var(--muted-foreground)]">
+                        <div className="text-xs text-[var(--muted-foreground)]">
                           {reportRecordingTime(tx)}
                         </div>
                       </td>
@@ -198,7 +199,7 @@ function TransactionPreviewTable({
                           <td className="py-2.5 pr-3 text-[var(--foreground-secondary)]">
                             <div>{tx.receivedByName ?? tx.actorName}</div>
                             {tx.remarks ? (
-                              <div className="text-[11px] text-[var(--muted-foreground)]">
+                              <div className="text-xs text-[var(--muted-foreground)]">
                                 {tx.remarks}
                               </div>
                             ) : null}
@@ -213,7 +214,7 @@ function TransactionPreviewTable({
                             <div className="font-medium text-[var(--foreground)]">
                               {tx.categoryName}
                             </div>
-                            <div className="text-[11px] text-[var(--muted-foreground)]">
+                            <div className="text-xs text-[var(--muted-foreground)]">
                               {tx.departmentName}
                             </div>
                           </td>
@@ -225,7 +226,7 @@ function TransactionPreviewTable({
                                     {tx.consolidatedReference}
                                   </span>
                                   {typeof tx.salesCount === "number" ? (
-                                    <span className="ml-1.5 text-[11px] text-[var(--muted-foreground)]">
+                                    <span className="ml-1.5 text-xs text-[var(--muted-foreground)]">
                                       ({tx.salesCount} reported sales)
                                     </span>
                                   ) : null}
@@ -236,7 +237,7 @@ function TransactionPreviewTable({
                             ) : (
                               <div>
                                 <div>{tx.purpose ?? "—"}</div>
-                                <div className="text-[11px] text-[var(--muted-foreground)]">
+                                <div className="text-xs text-[var(--muted-foreground)]">
                                   {[
                                     tx.recipient ? `To: ${tx.recipient}` : null,
                                     tx.hasReceipt
@@ -300,14 +301,7 @@ export function ReportPreviewPanel({
 }: ReportPreviewPanelProps) {
   if (isLoading) {
     return (
-      <Card>
-        <CardContent className="p-5 sm:p-6">
-          <LoadingState
-            label="Compiling consistent financial snapshot..."
-            rows={4}
-          />
-        </CardContent>
-      </Card>
+      <LoadingState label="Building the report..." rows={6} />
     );
   }
 
@@ -375,7 +369,7 @@ export function ReportPreviewPanel({
       ) : null}
 
       {/* Report Identification Header */}
-      <Card variant="elevated">
+      <Card>
         <CardContent className="space-y-4 p-4 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
@@ -389,7 +383,7 @@ export function ReportPreviewPanel({
                       : "Summary + Detailed"}
                 </Badge>
               </div>
-              <h2 className="text-lg font-bold tracking-tight text-[var(--foreground)] sm:text-xl">
+              <h2 className="text-lg font-semibold tracking-tight text-[var(--foreground)] sm:text-xl">
                 {report.reportTitle}
               </h2>
               <p className="text-xs text-[var(--foreground-secondary)]">
@@ -482,99 +476,28 @@ export function ReportPreviewPanel({
               </Badge>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Period Opening Balance
-                </p>
-                {report.globalSummary.periodOpeningAvailable &&
-                report.globalSummary.periodOpeningBalancePaise !== null ? (
-                  <AmountDisplay
-                    paise={report.globalSummary.periodOpeningBalancePaise}
-                    size="lg"
-                    className="mt-1"
-                  />
-                ) : (
-                  <p className="mt-1 text-base font-bold text-[var(--warning)]">
-                    Unavailable
-                  </p>
-                )}
-              </div>
-
-              <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Global Cash In ({report.globalSummary.globalCashInCount})
-                </p>
-                <AmountDisplay
-                  paise={report.globalSummary.globalCashInPaise}
-                  tone="positive"
-                  size="lg"
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Global Expenses ({report.globalSummary.globalExpenseCount})
-                </p>
-                <AmountDisplay
-                  paise={report.globalSummary.globalExpensePaise}
-                  tone="negative"
-                  size="lg"
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Global Handover ({report.globalSummary.globalHandoverCount})
-                </p>
-                <AmountDisplay
-                  paise={report.globalSummary.globalHandoverPaise}
-                  tone="negative"
-                  size="lg"
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Signed Adjustments ({report.globalSummary.globalAdjustmentCount})
-                </p>
-                <AmountDisplay
-                  paise={report.globalSummary.globalSignedAdjustmentsPaise}
-                  showPlus={report.globalSummary.globalSignedAdjustmentsPaise > 0}
-                  tone={
-                    report.globalSummary.globalSignedAdjustmentsPaise > 0
-                      ? "positive"
-                      : report.globalSummary.globalSignedAdjustmentsPaise < 0
-                        ? "negative"
-                        : "muted"
-                  }
-                  size="lg"
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="rounded-[12px] border border-[var(--primary)]/30 bg-[#287653]/8 p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--primary)]">
-                  {report.globalSummary.periodEndingLabel}
-                </p>
-                {report.globalSummary.periodEndingAvailable &&
-                report.globalSummary.periodEndingBalancePaise !== null ? (
-                  <AmountDisplay
-                    paise={report.globalSummary.periodEndingBalancePaise}
-                    tone="positive"
-                    size="lg"
-                    className="mt-1"
-                  />
-                ) : (
-                  <p className="mt-1 text-base font-bold text-[var(--warning)]">
-                    Unavailable
-                  </p>
-                )}
-              </div>
-            </div>
+            <CashEquation
+              openingPaise={
+                report.globalSummary.periodOpeningAvailable
+                  ? report.globalSummary.periodOpeningBalancePaise
+                  : null
+              }
+              cashInPaise={report.globalSummary.globalCashInPaise}
+              expensesPaise={report.globalSummary.globalExpensePaise}
+              handoversPaise={report.globalSummary.globalHandoverPaise}
+              adjustmentsPaise={report.globalSummary.globalSignedAdjustmentsPaise}
+              totalPaise={
+                report.globalSummary.periodEndingAvailable
+                  ? report.globalSummary.periodEndingBalancePaise
+                  : null
+              }
+              totalLabel={report.globalSummary.periodEndingLabel}
+              notes={{
+                cashIn: `${report.globalSummary.globalCashInCount} entries`,
+                expenses: `${report.globalSummary.globalExpenseCount} entries`,
+                handovers: `${report.globalSummary.globalHandoverCount} transfers`,
+              }}
+            />
 
             {report.filteredSummary.hasActiveFilters ? (
               <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-subtle)]/70 p-3.5">
@@ -627,7 +550,7 @@ export function ReportPreviewPanel({
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                   Effective Cash In
                 </p>
                 <AmountDisplay
@@ -641,7 +564,7 @@ export function ReportPreviewPanel({
                 </p>
               </div>
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                   Individual Collections
                 </p>
                 <AmountDisplay
@@ -654,7 +577,7 @@ export function ReportPreviewPanel({
                 </p>
               </div>
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                   Consolidated Batches
                 </p>
                 <AmountDisplay
@@ -682,7 +605,7 @@ export function ReportPreviewPanel({
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                   Effective Expenses
                 </p>
                 <AmountDisplay
@@ -697,10 +620,10 @@ export function ReportPreviewPanel({
                 </p>
               </div>
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                   Receipt Indicators
                 </p>
-                <p className="mt-1 text-base font-bold text-[var(--foreground)]">
+                <p className="mt-1 text-base font-semibold text-[var(--foreground)]">
                   {report.expenseRows.filter((e) => e.hasReceipt).length} of{" "}
                   {report.expenseRows.length} with receipt references
                 </p>
@@ -722,12 +645,11 @@ export function ReportPreviewPanel({
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                   Effective Handover Total
                 </p>
                 <AmountDisplay
                   paise={report.filteredSummary.handoverTotalPaise}
-                  tone="negative"
                   size="lg"
                   className="mt-1"
                 />
@@ -737,7 +659,7 @@ export function ReportPreviewPanel({
                 </p>
               </div>
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                   Accounting Treatment
                 </p>
                 <p className="mt-1 text-sm font-semibold text-[var(--foreground)]">
@@ -775,7 +697,7 @@ export function ReportPreviewPanel({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[480px] border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                    <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
                       <th className="py-2 pr-3">Department</th>
                       <th className="py-2 pr-3 text-right">Cash In</th>
                       <th className="py-2 pr-3 text-right">Expenses</th>
@@ -829,7 +751,7 @@ export function ReportPreviewPanel({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                    <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
                       <th className="py-2 pr-3">Category</th>
                       <th className="py-2 pr-3">Department</th>
                       <th className="py-2 pr-3">Classification</th>
@@ -844,7 +766,7 @@ export function ReportPreviewPanel({
                         <td className="py-2.5 pr-3 font-medium text-[var(--foreground)]">
                           {c.categoryName}
                           {c.isProvisional ? (
-                            <Badge variant="warning" className="ml-1.5 text-[10px]">
+                            <Badge variant="warning" className="ml-1.5 text-xs">
                               Provisional
                             </Badge>
                           ) : null}
@@ -898,7 +820,7 @@ export function ReportPreviewPanel({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[500px] border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                    <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
                       <th className="py-2 pr-3">Staff</th>
                       <th className="py-2 pr-3">Department</th>
                       <th className="py-2 pr-3 text-right">Cash In</th>
@@ -965,7 +887,7 @@ export function ReportPreviewPanel({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[820px] border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                    <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
                       <th className="py-2 pr-2">Date</th>
                       <th className="py-2 pr-2 text-right">Opening</th>
                       <th className="py-2 pr-2 text-right">Cash In</th>
@@ -1038,11 +960,11 @@ export function ReportPreviewPanel({
                                   ? "neutral"
                                   : "warning"
                             }
-                            className="text-[10px]"
+                            className="text-xs"
                           >
                             {c.statusLabel}
                           </Badge>
-                          <div className="mt-1 text-[11px] text-[var(--muted-foreground)]">
+                          <div className="mt-1 text-xs text-[var(--muted-foreground)]">
                             {c.submittedByName
                               ? `Sub: ${c.submittedByName}`
                               : "Not submitted"}
@@ -1080,7 +1002,7 @@ export function ReportPreviewPanel({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[540px] border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                    <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
                       <th className="py-2 pr-3">Reference</th>
                       <th className="py-2 pr-3">Date</th>
                       <th className="py-2 pr-3">Linked Closing</th>
@@ -1098,7 +1020,7 @@ export function ReportPreviewPanel({
                         <td className="py-2.5 pr-3">
                           {formatBusinessDate(a.businessDate)}
                         </td>
-                        <td className="py-2.5 pr-3 font-mono text-[11px] text-[var(--muted-foreground)]">
+                        <td className="py-2.5 pr-3 font-mono text-xs text-[var(--muted-foreground)]">
                           {a.linkedClosingId ?? "—"}
                         </td>
                         <td className="py-2.5 pr-3">{a.actorName}</td>
@@ -1132,10 +1054,10 @@ export function ReportPreviewPanel({
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                   Committed Operations
                 </p>
-                <p className="mt-1 text-lg font-bold text-[var(--foreground)]">
+                <p className="mt-1 text-lg font-semibold text-[var(--foreground)]">
                   {report.correctionSummary.committedOperationCount}
                 </p>
                 <p className="text-xs text-[var(--muted-foreground)]">
@@ -1145,7 +1067,7 @@ export function ReportPreviewPanel({
                 </p>
               </div>
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                   Net Accounting Impact
                 </p>
                 <AmountDisplay
@@ -1168,10 +1090,10 @@ export function ReportPreviewPanel({
                 </p>
               </div>
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                   Uncommitted Requests
                 </p>
-                <p className="mt-1 text-base font-bold text-[var(--foreground)]">
+                <p className="mt-1 text-base font-semibold text-[var(--foreground)]">
                   {report.correctionSummary.pendingRequestCount} Pending ·{" "}
                   {report.correctionSummary.rejectedRequestCount} Rejected
                 </p>
@@ -1228,7 +1150,7 @@ export function ReportPreviewPanel({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                    <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
                       <th className="py-2 pr-3">Corr Ref</th>
                       <th className="py-2 pr-3">Original / Linked</th>
                       <th className="py-2 pr-3">Amount Change</th>
@@ -1242,7 +1164,7 @@ export function ReportPreviewPanel({
                       <tr key={c.operationId} className="align-top">
                         <td className="py-2.5 pr-3 font-mono font-semibold">
                           <div>{c.referenceCode}</div>
-                          <div className="font-sans text-[10px] font-normal text-[var(--muted-foreground)]">
+                          <div className="font-sans text-xs font-normal text-[var(--muted-foreground)]">
                             {c.kind === "reversal_only"
                               ? "Reversal-Only"
                               : "Replacement"}
@@ -1253,7 +1175,7 @@ export function ReportPreviewPanel({
                             {c.originalTransactionRef} (
                             {formatBusinessDate(c.originalBusinessDate)})
                           </div>
-                          <div className="font-mono text-[11px] text-[var(--muted-foreground)]">
+                          <div className="font-mono text-xs text-[var(--muted-foreground)]">
                             {c.replacementTransactionRef
                               ? `${c.reversalTransactionRef} / ${c.replacementTransactionRef}`
                               : c.reversalTransactionRef}
@@ -1267,7 +1189,7 @@ export function ReportPreviewPanel({
                         </td>
                         <td className="py-2.5 pr-3">
                           <div>{c.correctingAdminName}</div>
-                          <div className="text-[11px] text-[var(--muted-foreground)]">
+                          <div className="text-xs text-[var(--muted-foreground)]">
                             {formatDateTimeIST(c.correctionTimestamp)}
                           </div>
                         </td>

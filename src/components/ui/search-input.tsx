@@ -12,7 +12,7 @@ export interface SearchInputProps
 
 export function SearchInput({
   className,
-  elevation = "raised",
+  elevation = "recessed",
   value,
   onClear,
   placeholder = "Search...",

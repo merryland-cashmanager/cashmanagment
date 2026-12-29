@@ -1,19 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight, Eye, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import {
   AmountDisplay,
   EmptyState,
   ErrorState,
-  LoadingState,
+  FilterPanel,
+  SkeletonRows,
 } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
-import { SearchInput } from "@/components/ui/search-input";
 import {
   Select,
   SelectContent,
@@ -196,11 +196,31 @@ export function HistoryTransactionsTab({
 
   return (
     <div className="space-y-5">
-      {/* Filter Card */}
-      <Card>
-        <CardContent className="space-y-4 p-4 sm:p-5">
+      <FilterPanel
+        searchId="history-tx-search"
+        searchLabel="Search history"
+        searchPlaceholder="Ref, name, purpose"
+        searchValue={searchQuery}
+        onSearchChange={(value) => {
+          setSearchQuery(value);
+          setPage(1);
+        }}
+        activeCount={
+          [typeFilter, departmentId, categoryId, actorUserId, correctionStatus].filter(
+            (value) => value !== "all"
+          ).length + (datePreset === "last_7_days" ? 0 : 1)
+        }
+        summary={
+          data
+            ? `${formatBusinessDate(data.resolvedFromDate)} to ${formatBusinessDate(
+                data.resolvedToDate
+              )} · ${data.effectiveSummary.effectiveCount} entries (${data.effectiveSummary.rawAuditCount} including corrected ones)`
+            : "Loading entries"
+        }
+        onClear={clearFilters}
+      >
           <div className="space-y-1.5">
-            <Label>Date Range (IST Business Date)</Label>
+            <Label>Dates (IST)</Label>
             <Tabs filter
               value={datePreset}
               onValueChange={(v) => {
@@ -222,24 +242,22 @@ export function HistoryTransactionsTab({
             <div className="grid gap-3 rounded-[14px] bg-[var(--surface-subtle)]/60 p-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="history-from-date">From Date (IST)</Label>
-                <Input
+                <DatePicker
                   id="history-from-date"
-                  type="date"
                   value={fromDate}
-                  onChange={(e) => {
-                    setFromDate(e.target.value);
+                  onValueChange={(next) => {
+                    setFromDate(next);
                     setPage(1);
                   }}
                 />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="history-to-date">To Date (IST)</Label>
-                <Input
+                <DatePicker
                   id="history-to-date"
-                  type="date"
                   value={toDate}
-                  onChange={(e) => {
-                    setToDate(e.target.value);
+                  onValueChange={(next) => {
+                    setToDate(next);
                     setPage(1);
                   }}
                 />
@@ -269,7 +287,7 @@ export function HistoryTransactionsTab({
             </Tabs>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1.5">
               <Label htmlFor="history-department">Department</Label>
               <Select
@@ -362,66 +380,18 @@ export function HistoryTransactionsTab({
                 </SelectContent>
               </Select>
             </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="history-tx-search">Search Reference / Notes</Label>
-              <SearchInput
-                id="history-tx-search"
-                elevation="recessed"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setPage(1);
-                }}
-                onClear={() => {
-                  setSearchQuery("");
-                  setPage(1);
-                }}
-                placeholder="Ref, name, purpose..."
-              />
-            </div>
           </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[var(--foreground-secondary)]">
-            <span>
-              {data
-                ? `Showing ${formatBusinessDate(
-                    data.resolvedFromDate
-                  )} → ${formatBusinessDate(data.resolvedToDate)} · ${
-                    data.effectiveSummary.effectiveCount
-                  } effective (${data.effectiveSummary.rawAuditCount} raw audit rows)`
-                : "Select filters to query historical ledger"}
-            </span>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={clearFilters}
-              className="min-h-11 gap-1.5"
-            >
-              <RotateCcw className="size-3.5" aria-hidden="true" />
-              <span>Clear Filters</span>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      </FilterPanel>
 
       {/* Effective Filtered Activity Summary (strictly separated from Global Shared Balance) */}
       {data && !error ? (
         <Card variant="recessed">
           <CardContent className="space-y-2 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                Filtered Effective Activity (Excludes Superseded / Reversal Double-Counting)
-              </p>
-              <span className="text-[11px] text-[var(--muted-foreground)]">
-                Does not represent physical cash on hand
-              </span>
-            </div>
+            <p className="text-sm font-medium text-[var(--foreground)]">Totals for these entries</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
-                <p className="text-[11px] text-[var(--muted-foreground)]">
-                  Effective Cash In
+                <p className="text-xs text-[var(--muted-foreground)]">
+                  Cash In
                 </p>
                 <AmountDisplay
                   paise={data.effectiveSummary.effectiveCashInPaise}
@@ -431,8 +401,8 @@ export function HistoryTransactionsTab({
                 />
               </div>
               <div>
-                <p className="text-[11px] text-[var(--muted-foreground)]">
-                  Effective Expenses
+                <p className="text-xs text-[var(--muted-foreground)]">
+                  Expenses
                 </p>
                 <AmountDisplay
                   paise={data.effectiveSummary.effectiveExpensePaise}
@@ -441,8 +411,8 @@ export function HistoryTransactionsTab({
                 />
               </div>
               <div>
-                <p className="text-[11px] text-[var(--muted-foreground)]">
-                  Effective Handover
+                <p className="text-xs text-[var(--muted-foreground)]">
+                  Handover
                 </p>
                 <AmountDisplay
                   paise={data.effectiveSummary.effectiveHandoverPaise}
@@ -450,7 +420,7 @@ export function HistoryTransactionsTab({
                 />
               </div>
               <div>
-                <p className="text-[11px] text-[var(--muted-foreground)]">
+                <p className="text-xs text-[var(--muted-foreground)]">
                   Closing Adjustments
                 </p>
                 <AmountDisplay
@@ -473,7 +443,7 @@ export function HistoryTransactionsTab({
           description="Choose both From Date and To Date in IST to query the ledger."
         />
       ) : isLoading ? (
-        <LoadingState label="Querying historical ledger..." rows={4} />
+        <Card role="status" aria-label="Loading entries"><CardContent className="p-2 sm:p-3"><SkeletonRows rows={6} /></CardContent></Card>
       ) : error ? (
         <ErrorState
           title="Invalid or unavailable history query"
@@ -502,7 +472,7 @@ export function HistoryTransactionsTab({
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--muted-foreground)]">
+                  <tr className="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
                     <th className="py-2.5 pr-3 font-semibold">Ref &amp; Date</th>
                     <th className="px-3 py-2.5 font-semibold">Type &amp; Status</th>
                     <th className="px-3 py-2.5 font-semibold">Details</th>
@@ -535,10 +505,10 @@ export function HistoryTransactionsTab({
                           <p className="font-mono font-semibold text-[var(--foreground)]">
                             {tx.referenceCode}
                           </p>
-                          <p className="text-[11px] text-[var(--muted-foreground)]">
+                          <p className="text-xs text-[var(--muted-foreground)]">
                             {formatBusinessDate(tx.businessDate)}
                           </p>
-                          <p className="text-[10px] text-[var(--muted-foreground)]">
+                          <p className="text-xs text-[var(--muted-foreground)]">
                             {formatDateTimeIST(tx.createdAt)}
                           </p>
                         </td>
@@ -554,7 +524,7 @@ export function HistoryTransactionsTab({
                                       ? "warning"
                                       : "outline"
                               }
-                              className="text-[10px]"
+                              className="text-xs"
                             >
                               {tx.type === "cash_in"
                                 ? "Cash In"
@@ -565,24 +535,24 @@ export function HistoryTransactionsTab({
                                     : "Adjustment"}
                             </Badge>
                             {tx.effectiveStatus === "superseded" ? (
-                              <Badge variant="outline" className="text-[10px]">
+                              <Badge variant="outline" className="text-xs">
                                 Superseded
                               </Badge>
                             ) : tx.entryRole === "reversal" ? (
-                              <Badge variant="warning" className="text-[10px]">
+                              <Badge variant="warning" className="text-xs">
                                 Reversal
                               </Badge>
                             ) : tx.entryRole === "replacement" ? (
-                              <Badge variant="success" className="text-[10px]">
+                              <Badge variant="success" className="text-xs">
                                 Corrected
                               </Badge>
                             ) : (
-                              <Badge variant="neutral" className="text-[10px]">
+                              <Badge variant="neutral" className="text-xs">
                                 Effective
                               </Badge>
                             )}
                             {tx.pendingCorrectionRequestId ? (
-                              <Badge variant="warning" className="text-[10px]">
+                              <Badge variant="warning" className="text-xs">
                                 Pending Req
                               </Badge>
                             ) : null}
@@ -599,7 +569,7 @@ export function HistoryTransactionsTab({
                         <td className="px-3 py-3 align-top text-[var(--foreground)]">
                           <p>{tx.actorName}</p>
                           {tx.correctedByAdminName ? (
-                            <p className="text-[10px] text-[var(--muted-foreground)]">
+                            <p className="text-xs text-[var(--muted-foreground)]">
                               Admin: {tx.correctedByAdminName}
                             </p>
                           ) : null}
@@ -644,7 +614,7 @@ export function HistoryTransactionsTab({
             <div className="divide-y divide-[var(--border)]/50 md:hidden">
               {data.transactions.map((tx) => (
                 <div key={tx.id} className="space-y-1 py-1">
-                  <p className="px-3 pt-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  <p className="px-3 pt-1 text-xs font-semibold text-[var(--muted-foreground)]">
                     {formatBusinessDate(tx.businessDate)}
                   </p>
                   <AdminTransactionListItem
