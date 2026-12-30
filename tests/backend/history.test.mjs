@@ -13,7 +13,7 @@ async function setup(t, options) {
   const list = async (route, body = {}, person = "admin") => clinic.call(route, { method: "POST", person, body });
   const transactions = async (filters) => (await list(historyTransactionsRoute, filters)).body.data;
   const audit = async (filters) => (await list(historyAuditRoute, filters)).body.data;
-  const closings = async () => (await clinic.call(historyClosingsRoute, {})).body.data;
+  const closings = async (query = "") => (await clinic.call(historyClosingsRoute, { path: `/api/history/closings${query}` })).body.data;
   return { ...clinic, ...helpers, list, transactions, audit, closings };
 }
 
@@ -111,6 +111,36 @@ test("closing history lists every day, newest first, with locked numbers", async
     [yesterday.lifecycle, yesterday.closing.verifiedCountPaise, yesterday.closing.adjustmentPaise, yesterday.linkedAdjustment.amountPaise, yesterday.nextCarryForwardDate],
     ["locked", 1049000, -1000, -1000, TODAY],
   );
+});
+
+test("closing history comes in pages that join up", async (t) => {
+  const days = Array.from({ length: 11 }, (_, index) => `2026-12-${18 + index}`);
+  const clinic = await setup(t, { openingDate: days[0] });
+  const { cashIn, countCash, lock, closings, clock } = clinic;
+  let balance = 10000;
+  for (const day of days) {
+    clock.set(new Date(`${day}T10:00:00+05:30`));
+    await clinic.signInAs("admin");
+    balance += 100;
+    assert.equal(code(await cashIn(100, { openedBusinessDate: day })), "ok");
+    assert.equal(code(await countCash(balance, { day, openedBusinessDate: day })), "ok");
+    assert.equal(code(await lock(balance, { day })), "ok");
+  }
+  clock.set(new Date(`${TODAY}T10:00:00+05:30`));
+
+  const pages = [];
+  for (const page of [1, 2, 3]) pages.push(await closings(`?page=${page}&pageSize=5`));
+  assert.deepEqual(pages.map((page) => [page.page, page.totalPages, page.totalMatchedCount, page.records.length]), [[1, 3, 12, 5], [2, 3, 12, 5], [3, 3, 12, 2]]);
+  const records = pages.flatMap((page) => page.records);
+  assert.deepEqual(records.map((row) => row.closing.businessDate), [TODAY, ...days.toReversed()]);
+  // The first day of a page still knows the day after it, which is on the page before.
+  assert.deepEqual(records.slice(1).map((row) => row.nextCarryForwardDate), records.slice(0, -1).map((row) => row.closing.businessDate));
+  assert.deepEqual(records.slice(1).map((row) => row.closing.finalClosingBalancePaise), days.map((_, index) => 1000000 + (index + 1) * 10000).toReversed());
+
+  const last = await closings("?page=99&pageSize=5");
+  assert.deepEqual([last.page, last.records.length], [3, 2]);
+  const plain = await closings("?page=abc");
+  assert.deepEqual([plain.page, plain.pageSize, plain.records.length], [1, 15, 12]);
 });
 
 test("the audit trail is searchable and paged", async (t) => {

@@ -66,5 +66,9 @@ export interface AdminHistoryTransactionsResult {
 
 export interface AdminClosingHistoryResult {
   currentBusinessDate: string;
+  totalMatchedCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
   records: readonly AdminClosingRecordView[];
 }

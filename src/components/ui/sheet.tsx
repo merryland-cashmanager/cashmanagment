@@ -4,6 +4,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
+import { ignoreToastClick } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 export const Sheet = DialogPrimitive.Root;
@@ -58,6 +59,7 @@ export function SheetContent({
       <SheetOverlay />
       <DialogPrimitive.Content
         data-slot="sheet-content"
+        onInteractOutside={ignoreToastClick}
         className={cn(sheetVariants({ side }), className)}
         {...props}
       >

@@ -23,5 +23,12 @@ export const historyTransactionsContract = z.object({
 
 export const historyAuditContract = z.object({ ...range, eventType: z.string().max(60).default("all") });
 
+// Read from the address, so the numbers arrive as text.
+export const historyClosingsContract = z.object({
+  page: z.coerce.number().int().catch(1),
+  pageSize: z.coerce.number().int().catch(15),
+});
+
 export type HistoryTransactionsRequest = z.output<typeof historyTransactionsContract>;
 export type HistoryAuditRequest = z.output<typeof historyAuditContract>;
+export type HistoryClosingsRequest = z.output<typeof historyClosingsContract>;

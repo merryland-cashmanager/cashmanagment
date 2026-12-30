@@ -6,7 +6,7 @@ import type { AdminClosingHistoryResult, AdminHistoryTransactionFilters, AdminHi
 export const historyService = {
   getAdminHistoryTransactions: (body: Partial<AdminHistoryTransactionFilters> = {}) =>
     callApi<AdminHistoryTransactionsResult>("POST", "/api/history/transactions", { body, read: true }),
-  getAdminDailyClosingHistory: () => callApi<AdminClosingHistoryResult>("GET", "/api/history/closings"),
+  getAdminDailyClosingHistory: (page = 1) => callApi<AdminClosingHistoryResult>("GET", `/api/history/closings?page=${page}`),
   getAdminAuditTrail: (body: Partial<AdminAuditTrailFilters> = {}) =>
     callApi<AdminAuditTrailResult>("POST", "/api/history/audit", { body, read: true }),
 };

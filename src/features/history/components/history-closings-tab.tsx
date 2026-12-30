@@ -8,6 +8,7 @@ import {
   EmptyState,
   ErrorState,
   LoadingState,
+  Pager,
   StatusBadge,
 } from "@/components/shared";
 import { useDataRefresh } from "@/hooks/use-data-refresh";
@@ -29,9 +30,9 @@ import type { AdminClosingRecordView } from "@shared/types/closing";
 import type { AdminClosingHistoryResult } from "@shared/types/history";
 
 export function HistoryClosingsTab() {
+  const [page, setPage] = React.useState(1);
   const [reloadTick, setReloadTick] = React.useState(0);
   const [settled, setSettled] = React.useState<{
-    tick: number;
     data: AdminClosingHistoryResult | null;
     error: string | null;
   } | null>(null);
@@ -44,18 +45,18 @@ export function HistoryClosingsTab() {
 
   React.useEffect(() => {
     let cancelled = false;
-    void historyService.getAdminDailyClosingHistory().then((res) => {
+    void historyService.getAdminDailyClosingHistory(page).then((res) => {
       if (cancelled) return;
       if (!res.ok) {
-        setSettled({ tick: reloadTick, data: null, error: res.error.message });
+        setSettled({ data: null, error: res.error.message });
         return;
       }
-      setSettled({ tick: reloadTick, data: res.data, error: null });
+      setSettled({ data: res.data, error: null });
     });
     return () => {
       cancelled = true;
     };
-  }, [reloadTick]);
+  }, [page, reloadTick]);
 
   const isLoading = !settled;
   const data = settled?.data ?? null;
@@ -242,6 +243,14 @@ export function HistoryClosingsTab() {
           );
         })}
       </div>
+
+      <Pager
+        page={data.page}
+        totalPages={data.totalPages}
+        totalCount={data.totalMatchedCount}
+        noun="days"
+        onPageChange={setPage}
+      />
 
       {/* Read-Only Closing Detail Dialog */}
       <Dialog

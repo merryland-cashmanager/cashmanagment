@@ -49,6 +49,12 @@ export async function selectLockedDays(tx: Transaction, where: SQL): Promise<Loc
 
 export const findLockedDay = async (tx: Transaction, businessDate: string) => (await selectLockedDays(tx, sql`d.business_date = ${businessDate}`))[0] ?? null;
 
+/** Every day with a record up to this date, newest first. Dates only, so it stays small for years. */
+export async function listRecordedDates(tx: Transaction, upTo: string): Promise<string[]> {
+  const { rows } = await tx.execute<{ day: string }>(sql`select business_date as day from daily_closings where business_date <= ${upTo} order by business_date desc`);
+  return rows.map((row) => row.day);
+}
+
 /** The next day after this one that has any activity. */
 export async function findNextDay(tx: Transaction, businessDate: string): Promise<string | null> {
   const { rows } = await tx.execute<{ day: string | null }>(sql`select min(business_date) as day from daily_closings where business_date > ${businessDate}`);

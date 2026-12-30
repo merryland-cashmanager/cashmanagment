@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import {
-  ChevronLeft,
-  ChevronRight,
   Eye,
   ShieldCheck,
 } from "lucide-react";
@@ -11,6 +9,7 @@ import {
   EmptyState,
   ErrorState,
   FilterPanel,
+  Pager,
   SkeletonRows,
 } from "@/components/shared";
 import { useDataRefresh } from "@/hooks/use-data-refresh";
@@ -333,36 +332,14 @@ export function HistoryAuditTab() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
-              <span className="text-[var(--foreground-secondary)]">
-                Page {data.page} of {data.totalPages} ({data.totalMatchedCount}{" "}
-                events)
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={data.page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="min-h-11 gap-1"
-                >
-                  <ChevronLeft className="size-4" aria-hidden="true" />
-                  <span>Previous</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={data.page >= data.totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                  className="min-h-11 gap-1"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
+            <Pager
+              page={data.page}
+              totalPages={data.totalPages}
+              totalCount={data.totalMatchedCount}
+              noun="events"
+              onPageChange={setPage}
+              className="pt-2"
+            />
           </CardContent>
         </Card>
       )}

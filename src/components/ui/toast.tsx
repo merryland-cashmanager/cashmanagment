@@ -34,6 +34,11 @@ const ICON_COLOR: Record<ToastVariant, string> = {
   destructive: "text-[var(--destructive)]",
 };
 
+/** Closing a message isn't a click outside the dialog, which would throw away what was typed. */
+export function ignoreToastClick(event: Event) {
+  if (event.target instanceof Element && event.target.closest("[data-toaster]")) event.preventDefault();
+}
+
 export function Toaster() {
   const toasts = useToastStore((state) => state.toasts);
   const dismissToast = useToastStore((state) => state.dismissToast);
@@ -52,9 +57,11 @@ export function Toaster() {
 
   return (
     <div
+      data-toaster=""
       aria-live="polite"
       aria-label="Notifications"
-      className="pointer-events-none fixed right-4 bottom-20 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2.5 sm:bottom-5"
+      /* Under the header: every Save row is at the bottom, and a message must not cover it. */
+      className="pointer-events-none fixed top-[calc(5rem+env(safe-area-inset-top))] right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2.5 lg:right-8"
     >
       {toasts.map((item) => {
         const style = VARIANT_STYLES[item.variant];
