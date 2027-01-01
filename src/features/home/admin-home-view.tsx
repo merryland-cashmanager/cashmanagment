@@ -73,23 +73,6 @@ export function AdminHomeView() {
         ))}
       </nav>
 
-      <section aria-label="Latest entries" className="space-y-3">
-        <SectionHeader
-          title="Latest entries"
-          actions={
-            data.allTodayTransactionsCount > data.recentTransactions.length ? (
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/admin/today">
-                  <span>See all {data.allTodayTransactionsCount} today</span>
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            ) : undefined
-          }
-        />
-        {data.recentTransactions.length > 0 ? <EntryList entries={data.recentTransactions} /> : <EmptyState title="Nothing recorded today" description="Entries show here as soon as they are saved." />}
-      </section>
-
       <div className="grid gap-4 xl:grid-cols-[3fr_2fr]">
         <WeeklyFlowChart days={data.weeklyFlow} />
         <div className="grid content-start gap-4 md:grid-cols-2 xl:grid-cols-1">
@@ -117,6 +100,23 @@ export function AdminHomeView() {
           />
         </div>
       </div>
+
+      <section aria-label="Latest entries" className="space-y-3">
+        <SectionHeader
+          title="Latest entries"
+          actions={
+            data.allTodayTransactionsCount > data.recentTransactions.length ? (
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/admin/today">
+                  <span>See all {data.allTodayTransactionsCount} today</span>
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : undefined
+          }
+        />
+        {data.recentTransactions.length > 0 ? <EntryList entries={data.recentTransactions} /> : <EmptyState title="Nothing recorded today" description="Entries show here as soon as they are saved." />}
+      </section>
 
       <CategoryBreakdown categories={data.categorySummaries} />
     </div>

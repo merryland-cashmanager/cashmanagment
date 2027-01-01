@@ -1,8 +1,9 @@
 "use client";
 
+import * as React from "react";
 import {
-  Bar,
-  BarChart,
+  Area,
+  AreaChart,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
@@ -17,8 +18,8 @@ import { formatINR } from "@shared/utils/money";
 import type { DailyCashFlow } from "@shared/types/balance";
 
 const SERIES = [
-  { key: "cashInPaise", label: "Cash in", color: "var(--chart-cash-in)" },
-  { key: "expensePaise", label: "Expenses", color: "var(--chart-expense)" },
+  { key: "cashInPaise", label: "Cash in", color: "var(--chart-cash-in)", fillOpacity: 0.34 },
+  { key: "expensePaise", label: "Expenses", color: "var(--chart-expense)", fillOpacity: 0.3 },
 ] as const;
 
 const compactINR = new Intl.NumberFormat("en-IN", {
@@ -47,6 +48,7 @@ function DayTooltip({ active, payload }: Partial<TooltipContentProps>) {
 }
 
 export function WeeklyFlowChart({ days }: { days: readonly DailyCashFlow[] }) {
+  const gradientId = React.useId();
   const hasRecords = days.some((day) => day.hasRecords);
 
   return (
@@ -78,13 +80,26 @@ export function WeeklyFlowChart({ days }: { days: readonly DailyCashFlow[] }) {
                 height="100%"
                 initialDimension={{ width: 320, height: 256 }}
               >
-                <BarChart
+                <AreaChart
                   data={[...days]}
-                  barGap={3}
-                  barCategoryGap="28%"
                   margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
                   aria-label="Cash in and expenses for the last 7 days"
                 >
+                  <defs>
+                    {SERIES.map((s) => (
+                      <linearGradient
+                        key={s.key}
+                        id={`${gradientId}-${s.key}`}
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop offset="0%" stopColor={s.color} stopOpacity={s.fillOpacity} />
+                        <stop offset="100%" stopColor={s.color} stopOpacity={0.02} />
+                      </linearGradient>
+                    ))}
+                  </defs>
                   <CartesianGrid vertical={false} stroke="var(--hairline)" />
                   <XAxis
                     dataKey="businessDate"
@@ -96,23 +111,49 @@ export function WeeklyFlowChart({ days }: { days: readonly DailyCashFlow[] }) {
                     axisLine={false}
                     tickMargin={10}
                     interval={0}
+                    padding={{ left: 12, right: 12 }}
                   />
                   <YAxis
                     tickFormatter={(paise: number) => compactINR.format(paise / 100)}
                     tick={TICK}
                     tickLine={false}
                     axisLine={false}
-                    width={56}
+                    width={52}
                     tickCount={5}
                   />
                   <Tooltip
                     content={<DayTooltip />}
-                    cursor={{ fill: "var(--hairline)" }}
+                    cursor={{ stroke: "var(--border-strong)", strokeDasharray: "4 4" }}
                   />
                   {SERIES.map((s) => (
-                    <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} radius={[6, 6, 2, 2]} maxBarSize={28} isAnimationActive={false} />
+                    <Area
+                      key={s.key}
+                      type="monotone"
+                      dataKey={s.key}
+                      name={s.label}
+                      stroke={s.color}
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      fill={`url(#${gradientId}-${s.key})`}
+                      dot={(dot) =>
+                        (dot.payload as DailyCashFlow).hasRecords ? (
+                          <circle
+                            key={dot.key}
+                            cx={dot.cx}
+                            cy={dot.cy}
+                            r={4}
+                            fill={s.color}
+                            stroke="var(--card)"
+                            strokeWidth={2}
+                          />
+                        ) : (
+                          <React.Fragment key={dot.key} />
+                        )
+                      }
+                      activeDot={{ r: 6, fill: s.color, stroke: "var(--card)", strokeWidth: 3 }}
+                    />
                   ))}
-                </BarChart>
+                </AreaChart>
               </ResponsiveContainer>
             </div>
           </div>
