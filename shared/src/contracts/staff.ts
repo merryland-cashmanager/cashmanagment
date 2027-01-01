@@ -29,12 +29,12 @@ const username = z
   .regex(USERNAME_ALLOWED_REGEX, "Username may contain only letters, numbers, underscores, hyphens, and periods.");
 
 // Never trimmed: spaces at either end are part of the password.
-const password = z
+export const newPassword = z
   .string("Password is required.")
   .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`)
   .max(PASSWORD_MAX_LENGTH, `Password must not exceed ${PASSWORD_MAX_LENGTH} characters.`);
 
-const PASSWORDS_DIFFER = "Password confirmation does not match.";
+export const PASSWORDS_DIFFER = "The two passwords are different.";
 
 const accessDetails = {
   name: personName,
@@ -46,8 +46,8 @@ const accessDetails = {
 };
 
 export const createStaffContract = z
-  .object({ ...accessDetails, initialPassword: password, confirmPassword: z.string(PASSWORDS_DIFFER), active: z.boolean().optional() })
-  .refine((input) => input.initialPassword === input.confirmPassword, PASSWORDS_DIFFER);
+  .object({ ...accessDetails, initialPassword: newPassword, confirmPassword: z.string(PASSWORDS_DIFFER), active: z.boolean().optional() })
+  .refine((input) => input.initialPassword === input.confirmPassword, { message: PASSWORDS_DIFFER, path: ["confirmPassword"] });
 
 export const updateStaffContract = z.object({
   ...accessDetails,
@@ -58,12 +58,12 @@ export const updateStaffContract = z.object({
 
 export const resetPasswordContract = z
   .object({
-    newPassword: password,
+    newPassword,
     confirmPassword: z.string(PASSWORDS_DIFFER),
     confirmed: confirmed("Please confirm the password reset."),
     expectedCatalogRevision: catalogRevision,
   })
-  .refine((input) => input.newPassword === input.confirmPassword, PASSWORDS_DIFFER);
+  .refine((input) => input.newPassword === input.confirmPassword, { message: PASSWORDS_DIFFER, path: ["confirmPassword"] });
 
 export const activationContract = z.object({
   active: z.boolean("Choose active or inactive."),

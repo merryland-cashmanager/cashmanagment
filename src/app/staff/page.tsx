@@ -1,7 +1,7 @@
-import { StaffDashboardView } from "@/features/staff-dashboard/components/staff-dashboard-view";
+import { StaffHomeView } from "@/features/home/staff-home-view";
 
-export const metadata = { title: "Staff Dashboard · CashTrack" };
+export const metadata = { title: "Home · CashTrack" };
 
-export default function StaffHomePage() {
-  return <StaffDashboardView />;
+export default function Page() {
+  return <StaffHomeView />;
 }

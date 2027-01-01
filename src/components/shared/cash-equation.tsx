@@ -39,7 +39,7 @@ export function CashEquation({
     {
       sign: adjustmentsPaise < 0 ? "−" : "+",
       word: adjustmentsPaise < 0 ? "minus " : "plus ",
-      label: "Adjustments",
+      label: "Differences",
       paise: Math.abs(adjustmentsPaise),
       note: notes.adjustments,
     },
@@ -50,9 +50,9 @@ export function CashEquation({
       role="group"
       aria-label="How the cash adds up"
       data-testid="cash-equation"
-      className={cn("flex flex-col gap-4 xl:flex-row xl:items-stretch xl:gap-6", className)}
+      className={cn("@container flex flex-col gap-4", className)}
     >
-      <div className="flex min-w-0 flex-col rounded-[14px] bg-[var(--primary)] px-5 py-4 text-white shadow-[var(--shadow-primary-raised)] xl:order-last xl:min-w-56 xl:justify-center">
+      <div className="flex min-w-0 flex-col rounded-[16px] bg-[var(--primary)] px-5 py-5 text-white shadow-[var(--shadow-primary-raised)]">
         <p className="text-sm font-medium">
           <span className="sr-only">equals </span>
           {totalLabel}
@@ -63,35 +63,35 @@ export function CashEquation({
           ) : (
             <AmountDisplay
               paise={totalPaise}
-              className="text-3xl font-semibold tracking-tight text-white sm:text-4xl xl:text-3xl"
+              className="text-[clamp(1.25rem,10.5cqw,3rem)] font-semibold tracking-tight text-white"
             />
           )}
           {notes.total ? <span className="mt-1 block text-xs text-white/90">{notes.total}</span> : null}
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col divide-y divide-[var(--hairline)] xl:flex-row xl:items-center xl:divide-y-0">
+      <div className="flex min-w-0 flex-1 flex-col divide-y divide-[var(--hairline)] @4xl:flex-row @4xl:divide-y-0">
         {terms.map((term) => (
           <div
             key={term.label}
-            className="flex min-w-0 flex-1 items-start gap-3 py-2.5 xl:gap-2.5 xl:py-1"
+            className="flex min-w-0 flex-1 items-start gap-3 py-2.5 @4xl:gap-2 @4xl:py-1"
           >
             <span
               aria-hidden="true"
-              className="w-4 shrink-0 text-center text-lg leading-6 text-[var(--muted-foreground)] xl:mt-5"
+              className="w-4 shrink-0 text-center text-lg leading-6 text-[var(--muted-foreground)] @4xl:mt-5"
             >
               {term.sign}
             </span>
-            <div className="flex min-w-0 flex-1 items-start justify-between gap-3 xl:block">
+            <div className="flex min-w-0 flex-1 items-start justify-between gap-3 @4xl:block">
               <p className="text-sm text-[var(--foreground-secondary)]">
                 <span className="sr-only">{term.word}</span>
                 {term.label}
               </p>
-              <div className="text-right xl:text-left">
+              <div className="text-right @4xl:text-left">
                 {term.paise === null ? (
                   <span className="text-base font-semibold text-[var(--warning)]">Unavailable</span>
                 ) : (
-                  <AmountDisplay paise={term.paise} tone={term.tone} className="xl:text-lg" />
+                  <AmountDisplay paise={term.paise} tone={term.tone}  />
                 )}
                 {term.note ? (
                   <span className="block text-xs text-[var(--muted-foreground)]">{term.note}</span>

@@ -4,16 +4,12 @@ import * as React from "react";
 import {
   AlertTriangle,
   CheckCircle2,
-  FileBarChart2,
   Info,
-  RefreshCw,
 } from "lucide-react";
 import {
   AmountDisplay,
   CashEquation,
   EmptyState,
-  LoadingState,
-  SectionHeader,
 } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,20 +20,16 @@ import { formatINR } from "@shared/utils/money";
 import type { ReportData, ReportSectionId, ReportTransactionRow } from "@shared/types/report";
 
 export interface ReportPreviewPanelProps {
-  report: ReportData | null;
-  isLoading: boolean;
-  isStale: boolean;
-  staleReason: string | null;
-  onRegenerate: () => void;
+  report: ReportData;
 }
 
 const PREVIEW_ROWS_PAGE_SIZE = 25;
 
 function formatPeriodDisplay(fromDate: string, toDate: string): string {
   if (fromDate === toDate) {
-    return `${formatBusinessDate(fromDate)} (IST)`;
+    return `${formatBusinessDate(fromDate)} `;
   }
-  return `${formatBusinessDate(fromDate)} to ${formatBusinessDate(toDate)} (IST)`;
+  return `${formatBusinessDate(fromDate)} to ${formatBusinessDate(toDate)} `;
 }
 
 function TransactionPreviewTable({
@@ -61,13 +53,13 @@ function TransactionPreviewTable({
           <h3 className="text-sm font-semibold text-[var(--foreground)]">
             {title}
           </h3>
-          <Badge variant="neutral">{rows.length} record(s)</Badge>
+          <Badge variant="neutral">{count(rows.length, "entry", "entries")}</Badge>
         </div>
 
         {rows.length === 0 ? (
           <EmptyState
             title={`No matching ${kind === "cash_in" ? "Cash In" : kind === "expense" ? "Expense" : "Handover"} records`}
-            description="No effective transactions matched your selected period and filters."
+            description="Try other dates or fewer filters."
           />
         ) : (
           <>
@@ -99,10 +91,10 @@ function TransactionPreviewTable({
                     {kind === "handover" ? (
                       <>
                         <p className="font-medium text-[var(--foreground)]">
-                          {tx.handoverTransferLabel ?? "Recorded Transfer"} ·{" "}
-                          {tx.sourceReference ?? "Source not recorded"}
+                          {tx.handoverTransferLabel ?? "Handover"} ·{" "}
+                          {tx.sourceReference ?? "Not recorded"}
                         </p>
-                        <p>Confirmed by: {tx.receivedByName ?? tx.actorName}</p>
+                        <p>Received by: {tx.receivedByName ?? tx.actorName}</p>
                         {tx.remarks ? <p>Remarks: {tx.remarks}</p> : null}
                       </>
                     ) : (
@@ -131,7 +123,7 @@ function TransactionPreviewTable({
                     {kind !== "handover" && tx.remarks ? <p>{tx.remarks}</p> : null}
                     {tx.entryRole === "replacement" ? (
                       <p className="text-xs font-medium text-[var(--primary)]">
-                        Replacement for {tx.replacesReferenceCode ?? "prior entry"}
+                        Replaces {tx.replacesReferenceCode ?? "prior entry"}
                       </p>
                     ) : null}
                   </div>
@@ -149,8 +141,8 @@ function TransactionPreviewTable({
                     {kind === "handover" ? (
                       <>
                         <th className="py-2 pr-3">Type</th>
-                        <th className="py-2 pr-3">Source Attribution</th>
-                        <th className="py-2 pr-3">Confirmed By / Remarks</th>
+                        <th className="py-2 pr-3">Handed over by</th>
+                        <th className="py-2 pr-3">Received by / remarks</th>
                       </>
                     ) : (
                       <>
@@ -173,7 +165,7 @@ function TransactionPreviewTable({
                         <div>{tx.referenceCode}</div>
                         {tx.entryRole === "replacement" ? (
                           <div className="font-sans text-xs font-normal text-[var(--primary)]">
-                            Repl. {tx.replacesReferenceCode ?? ""}
+                            Replaces  {tx.replacesReferenceCode ?? ""}
                           </div>
                         ) : null}
                       </td>
@@ -186,10 +178,10 @@ function TransactionPreviewTable({
                       {kind === "handover" ? (
                         <>
                           <td className="py-2.5 pr-3 text-[var(--foreground)]">
-                            {tx.handoverTransferLabel ?? "Recorded Transfer"}
+                            {tx.handoverTransferLabel ?? "Handover"}
                           </td>
                           <td className="py-2.5 pr-3 text-[var(--foreground)]">
-                            {tx.sourceReference ?? "Source not recorded"}
+                            {tx.sourceReference ?? "Not recorded"}
                           </td>
                           <td className="py-2.5 pr-3 text-[var(--foreground-secondary)]">
                             <div>{tx.receivedByName ?? tx.actorName}</div>
@@ -222,7 +214,7 @@ function TransactionPreviewTable({
                                   </span>
                                   {typeof tx.salesCount === "number" ? (
                                     <span className="ml-1.5 text-xs text-[var(--muted-foreground)]">
-                                      ({tx.salesCount} reported sales)
+                                      ({tx.salesCount} sales)
                                     </span>
                                   ) : null}
                                 </div>
@@ -282,29 +274,11 @@ function TransactionPreviewTable({
   );
 }
 
+const count = (amount: number, one: string, many: string) => `${amount} ${amount === 1 ? one : many}`;
+
 export function ReportPreviewPanel({
   report,
-  isLoading,
-  isStale,
-  staleReason,
-  onRegenerate,
 }: ReportPreviewPanelProps) {
-  if (isLoading) {
-    return (
-      <LoadingState label="Building the report..." rows={6} />
-    );
-  }
-
-  if (!report) {
-    return (
-      <EmptyState
-        icon={<FileBarChart2 className="size-6" aria-hidden="true" />}
-        title="Ready to build report preview"
-        description="Choose a report preset, date range, filters, and sections above, then select Generate Preview to inspect live ledger figures before exporting PDF."
-      />
-    );
-  }
-
   const selected = new Set<ReportSectionId>(report.configuration.selectedSections);
   const periodLabel = formatPeriodDisplay(
     report.resolvedFromDate,
@@ -317,101 +291,10 @@ export function ReportPreviewPanel({
       data-testid="report-preview-panel"
       className="space-y-5"
     >
-      <SectionHeader
-        title="Report Preview"
-        description="Preview and PDF download use this exact ledger snapshot."
-        actions={
-          <Badge variant={isStale ? "warning" : "success"}>
-            {isStale ? "Preview Outdated" : "Snapshot Ready"}
-          </Badge>
-        }
-      />
-
-      {isStale ? (
-        <Card variant="alert" tone="warning">
-          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-2.5 text-xs">
-              <AlertTriangle
-                className="mt-0.5 size-4 shrink-0 text-[var(--warning)]"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="font-semibold text-[var(--foreground)]">
-                  Preview Outdated — PDF Download Disabled
-                </p>
-                <p className="text-[var(--foreground-secondary)]">
-                  {staleReason ??
-                    "Configuration or ledger data changed. Regenerate the preview to refresh figures and enable PDF download."}
-                </p>
-              </div>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              onClick={onRegenerate}
-              className="min-h-11 shrink-0 gap-1.5"
-            >
-              <RefreshCw className="size-3.5" aria-hidden="true" />
-              <span>Regenerate Preview</span>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {/* Report Identification Header */}
-      <Card>
-        <CardContent className="space-y-4 p-4 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="neutral">CashTrack Report</Badge>
-                <Badge variant="outline">
-                  {report.configuration.detailLevel === "summary_only"
-                    ? "Summary Only"
-                    : report.configuration.detailLevel === "detailed_only"
-                      ? "Detailed Transactions"
-                      : "Summary + Detailed"}
-                </Badge>
-              </div>
-              <h2 className="text-lg font-semibold tracking-tight text-[var(--foreground)] sm:text-xl">
-                {report.reportTitle}
-              </h2>
-              <p className="text-xs text-[var(--foreground-secondary)]">
-                Period: <strong className="text-[var(--foreground)]">{periodLabel}</strong>
-              </p>
-            </div>
-            <div className="rounded-[12px] bg-[var(--surface)] px-3.5 py-2.5 text-xs shadow-[var(--shadow-recessed-sm)]">
-              <p className="text-[var(--muted-foreground)]">
-                Generated:{" "}
-                <span className="font-medium text-[var(--foreground)]">
-                  {formatDateTimeIST(report.generatedAt)}
-                </span>
-              </p>
-              <p className="text-[var(--muted-foreground)]">
-                Admin:{" "}
-                <span className="font-medium text-[var(--foreground)]">
-                  {report.generatedByAdminName}
-                </span>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2 text-xs text-[var(--foreground-secondary)]">
-            <Badge variant="outline">
-              Dept: {report.appliedFilterLabels.department}
-            </Badge>
-            <Badge variant="outline">
-              Category: {report.appliedFilterLabels.category}
-            </Badge>
-            <Badge variant="outline">
-              Staff: {report.appliedFilterLabels.staff}
-            </Badge>
-            <Badge variant="outline">
-              Type: {report.appliedFilterLabels.transactionType}
-            </Badge>
-          </div>
-        </CardContent>
-      </Card>
+      <header className="space-y-1">
+        <h2 className="text-lg font-semibold tracking-tight text-[var(--foreground)] sm:text-xl">{report.reportTitle}</h2>
+        <p className="text-sm text-[var(--foreground-secondary)]">{periodLabel}</p>
+      </header>
 
       {/* Operational & Coverage Warnings */}
       {report.warnings.map((w, idx) => (
@@ -447,10 +330,10 @@ export function ReportPreviewPanel({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold text-[var(--foreground)]">
-                  Global Financial Summary (Shared Physical Counter)
+                  Cash in the counter
                 </h3>
                 <p className="text-xs text-[var(--muted-foreground)]">
-                  Unfiltered physical counter totals across {periodLabel}
+                  Everyone&apos;s entries, {periodLabel}
                 </p>
               </div>
               <Badge
@@ -459,10 +342,10 @@ export function ReportPreviewPanel({
                 }
               >
                 {report.globalSummary.isEndingVerified
-                  ? "Verified Closing"
+                  ? "Closed"
                   : report.globalSummary.periodEndingAvailable
-                    ? "Provisional / Expected"
-                    : "Coverage Unavailable"}
+                    ? "Not closed yet"
+                    : "Not recorded"}
               </Badge>
             </div>
 
@@ -483,21 +366,21 @@ export function ReportPreviewPanel({
               }
               totalLabel={report.globalSummary.periodEndingLabel}
               notes={{
-                cashIn: `${report.globalSummary.globalCashInCount} entries`,
-                expenses: `${report.globalSummary.globalExpenseCount} entries`,
-                handovers: `${report.globalSummary.globalHandoverCount} transfers`,
+                cashIn: count(report.globalSummary.globalCashInCount, "entry", "entries"),
+                expenses: count(report.globalSummary.globalExpenseCount, "entry", "entries"),
+                handovers: count(report.globalSummary.globalHandoverCount, "handover", "handovers"),
               }}
             />
 
             {report.filteredSummary.hasActiveFilters ? (
               <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-subtle)]/70 p-3.5">
                 <p className="text-xs font-semibold text-[var(--foreground)]">
-                  Filtered Activity Totals (Separate from Global Shared Balance)
+                  Only the entries you filtered
                 </p>
                 <div className="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
                   <div>
                     <span className="text-[var(--muted-foreground)]">
-                      Filtered Cash In:{" "}
+                      Cash in:{" "}
                     </span>
                     <span className="tabular-nums-inr font-semibold text-[var(--success)]">
                       {formatINR(report.filteredSummary.cashInTotalPaise)}
@@ -506,7 +389,7 @@ export function ReportPreviewPanel({
                   </div>
                   <div>
                     <span className="text-[var(--muted-foreground)]">
-                      Filtered Expenses:{" "}
+                      Expenses:{" "}
                     </span>
                     <span className="tabular-nums-inr font-semibold text-[var(--destructive)]">
                       {formatINR(report.filteredSummary.expenseTotalPaise)}
@@ -515,7 +398,7 @@ export function ReportPreviewPanel({
                   </div>
                   <div>
                     <span className="text-[var(--muted-foreground)]">
-                      Net Activity (not balance):{" "}
+                      Cash in minus expenses:{" "}
                     </span>
                     <span className="tabular-nums-inr font-semibold text-[var(--foreground)]">
                       {formatINR(report.filteredSummary.netActivityPaise, {
@@ -530,18 +413,18 @@ export function ReportPreviewPanel({
         </Card>
       ) : null}
 
-      {/* Cash In Summary */}
+      {/* Cash in */}
       {selected.has("cash_in_summary") ? (
         <Card>
           <CardContent className="space-y-3 p-4 sm:p-5">
             <h3 className="text-sm font-semibold text-[var(--foreground)]">
-              Cash In Summary{" "}
+              Cash in{" "}
               {report.filteredSummary.hasActiveFilters ? "(Filtered)" : ""}
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
                 <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                  Effective Cash In
+                  Total cash in
                 </p>
                 <AmountDisplay
                   paise={report.filteredSummary.cashInTotalPaise}
@@ -550,12 +433,12 @@ export function ReportPreviewPanel({
                   className="mt-1"
                 />
                 <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                  {report.filteredSummary.cashInCount} effective transaction(s)
+                  {count(report.filteredSummary.cashInCount, "entry", "entries")}
                 </p>
               </div>
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
                 <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                  Individual Collections
+                  One customer at a time
                 </p>
                 <AmountDisplay
                   paise={report.filteredSummary.cashInIndividualTotalPaise}
@@ -563,12 +446,12 @@ export function ReportPreviewPanel({
                   className="mt-1"
                 />
                 <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                  {report.filteredSummary.cashInIndividualCount} ledger entry(s)
+                  {count(report.filteredSummary.cashInIndividualCount, "entry", "entries")}
                 </p>
               </div>
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
                 <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                  Consolidated Batches
+                  Batches of sales
                 </p>
                 <AmountDisplay
                   paise={report.filteredSummary.cashInConsolidatedTotalPaise}
@@ -576,8 +459,8 @@ export function ReportPreviewPanel({
                   className="mt-1"
                 />
                 <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                  {report.filteredSummary.cashInConsolidatedCount} batch(es) ·{" "}
-                  {report.filteredSummary.consolidatedSalesCount} reported sales
+                  {report.filteredSummary.cashInConsolidatedCount} batches ·{" "}
+                  {report.filteredSummary.consolidatedSalesCount} sales
                 </p>
               </div>
             </div>
@@ -585,17 +468,17 @@ export function ReportPreviewPanel({
         </Card>
       ) : null}
 
-      {/* Expense Summary */}
+      {/* Expenses */}
       {selected.has("expense_summary") ? (
         <Card>
           <CardContent className="space-y-3 p-4 sm:p-5">
             <h3 className="text-sm font-semibold text-[var(--foreground)]">
-              Expense Summary{" "}
+              Expenses{" "}
               {report.filteredSummary.hasActiveFilters ? "(Filtered)" : ""}
             </h3>
             <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
               <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                Effective Expenses
+                Total expenses
               </p>
               <AmountDisplay
                 paise={report.filteredSummary.expenseTotalPaise}
@@ -604,8 +487,7 @@ export function ReportPreviewPanel({
                 className="mt-1"
               />
               <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                {report.filteredSummary.expenseCount} effective expense(s) ·
-                Closing shortages excluded
+                {count(report.filteredSummary.expenseCount, "expense", "expenses")}. Shortages are not included.
               </p>
             </div>
           </CardContent>
@@ -617,12 +499,12 @@ export function ReportPreviewPanel({
         <Card>
           <CardContent className="space-y-3 p-4 sm:p-5">
             <h3 className="text-sm font-semibold text-[var(--foreground)]">
-              Cash Handover Summary
+              Handovers
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
                 <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                  Effective Handover Total
+                  Total handed over
                 </p>
                 <AmountDisplay
                   paise={report.filteredSummary.handoverTotalPaise}
@@ -630,20 +512,7 @@ export function ReportPreviewPanel({
                   className="mt-1"
                 />
                 <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                  {report.filteredSummary.handoverCount} confirmed owner
-                  transfer(s)
-                </p>
-              </div>
-              <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                  Accounting Treatment
-                </p>
-                <p className="mt-1 text-sm font-semibold text-[var(--foreground)]">
-                  Shared Counter Transfer to Owner
-                </p>
-                <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                  Shared-source handovers are counted once and never treated as
-                  expenses.
+                  {count(report.filteredSummary.handoverCount, "handover", "handovers")}
                 </p>
               </div>
             </div>
@@ -651,23 +520,19 @@ export function ReportPreviewPanel({
         </Card>
       ) : null}
 
-      {/* Department Breakdown */}
+      {/* By department */}
       {selected.has("department_breakdown") ? (
         <Card>
           <CardContent className="space-y-3 p-4 sm:p-5">
             <div>
               <h3 className="text-sm font-semibold text-[var(--foreground)]">
-                Department Breakdown
+                By department
               </h3>
-              <p className="text-xs text-[var(--muted-foreground)]">
-                Net Activity = Cash In - Expenses (not an independent department
-                cash balance).
-              </p>
             </div>
             {report.departmentSummaries.length === 0 ? (
               <EmptyState
                 title="No department activity"
-                description="No department transactions matched the active filters."
+                description="No entries for these dates."
               />
             ) : (
               <div className="overflow-x-auto">
@@ -677,8 +542,8 @@ export function ReportPreviewPanel({
                       <th className="py-2 pr-3">Department</th>
                       <th className="py-2 pr-3 text-right">Cash In</th>
                       <th className="py-2 pr-3 text-right">Expenses</th>
-                      <th className="py-2 pr-3 text-right">Tx Count</th>
-                      <th className="py-2 text-right">Net Activity</th>
+                      <th className="py-2 pr-3 text-right">Entries</th>
+                      <th className="py-2 text-right">Cash in minus expenses</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]/50">
@@ -711,17 +576,17 @@ export function ReportPreviewPanel({
         </Card>
       ) : null}
 
-      {/* Category Breakdown */}
+      {/* By category */}
       {selected.has("category_breakdown") ? (
         <Card>
           <CardContent className="space-y-3 p-4 sm:p-5">
             <h3 className="text-sm font-semibold text-[var(--foreground)]">
-              Category Breakdown
+              By category
             </h3>
             {report.categorySummaries.length === 0 ? (
               <EmptyState
                 title="No category activity"
-                description="No category transactions matched the active filters."
+                description="No entries for these dates."
               />
             ) : (
               <div className="overflow-x-auto">
@@ -730,10 +595,9 @@ export function ReportPreviewPanel({
                     <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
                       <th className="py-2 pr-3">Category</th>
                       <th className="py-2 pr-3">Department</th>
-                      <th className="py-2 pr-3">Classification</th>
                       <th className="py-2 pr-3 text-right">Cash In</th>
                       <th className="py-2 pr-3 text-right">Expenses</th>
-                      <th className="py-2 text-right">Tx / Sales</th>
+                      <th className="py-2 text-right">Entries</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]/50">
@@ -741,17 +605,9 @@ export function ReportPreviewPanel({
                       <tr key={c.categoryId}>
                         <td className="py-2.5 pr-3 font-medium text-[var(--foreground)]">
                           {c.categoryName}
-                          {c.isProvisional ? (
-                            <Badge variant="warning" className="ml-1.5 text-xs">
-                              Provisional
-                            </Badge>
-                          ) : null}
                         </td>
                         <td className="py-2.5 pr-3 text-[var(--foreground-secondary)]">
                           {c.departmentName}
-                        </td>
-                        <td className="py-2.5 pr-3 text-[var(--muted-foreground)]">
-                          {c.classificationLabel}
                         </td>
                         <td className="py-2.5 pr-3 text-right tabular-nums-inr text-[var(--success)]">
                           {formatINR(c.cashInTotalPaise)}
@@ -761,7 +617,7 @@ export function ReportPreviewPanel({
                         </td>
                         <td className="py-2.5 text-right tabular-nums-inr">
                           {c.consolidatedSalesCount > 0
-                            ? `${c.cashInCount + c.expenseCount} tx · ${c.consolidatedSalesCount} sales`
+                            ? `${c.cashInCount + c.expenseCount} entries, ${c.consolidatedSalesCount} sales`
                             : `${c.cashInCount + c.expenseCount} tx`}
                         </td>
                       </tr>
@@ -774,23 +630,22 @@ export function ReportPreviewPanel({
         </Card>
       ) : null}
 
-      {/* Staff Breakdown */}
+      {/* By person */}
       {selected.has("staff_breakdown") ? (
         <Card>
           <CardContent className="space-y-3 p-4 sm:p-5">
             <div>
               <h3 className="text-sm font-semibold text-[var(--foreground)]">
-                Staff Breakdown
+                By person
               </h3>
               <p className="text-xs text-[var(--muted-foreground)]">
-                Retains original Staff attribution across Admin corrections. Net
-                Activity is not a cash wallet.
+                Retains original Staff attribution across Admin corrections. Cash in minus expenses is not a cash wallet.
               </p>
             </div>
             {report.staffSummaries.length === 0 ? (
               <EmptyState
                 title="No Staff activity"
-                description="No Staff transactions matched the active filters."
+                description="No entries for these dates."
               />
             ) : (
               <div className="overflow-x-auto">
@@ -801,7 +656,7 @@ export function ReportPreviewPanel({
                       <th className="py-2 pr-3">Department</th>
                       <th className="py-2 pr-3 text-right">Cash In</th>
                       <th className="py-2 pr-3 text-right">Expenses</th>
-                      <th className="py-2 text-right">Net Activity</th>
+                      <th className="py-2 text-right">Cash in minus expenses</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]/50">
@@ -856,8 +711,8 @@ export function ReportPreviewPanel({
             </div>
             {report.closingRows.length === 0 ? (
               <EmptyState
-                title="No daily closing records in period"
-                description="No daily closings or ledger activity exist for dates in the selected range."
+                title="No days to show"
+                description="Nothing was recorded in these dates."
               />
             ) : (
               <div className="overflow-x-auto">
@@ -870,11 +725,11 @@ export function ReportPreviewPanel({
                       <th className="py-2 pr-2 text-right">Expenses</th>
                       <th className="py-2 pr-2 text-right">Handover</th>
                       <th className="py-2 pr-2 text-right">Expected</th>
-                      <th className="py-2 pr-2 text-right">Submitted</th>
-                      <th className="py-2 pr-2 text-right">Verified</th>
+                      <th className="py-2 pr-2 text-right">Counted</th>
+                      <th className="py-2 pr-2 text-right">Final count</th>
                       <th className="py-2 pr-2 text-right">Adj</th>
-                      <th className="py-2 pr-2 text-right">Final / Ending</th>
-                      <th className="py-2">Status &amp; Actors</th>
+                      <th className="py-2 pr-2 text-right">Final cash</th>
+                      <th className="py-2">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]/50">
@@ -943,7 +798,7 @@ export function ReportPreviewPanel({
                           <div className="mt-1 text-xs text-[var(--muted-foreground)]">
                             {c.submittedByName
                               ? `Sub: ${c.submittedByName}`
-                              : "Not submitted"}
+                              : "Not counted"}
                             {c.verifiedByName
                               ? ` · Ver: ${c.verifiedByName}`
                               : ""}
@@ -967,12 +822,12 @@ export function ReportPreviewPanel({
         <Card>
           <CardContent className="space-y-3 p-4 sm:p-5">
             <h3 className="text-sm font-semibold text-[var(--foreground)]">
-              Signed Closing Adjustments
+              Count differences
             </h3>
             {report.adjustmentRows.length === 0 ? (
               <EmptyState
-                title="No signed adjustments in period"
-                description="No closing variance adjustments were recorded during this date range."
+                title="No differences"
+                description="Every closed day matched."
               />
             ) : (
               <div className="overflow-x-auto">
@@ -981,7 +836,6 @@ export function ReportPreviewPanel({
                     <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
                       <th className="py-2 pr-3">Reference</th>
                       <th className="py-2 pr-3">Date</th>
-                      <th className="py-2 pr-3">Linked Closing</th>
                       <th className="py-2 pr-3">Admin</th>
                       <th className="py-2 pr-3">Reason</th>
                       <th className="py-2 text-right">Amount</th>
@@ -995,9 +849,6 @@ export function ReportPreviewPanel({
                         </td>
                         <td className="py-2.5 pr-3">
                           {formatBusinessDate(a.businessDate)}
-                        </td>
-                        <td className="py-2.5 pr-3 font-mono text-xs text-[var(--muted-foreground)]">
-                          {a.linkedClosingId ?? "—"}
                         </td>
                         <td className="py-2.5 pr-3">{a.actorName}</td>
                         <td className="py-2.5 pr-3 text-[var(--foreground-secondary)]">
@@ -1026,25 +877,25 @@ export function ReportPreviewPanel({
         <Card>
           <CardContent className="space-y-3 p-4 sm:p-5">
             <h3 className="text-sm font-semibold text-[var(--foreground)]">
-              Correction Summary (Audit Metrics — Never Double-Counted)
+              Fixed and cancelled entries
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
                 <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                  Committed Operations
+                  Fixed or cancelled
                 </p>
                 <p className="mt-1 text-lg font-semibold text-[var(--foreground)]">
                   {report.correctionSummary.committedOperationCount}
                 </p>
                 <p className="text-xs text-[var(--muted-foreground)]">
                   {report.correctionSummary.reversalAndReplacementCount}{" "}
-                  replacement · {report.correctionSummary.reversalOnlyCount}{" "}
-                  reversal-only
+                  fixed · {report.correctionSummary.reversalOnlyCount}{" "}
+                  cancelled
                 </p>
               </div>
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
                 <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                  Net Accounting Impact
+                  Effect on cash
                 </p>
                 <AmountDisplay
                   paise={report.correctionSummary.totalNetBalanceDeltaPaise}
@@ -1062,19 +913,19 @@ export function ReportPreviewPanel({
                   className="mt-1"
                 />
                 <p className="text-xs text-[var(--muted-foreground)]">
-                  Already reflected in effective totals
+                  Already in the totals
                 </p>
               </div>
               <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
                 <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                  Uncommitted Requests
+                  Requests from staff
                 </p>
                 <p className="mt-1 text-base font-semibold text-[var(--foreground)]">
                   {report.correctionSummary.pendingRequestCount} Pending ·{" "}
                   {report.correctionSummary.rejectedRequestCount} Rejected
                 </p>
                 <p className="text-xs text-[var(--muted-foreground)]">
-                  No effect on financial totals
+                  Not in the totals
                 </p>
               </div>
             </div>
@@ -1086,7 +937,7 @@ export function ReportPreviewPanel({
       {selected.has("cash_in_details") ? (
         <TransactionPreviewTable
           key={`${report.reportId}-cash_in`}
-          title="Cash In Detailed Transactions"
+          title="Every cash in"
           rows={report.cashInRows}
           kind="cash_in"
         />
@@ -1095,7 +946,7 @@ export function ReportPreviewPanel({
       {selected.has("expense_details") ? (
         <TransactionPreviewTable
           key={`${report.reportId}-expense`}
-          title="Expense Detailed Transactions"
+          title="Every expense"
           rows={report.expenseRows}
           kind="expense"
         />
@@ -1104,35 +955,35 @@ export function ReportPreviewPanel({
       {selected.has("handover_details") ? (
         <TransactionPreviewTable
           key={`${report.reportId}-handover`}
-          title="Cash Handover Detailed Transactions"
+          title="Every handover"
           rows={report.handoverRows}
           kind="handover"
         />
       ) : null}
 
-      {/* Correction Audit Details */}
+      {/* Every fix */}
       {selected.has("correction_audit_details") ? (
         <Card>
           <CardContent className="space-y-3 p-4 sm:p-5">
             <h3 className="text-sm font-semibold text-[var(--foreground)]">
-              Correction Audit Details
+              Every fix
             </h3>
             {report.correctionRows.length === 0 ? (
               <EmptyState
-                title="No committed corrections in period"
-                description="No audited reversal or replacement operations were committed for dates in this period."
+                title="Nothing was fixed"
+                description="No entry was fixed or cancelled in these dates."
               />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
-                      <th className="py-2 pr-3">Corr Ref</th>
-                      <th className="py-2 pr-3">Original / Linked</th>
+                      <th className="py-2 pr-3">Fix</th>
+                      <th className="py-2 pr-3">Entries</th>
                       <th className="py-2 pr-3">Amount Change</th>
-                      <th className="py-2 pr-3">Correcting Admin</th>
+                      <th className="py-2 pr-3">Fixed by</th>
                       <th className="py-2 pr-3">Reason</th>
-                      <th className="py-2 text-right">Net Impact</th>
+                      <th className="py-2 text-right">Effect on cash</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]/50">
@@ -1142,8 +993,8 @@ export function ReportPreviewPanel({
                           <div>{c.referenceCode}</div>
                           <div className="font-sans text-xs font-normal text-[var(--muted-foreground)]">
                             {c.kind === "reversal_only"
-                              ? "Reversal-Only"
-                              : "Replacement"}
+                              ? "Cancelled"
+                              : "Replaced"}
                           </div>
                         </td>
                         <td className="py-2.5 pr-3">

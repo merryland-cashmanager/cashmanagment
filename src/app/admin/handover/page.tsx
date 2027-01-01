@@ -1,7 +1,7 @@
-import { HandoverWorkspaceView } from "@/features/handover";
+import { HandoverView } from "@/features/handover/handover-view";
 
-export const metadata = { title: "Admin Handover · CashTrack" };
+export const metadata = { title: "Cash Handover · CashTrack" };
 
-export default function AdminHandoverPage() {
-  return <HandoverWorkspaceView />;
+export default function Page() {
+  return <HandoverView />;
 }

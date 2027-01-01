@@ -32,7 +32,7 @@ test("E041 a staff count is saved with its numbers and tells the owner", async (
   assert.deepEqual([record.submittedByName, record.closing.expectedClosingPaise, record.closing.submissionRevisions[0].submittedByRole], ["Aarav Menon", 1030000, "staff"]);
   const [alert] = (await call(listNotificationsRoute)).body.data.notifications;
   assert.deepEqual([alert.type, alert.amountPaise, alert.businessDate], ["closing_submitted", 1025000, TODAY]);
-  assert.match(alert.message, /Shortage ₹50\.00/);
+  assert.match(alert.message, /Short by ₹50\.00/);
   const view = await staffView("priya");
   assert.deepEqual([view.closingLifecycle, view.currentSubmission.submittedByName, view.submissionCount], ["submitted", "Aarav Menon", 1]);
   assert.equal((await audits("closing_submitted")).length, 1);
@@ -48,7 +48,7 @@ test("E042 a recount keeps the first count and adds a second", async (t) => {
   assert.equal(code(await recount()), "conflict");
   const view = await staffView();
   assert.deepEqual([view.closingLifecycle, view.recountRequest.reason, view.recountRequest.requestedByName], ["recount_required", "Count again", "Meera Nair"]);
-  for (const action of [cashIn, expense, handover]) assert.equal(code(await action(1)), "closed_day", "the day stays frozen during a recount");
+  for (const action of [cashIn, expense, handover]) assert.equal(code(await action(1)), "ok", "the day is open again until the next count");
   assert.equal(code(await countCash(9950, {}, { person: "priya" })), "ok");
   const { closing, lifecycle } = await closingOn(TODAY);
   assert.equal(lifecycle, "submitted");

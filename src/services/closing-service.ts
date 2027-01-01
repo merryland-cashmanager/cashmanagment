@@ -11,7 +11,7 @@ import type {
 } from "@shared/types/closing";
 
 export const closingService = {
-  getStaffClosingWorkspace: (_businessDate?: string) => callApi<StaffClosingWorkspaceData>("GET", "/api/closings/staff"),
+  getStaffClosingWorkspace: () => callApi<StaffClosingWorkspaceData>("GET", "/api/closings/staff"),
   getAdminClosingWorkspace: (date?: string) =>
     callApi<AdminClosingWorkspaceData>("GET", date ? `/api/closings?date=${encodeURIComponent(date)}` : "/api/closings"),
   submitDailyClosing: ({ idempotencyKey, ...body }: SubmitClosingInput) =>

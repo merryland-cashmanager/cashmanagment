@@ -84,11 +84,12 @@ export async function insertSubmission(tx: Transaction, count: NewSubmission): P
   await tx.execute(sql`update daily_closings set status = 'submitted', version = version + 1 where public_id = ${count.closingId}`);
 }
 
+/** Keeps the reason with the count, then opens the day again so mistakes can be fixed before the next count. */
 export async function saveRecountRequest(tx: Transaction, closingId: string, revisionNumber: number, request: { byId: string; at: Date; reason: string }): Promise<void> {
   await tx.execute(sql`
     update closing_submissions set recount_requested_by_user_id = ${userIdOf(request.byId)}, recount_requested_at = ${request.at}, recount_reason = ${request.reason}
     where daily_closing_id = ${closingIdOf(closingId)} and revision_number = ${revisionNumber}`);
-  await tx.execute(sql`update daily_closings set version = version + 1 where public_id = ${closingId}`);
+  await tx.execute(sql`update daily_closings set status = 'open', version = version + 1 where public_id = ${closingId}`);
 }
 
 export interface DayLock {

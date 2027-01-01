@@ -1,7 +1,7 @@
-import { StaffTodayView } from "@/features/staff-dashboard/components/staff-today-view";
+import { StaffTodayView } from "@/features/today/staff-today-view";
 
-export const metadata = { title: "Staff Today · CashTrack" };
+export const metadata = { title: "My entries today · CashTrack" };
 
-export default function StaffTodayPage() {
+export default function Page() {
   return <StaffTodayView />;
 }

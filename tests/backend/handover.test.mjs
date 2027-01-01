@@ -20,7 +20,7 @@ test("F9 the owner takes cash out twice and the rest stays at the counter", asyn
   );
   const second = (await handover(3000)).body.data;
   assert.equal(second.sharedCounter.sharedCashBalancePaise, 700000);
-  assert.equal(second.transaction.sourceReference, "Shared Counter / All Staff");
+  assert.equal(second.transaction.sourceReference, "Shared counter");
   const { data } = (await call(handoverWorkspaceRoute)).body;
   assert.deepEqual([data.todayHandoverCount, data.todayHandoverTotalPaise, data.sharedCounter.sharedCashBalancePaise], [2, 5300000, 700000]);
   assert.deepEqual(data.sourceOptions.map((option) => option.key), [`staff:${ids.aarav}`, `staff:${ids.priya}`, "shared_counter"]);

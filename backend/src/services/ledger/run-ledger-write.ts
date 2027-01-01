@@ -40,7 +40,7 @@ export function runLedgerWrite<T extends object>(ctx: ActionContext, request: Le
       return { ...(await request.load(tx, saved.resultId)), wasIdempotentReplay: true };
     }
     if (request.openedBusinessDate !== undefined && request.openedBusinessDate !== write.today) {
-      throw appError("date_rollover", "The business day changed while this was open. Reload the page and check the date.");
+      throw appError("date_rollover", "The business day changed while this was open. Check the date and save again.");
     }
 
     const { resultId } = await request.write(write);

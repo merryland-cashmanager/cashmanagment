@@ -2,10 +2,8 @@ import "server-only";
 import type { CreateExpenseRequest } from "@shared/contracts/expense";
 import type { ExpenseCommitResult } from "@shared/types/transaction";
 import { formatINR } from "@shared/utils/money";
-import { invalidInput } from "@backend/core/errors";
 import { writeAudit } from "@backend/queries/audit";
 import { findNotificationId, insertNotification } from "@backend/queries/notification";
-import { isReceiptFree } from "@backend/queries/receipt";
 import { insertTransaction, nextReferenceCode } from "@backend/queries/transaction";
 import { loadOwnEntry } from "@backend/services/ledger/load-own-entry";
 import { auditMovedOpenings, prepareEntry } from "@backend/services/ledger/prepare-entry";
@@ -25,9 +23,6 @@ export function createExpense(ctx: ActionContext, input: CreateExpenseRequest, i
     write: async (write) => {
       const { tx, actor, now } = write;
       const { businessDate, backdateReason, department, category, days } = await prepareEntry(write, { ...input, type: "expense", previewRevision });
-      if (input.receiptId && !(await isReceiptFree(tx, input.receiptId, actor.id))) {
-        throw invalidInput("This receipt photo can't be used. Add the photo again.");
-      }
       const { id, referenceCode } = await insertTransaction(tx, {
         referenceCode: await nextReferenceCode(tx, "CT-EX"),
         businessDate,
@@ -43,13 +38,13 @@ export function createExpense(ctx: ActionContext, input: CreateExpenseRequest, i
         categoryName: category.name,
         purpose: input.purpose,
         recipient: input.recipient,
-        receiptId: input.receiptId,
         remarks: input.remarks,
         backdateReason,
       });
       const amount = formatINR(input.amountPaise);
       const dayBefore = days.find((day) => day.businessDate === businessDate);
-      await insertNotification(tx, {
+      // The owner doesn't need telling about their own expense.
+      if (actor.role === "staff") await insertNotification(tx, {
         eventKey: eventKey(id),
         type: "expense_recorded",
         transactionId: id,
@@ -67,7 +62,6 @@ export function createExpense(ctx: ActionContext, input: CreateExpenseRequest, i
           purpose: input.purpose,
           transactionRef: referenceCode,
           businessDate,
-          hasReceipt: Boolean(input.receiptId),
           balanceSnapshotAtEventPaise: (dayBefore?.expectedPaise ?? 0) - input.amountPaise,
         },
       });
@@ -78,7 +72,7 @@ export function createExpense(ctx: ActionContext, input: CreateExpenseRequest, i
           entityId: id,
           entityLabel: referenceCode,
           businessDate,
-          after: { amountPaise: input.amountPaise, departmentName: department.name, categoryName: category.name, hasReceipt: Boolean(input.receiptId) },
+          after: { amountPaise: input.amountPaise, departmentName: department.name, categoryName: category.name },
           reason: backdateReason,
         },
       ]);

@@ -1,15 +1,9 @@
-import { AccessManagementError } from "@/lib/access-management";
-import { callApi, unwrap } from "@/services/http-client";
+import { callApi } from "@/services/http-client";
 import type { CategoryActivationInput, CategoryCreateInput, CategoryManagementWorkspaceData, CategoryUpdateInput } from "@shared/types/catalog";
-import type { AccessManagementErrorCode, ServiceError } from "@shared/types/service-result";
-
-const toError = (error: ServiceError) => new AccessManagementError(error.code as AccessManagementErrorCode, error.message);
-type Saved = { workspace: CategoryManagementWorkspaceData };
-const save = async (method: "POST" | "PATCH", path: string, body: unknown) => unwrap(await callApi<Saved>(method, path, { body }), toError);
 
 export const categoryManagementService = {
-  getWorkspaceData: async () => unwrap(await callApi<CategoryManagementWorkspaceData>("GET", "/api/categories"), toError),
-  createCategory: (input: CategoryCreateInput) => save("POST", "/api/categories", input),
-  updateCategory: (input: CategoryUpdateInput) => save("PATCH", `/api/categories/${input.categoryId}`, input),
-  setCategoryActivation: (input: CategoryActivationInput) => save("PATCH", `/api/categories/${input.categoryId}/activation`, input),
+  getWorkspaceData: () => callApi<CategoryManagementWorkspaceData>("GET", "/api/categories"),
+  createCategory: (body: CategoryCreateInput) => callApi("POST", "/api/categories", { body }),
+  updateCategory: (body: CategoryUpdateInput) => callApi("PATCH", `/api/categories/${body.categoryId}`, { body }),
+  setCategoryActivation: (body: CategoryActivationInput) => callApi("PATCH", `/api/categories/${body.categoryId}/activation`, { body }),
 };

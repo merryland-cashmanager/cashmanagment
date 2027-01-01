@@ -1,7 +1,7 @@
-import { AdminClosingWorkspaceView } from "@/features/closing";
+import { AdminClosingView } from "@/features/closing/admin-closing-view";
 
-export const metadata = { title: "Admin Closing · CashTrack" };
+export const metadata = { title: "Daily Closing · CashTrack" };
 
-export default function AdminClosingPage() {
-  return <AdminClosingWorkspaceView />;
+export default function Page() {
+  return <AdminClosingView />;
 }

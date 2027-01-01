@@ -41,13 +41,6 @@ export function formatINR(
   return formatted;
 }
 
-export function paiseToRupees(paise: MoneyAmount): number {
-  if (!Number.isSafeInteger(paise)) {
-    throw new RangeError("Monetary amount must be a safe integer in paise.");
-  }
-  return paise / 100;
-}
-
 /**
  * Technical safe ceiling for JS integer paise storage (₹99,99,99,999.99 = 99,999,999,999 paise),
  * well below Number.MAX_SAFE_INTEGER (9,007,199,254,740,991) to prevent summation overflow.
@@ -123,4 +116,11 @@ export function parseRupeesToPaise(
   }
 
   return { ok: true, paise };
+}
+
+/** Paise as a person would type them, for filling a field. Blank for nothing. */
+export function formatPaiseAsEditableRupees(paise: MoneyAmount): string {
+  if (!Number.isSafeInteger(paise) || paise <= 0) return "";
+  const cents = paise % 100;
+  return `${Math.trunc(paise / 100)}${cents ? `.${String(cents).padStart(2, "0")}` : ""}`;
 }

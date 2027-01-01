@@ -12,7 +12,6 @@ const STATUS: Partial<Record<AppErrorCode, number>> = {
   unauthorized: 403,
   not_found: 404,
   too_many_requests: 429,
-  receipt_storage_failed: 502,
   unavailable: 503,
 };
 

@@ -39,8 +39,6 @@ export type CatalogRevision = number;
 
 export type CategoryUsageOption = "cash_in" | "expense" | "both";
 
-export type CategoryUsageFilter = "all" | CategoryUsageOption;
-
 export interface StaffCategoryAssignment {
   categoryId: string;
   canCashIn: boolean;

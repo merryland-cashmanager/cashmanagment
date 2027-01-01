@@ -20,7 +20,6 @@ export function buildCorrections(
     const origTx = transactionsById.get(op.originalTransactionId);
     if (!origTx) return false;
     if (categoryId !== "all" && origTx.categoryId !== categoryId) return false;
-    if (configuration.reportType === "staff" && usersById.get(op.originalActorUserId)?.role === "admin") return false;
     if (transactionType !== "all" && origTx.type !== transactionType) return false;
     if (departmentId !== "all" && origTx.departmentId !== departmentId) return false;
     if (actorUserId !== "all" && op.originalActorUserId !== actorUserId) return false;

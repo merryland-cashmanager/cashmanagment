@@ -26,6 +26,8 @@ export interface StaffDashboardData {
   personalSummary: StaffPersonalSummary;
   recentTransactions: readonly StaffSafeTransaction[];
   operationalStatus: OperationalStatusSnapshot;
+  /** This person's requests from earlier days that the owner hasn't answered. */
+  earlierRequestCount: number;
 }
 
 export interface StaffTodayWorkspaceData {

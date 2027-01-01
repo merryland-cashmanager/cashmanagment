@@ -1,11 +1,4 @@
 import type { MoneyAmount } from "@shared/types/money";
-import type { AdminSafeTransaction } from "@shared/types/transaction";
-
-export interface AdminNotificationDetailData {
-  notification: Notification;
-  linkedTransaction: AdminSafeTransaction | null;
-  linkedTransactionMissing: boolean;
-}
 
 export interface AdminNotificationsOverview {
   unreadCount: number;
@@ -39,7 +32,6 @@ export interface Notification {
   transactionRef?: string;
   correctionRequestId?: string;
   businessDate?: string;
-  hasReceipt?: boolean;
   balanceSnapshotAtEventPaise?: MoneyAmount;
   createdAt: string;
   readAt: string | null;

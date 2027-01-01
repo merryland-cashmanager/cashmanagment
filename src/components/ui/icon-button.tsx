@@ -21,7 +21,7 @@ const iconButtonVariants = cva(
           "bg-[var(--surface)] text-[var(--foreground-secondary)] border border-white/55",
           "shadow-[var(--shadow-raised)]",
           "hover:text-[var(--foreground)] hover:shadow-[var(--shadow-hover)]",
-          "active:shadow-[var(--shadow-pressed)] active:translate-y-[0.5px]",
+          "active:shadow-[var(--shadow-pressed)] active:scale-[0.97]",
         ].join(" "),
         primary: [
           "bg-[var(--primary)] text-[var(--primary-foreground)]",

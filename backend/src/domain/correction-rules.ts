@@ -41,9 +41,9 @@ function optional(value: string, label: string, max: number): string {
 }
 
 export function requireCorrectable(original: Pick<TransactionRecord, "type" | "entryRole" | "isSuperseded">): void {
-  if (original.type === "adjustment") throw appError("forbidden", "Closing adjustments can't be corrected.");
-  if (original.entryRole === "reversal") throw appError("conflict", "Reversal entries can't be corrected.");
-  if (original.isSuperseded) throw appError("conflict", "This entry was already corrected. Correct its replacement instead.");
+  if (original.type === "adjustment") throw appError("forbidden", "A count difference can't be changed.");
+  if (original.entryRole === "reversal") throw appError("conflict", "An entry that cancels another can't be changed.");
+  if (original.isSuperseded) throw appError("conflict", "This entry was already fixed. Open the one that replaced it.");
 }
 
 function categoryFields(original: TransactionRecord, draft: CorrectionDraft, catalog: CorrectionCatalog): string {
@@ -108,7 +108,7 @@ export function validateCorrectedFields(original: TransactionRecord, draft: Corr
     sourceReference: original.handoverSourceName ?? undefined, remarks: original.remarks ?? "",
   };
   const changed = (Object.keys(fields) as (keyof TransactionCorrectionFields)[]).some((name) => fields[name] !== before[name]);
-  if (!changed) throw invalidInput("Change at least one field, or choose to reverse the entry only.");
+  if (!changed) throw invalidInput("Change at least one thing, or choose to cancel the entry.");
   return fields;
 }
 

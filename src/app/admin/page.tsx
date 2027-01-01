@@ -1,8 +1,7 @@
-import { AdminDashboardView } from "@/features/admin-dashboard";
+import { AdminHomeView } from "@/features/home/admin-home-view";
 
-export const metadata = { title: "Admin Dashboard · CashTrack" };
+export const metadata = { title: "Home · CashTrack" };
 
-export default function AdminHomePage() {
-  return <AdminDashboardView />;
+export default function Page() {
+  return <AdminHomeView />;
 }
-

@@ -11,7 +11,8 @@ export function isCountStale(closing: ClosingRecord | null, day: DayBalance | un
 }
 
 export function getLifecycle(closing: ClosingRecord | null, day: DayBalance | undefined): ClosingLifecycleStage {
-  if (!closing || closing.status === "open") return "open";
-  if (closing.status === "locked") return "locked";
-  return closing.submissions.at(-1)?.recount || isCountStale(closing, day) ? "recount_required" : "submitted";
+  if (closing?.status === "locked") return "locked";
+  // A day with a count is only ever open again because the owner asked for a recount.
+  if (closing?.submissions.at(-1)?.recount || isCountStale(closing, day)) return "recount_required";
+  return closing?.status === "submitted" ? "submitted" : "open";
 }

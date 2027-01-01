@@ -19,8 +19,6 @@ interface RouteSpec<TBody, TQuery> {
   role?: UserRole;
   body?: ZodType<TBody>;
   query?: ZodType<TQuery>;
-  /** Takes the body as bytes instead of JSON. */
-  rawBody?: { maxBytes: number; tooLarge: string };
   /** false: this request isn't activity, so it must not keep a session alive. */
   touchesSession?: false;
   /** false: called by a scheduler, not a browser, and protected by its own secret. */
@@ -33,7 +31,6 @@ type RouteContext<TBody, TQuery, TActor> = Omit<ActionContext, "actor"> & {
   params: Record<string, string>;
   body: TBody;
   query: TQuery;
-  bytes: Uint8Array;
   idempotencyKey: string | null;
 };
 
@@ -45,21 +42,22 @@ function parse<T>(schema: ZodType<T>, input: unknown): T {
   return result.data;
 }
 
-/** Stops reading as soon as the limit is passed, so a huge upload can't fill the memory. */
-async function readBytes(request: Request, maxBytes: number, tooLarge: string): Promise<Uint8Array> {
-  if (Number(request.headers.get("content-length") ?? 0) > maxBytes) throw invalidInput(tooLarge);
+/** Stops reading as soon as the limit is passed, so a huge request can't fill the memory. */
+async function readBytes(request: Request): Promise<Uint8Array> {
+  const tooLarge = "That request is too large.";
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_JSON_BYTES) throw invalidInput(tooLarge);
   const chunks: Uint8Array[] = [];
   let size = 0;
   for await (const chunk of (request.body ?? []) as unknown as AsyncIterable<Uint8Array>) {
     size += chunk.byteLength;
-    if (size > maxBytes) throw invalidInput(tooLarge);
+    if (size > MAX_JSON_BYTES) throw invalidInput(tooLarge);
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
 }
 
 async function readJson(request: Request): Promise<unknown> {
-  const bytes = await readBytes(request, MAX_JSON_BYTES, "That request is too large.");
+  const bytes = await readBytes(request);
   try {
     return JSON.parse(new TextDecoder().decode(bytes));
   } catch {
@@ -92,7 +90,7 @@ export function defineRoute<TBody, TQuery>(
       if (isWrite && spec.checksOrigin !== false && request.headers.get("origin") !== readEnv().appOrigin) {
         throw appError("forbidden", "This request didn't come from CashTrack.");
       }
-      const { db, clock, storage } = getRuntime();
+      const { db, clock } = getRuntime();
       const actor = token ? await loadActor(db, token, clock()) : null;
       if (spec.access === "signed_in") {
         if (!actor) throw unauthenticated();
@@ -105,10 +103,9 @@ export function defineRoute<TBody, TQuery>(
       const params = (await context?.params) ?? {};
       if (!Object.values(params).every(isUuid)) throw notFound("Record");
       const body = spec.body ? parse(spec.body, await readJson(request)) : undefined;
-      const bytes = spec.rawBody ? await readBytes(request, spec.rawBody.maxBytes, spec.rawBody.tooLarge) : new Uint8Array();
       const query = spec.query ? parse(spec.query, Object.fromEntries(new URL(request.url).searchParams)) : undefined;
       const result = await handler({
-        db, clock, storage, actor: actor as never, ip: clientIp(request), request, params, bytes,
+        db, clock, actor: actor as never, ip: clientIp(request), request, params,
         body: body as TBody, query: query as TQuery, idempotencyKey: request.headers.get("idempotency-key"),
       });
       // The work is saved by now, so a failure here must not report it as failed.

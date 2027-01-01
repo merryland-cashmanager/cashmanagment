@@ -29,9 +29,3 @@ export interface Session {
   signedInAt: string;
   sessionVersion?: number;
 }
-
-export type AuthErrorCode =
-  | "unauthenticated"
-  | "forbidden"
-  | "invalid_credentials"
-  | "inactive_account";

@@ -9,9 +9,6 @@ const settings = z.object({
   APP_ORIGIN: z.url(),
   PASSWORD_PEPPER_CURRENT_VERSION: z.coerce.number().int().positive().default(1),
   PASSWORD_PBKDF2_ROUNDS: z.coerce.number().int().min(1000).default(600_000),
-  SUPABASE_URL: z.url().optional(),
-  SUPABASE_SECRET_KEY: z.string().min(1).optional(),
-  RECEIPT_BUCKET: z.string().min(1).default("receipts"),
   /** The certificate that signed the database's own, as text. Supabase: Database settings, SSL. */
   DATABASE_CA_CERT: z.string().optional(),
   CRON_SECRET: z.string().min(24).optional(),
@@ -26,7 +23,6 @@ export interface Env {
   passwordPeppers: Readonly<Record<number, string>>;
   currentPepperVersion: number;
   passwordRounds: number;
-  supabase: { url: string; secretKey: string; bucket: string } | null;
   cronSecret: string | null;
   clientIpHeader: string;
 }
@@ -57,10 +53,6 @@ export function readEnv(): Env {
     passwordPeppers: peppers,
     currentPepperVersion: values.PASSWORD_PEPPER_CURRENT_VERSION,
     passwordRounds: values.PASSWORD_PBKDF2_ROUNDS,
-    supabase:
-      values.SUPABASE_URL && values.SUPABASE_SECRET_KEY
-        ? { url: values.SUPABASE_URL, secretKey: values.SUPABASE_SECRET_KEY, bucket: values.RECEIPT_BUCKET }
-        : null,
     cronSecret: values.CRON_SECRET ?? null,
     clientIpHeader: values.CLIENT_IP_HEADER,
   };

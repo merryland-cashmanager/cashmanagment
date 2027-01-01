@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { hashPassword } from "@backend/core/password";
 import { setRuntime } from "@backend/core/runtime";
 import { createSession, loadActor } from "@backend/core/session";
-import { createMemoryStorage } from "@backend/core/receipt-storage";
 import { createTestDatabase } from "./database.mjs";
 
 export const ORIGIN = "http://localhost:3000";
@@ -38,8 +37,7 @@ export async function createClinic(t, { openingPaise = 1000000, openingDate = TO
   const testDb = await createTestDatabase(t);
   const { db, ownerQuery } = testDb;
   const clock = createClock(now);
-  const storage = createMemoryStorage();
-  setRuntime({ db, clock, storage });
+  setRuntime({ db, clock });
 
   const ids = Object.fromEntries(
     ["wellness", "pharmacy", "yoga", "food", "ip", "op", "supplies", "admin", "aarav", "priya", "counter"].map((name) => [name, randomUUID()]),
@@ -83,7 +81,7 @@ export async function createClinic(t, { openingPaise = 1000000, openingDate = TO
     const token = signedIn.get(person) ?? (await signInAs(person));
     const actor = await loadActor(db, token, clock());
     if (!actor) throw new Error(`${person} is no longer signed in`);
-    return { db, clock, storage, ip: "127.0.0.1", actor };
+    return { db, clock, ip: "127.0.0.1", actor };
   }
   /** Runs a route handler as a person (or signed out with `null`) and returns { status, body, headers }. */
   async function call(handler, { person = "admin", token, method = "GET", path = "/api/test", params, body, raw, headers = {}, origin = ORIGIN, key } = {}) {
@@ -105,7 +103,7 @@ export async function createClinic(t, { openingPaise = 1000000, openingDate = TO
   }
   const audits = (action) => ownerQuery(`select * from audit_logs where action = $1 order by id`, [action]);
   const count = async (table, where = "true") => Number((await ownerQuery(`select count(*) as n from ${table} where ${where}`))[0].n);
-  return { ...testDb, clock, storage, ids, as, call, signInAs, signedIn, audits, count };
+  return { ...testDb, clock, ids, as, call, signInAs, signedIn, audits, count };
 }
 
 /** Runs an action and returns the typed error it was refused with. */

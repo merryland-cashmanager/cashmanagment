@@ -1,14 +1,7 @@
-import { AdminNotificationsView } from "@/features/notifications";
-import { DevicePreference } from "@/features/notifications/components/device-preference";
+import { NotificationsView } from "@/features/notifications/notifications-view";
 
-export const metadata = { title: "Admin Notifications · CashTrack" };
+export const metadata = { title: "Notifications · CashTrack" };
 
-export default function AdminNotificationsPage() {
-  return (
-    <>
-      <AdminNotificationsView />
-      <DevicePreference />
-    </>
-  );
+export default function Page() {
+  return <NotificationsView />;
 }
-

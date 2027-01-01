@@ -6,8 +6,11 @@ import type { Transaction } from "../db/client";
 import { requestIdOf, transactionIdOf, userIdOf } from "./internal-ids";
 import { toIso, toIsoOrNull } from "./values";
 
-export async function countPendingRequests(tx: Transaction): Promise<number> {
-  const { rows } = await tx.execute<{ n: number }>(sql`select count(*) as n from correction_requests where status = 'pending'`);
+/** Requests nobody has answered yet, for one day's entries when a date is given. */
+export async function countPendingRequests(tx: Transaction, businessDate?: string): Promise<number> {
+  const { rows } = await tx.execute<{ n: number }>(sql`
+    select count(*) as n from correction_requests q join cash_transactions t on t.id = q.transaction_id
+    where q.status = 'pending' ${businessDate ? sql`and t.business_date = ${businessDate}` : sql``}`);
   return rows[0].n;
 }
 

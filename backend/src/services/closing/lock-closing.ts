@@ -10,6 +10,7 @@ import { getLifecycle } from "@backend/domain/closing-stage";
 import { writeAudit } from "@backend/queries/audit";
 import { listOpenDays, lockDay } from "@backend/queries/closing";
 import { findClosing } from "@backend/queries/closing-record";
+import { countPendingRequests } from "@backend/queries/correction";
 import { insertTransaction, nextReferenceCode } from "@backend/queries/transaction";
 import { auditMovedOpenings } from "@backend/services/ledger/prepare-entry";
 import { runLedgerWrite } from "@backend/services/ledger/run-ledger-write";
@@ -23,13 +24,13 @@ async function requireLockable(tx: Transaction, closing: ClosingRecord, input: L
   const days = await listOpenDays(tx);
   const day = days.find((item) => item.businessDate === closing.businessDate);
   const latest = closing.submissions.at(-1);
-  if (closing.status === "locked" || !day) throw appError("conflict", "This day is already locked.");
+  if (closing.status === "locked" || !day) throw appError("conflict", "This day is already closed.");
   if (days[0].businessDate < day.businessDate) {
-    throw appError("conflict", `Lock ${formatBusinessDate(days[0].businessDate)} first. Days are locked in order.`);
+    throw appError("conflict", `Close ${formatBusinessDate(days[0].businessDate)} first. Days are closed in order.`);
   }
   const stage = getLifecycle(closing, day);
   if (stage === "open" || !latest) throw appError("conflict", "The cash for this day hasn't been counted yet.");
-  if (stage === "recount_required") throw appError("conflict", "This day needs a new count before it can be locked.");
+  if (stage === "recount_required") throw appError("conflict", "Count the cash again before closing this day.");
   if (input.reviewedRevisionNumber !== latest.revisionNumber || input.reviewedExpectedPaise !== day.expectedPaise) {
     throw appError("conflict", `Something changed since you reviewed this day. The expected cash is ${formatINR(day.expectedPaise)}. Check it again.`);
   }
@@ -38,6 +39,10 @@ async function requireLockable(tx: Transaction, closing: ClosingRecord, input: L
   }
   if (input.verifiedPaise !== day.expectedPaise && !input.adjustmentReason) {
     throw invalidInput("Give a reason for the cash shortage or excess.");
+  }
+  const waiting = await countPendingRequests(tx, day.businessDate);
+  if (waiting > 0) {
+    throw appError("conflict", `Approve or reject ${waiting === 1 ? "the correction request" : `the ${waiting} correction requests`} for this day first. Nothing can be fixed after closing.`);
   }
   return { day, days };
 }

@@ -15,10 +15,11 @@ export function pgError(error: unknown): PgError {
 
 const RAISED: Record<string, () => AppError> = {
   insufficient_cash: () => appError("insufficient_balance", "There isn't enough cash at the counter for this."),
-  business_day_closed: () => appError("closed_day", "This business day is submitted or locked. No entries can be added."),
+  business_day_closed: () => appError("closed_day", "This day is already counted or closed. No entries can be added."),
 };
 const UNIQUE: Record<string, () => AppError> = {
-  cash_transactions_batch_ref_uq: () => appError("duplicate_reference", "This collection reference is already recorded for this day and department."),
+  cash_counter_pkey: () => appError("conflict", "The opening cash is already set."),
+  cash_transactions_batch_ref_uq: () => appError("duplicate_reference", "This batch reference is already used today in this department."),
   users_username_key_key: () => appError("duplicate_username", "That username is already used. Choose another."),
   categories_department_id_name_key_key: () => appError("duplicate_category", "This department already has a category with that name."),
 };

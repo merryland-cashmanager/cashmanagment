@@ -1,7 +1,6 @@
 import type { DepartmentCode, UserRole } from "@shared/types/auth";
 import type { AuditEvent, AuditEventType } from "@shared/types/audit";
 import type { Database, Transaction } from "../db/client";
-import type { ReceiptStorage } from "./receipt-storage";
 
 /** Who is making this request, loaded from the session on the server. All ids are public UUIDs. */
 export interface Actor {
@@ -24,7 +23,6 @@ export type Clock = () => Date;
 export interface ActionContext {
   db: Database;
   clock: Clock;
-  storage: ReceiptStorage;
   actor: Actor;
   ip: string | null;
 }

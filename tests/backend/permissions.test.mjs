@@ -16,6 +16,7 @@ const ROUTES = {
   "admin/dashboard": { GET: OWNER },
   "admin/today": { GET: OWNER },
   "auth/access-denied": { POST: ANYONE },
+  "auth/password": { POST: ANYONE },
   "auth/session": { GET: PUBLIC },
   "auth/sign-in": { POST: PUBLIC },
   "auth/sign-out": { POST: PUBLIC },
@@ -32,7 +33,7 @@ const ROUTES = {
   "correction-requests/[id]/reject": { POST: OWNER },
   corrections: { POST: OWNER },
   "corrections/preview": { POST: OWNER },
-  "entries/options": { GET: OWNER },
+  "entries/options": { GET: ANYONE },
   "entries/preview": { POST: OWNER },
   expenses: { POST: ANYONE },
   handovers: { GET: OWNER, POST: OWNER },
@@ -41,12 +42,11 @@ const ROUTES = {
   "history/transactions": { POST: OWNER },
   "maintenance/daily": { GET: SECRET },
   notifications: { GET: OWNER },
-  "notifications/[id]": { GET: OWNER },
   "notifications/read": { POST: OWNER },
-  receipts: { POST: ANYONE },
   reports: { POST: OWNER },
   "reports/options": { GET: OWNER },
   revision: { GET: ANYONE },
+  "setup/opening-cash": { POST: OWNER },
   staff: { GET: OWNER, POST: OWNER },
   "staff/[id]": { PATCH: OWNER },
   "staff/[id]/activation": { PATCH: OWNER },
@@ -54,7 +54,6 @@ const ROUTES = {
   "staff-screens/dashboard": { GET: STAFF },
   "staff-screens/today": { GET: STAFF },
   "transactions/[id]": { GET: ANYONE },
-  "transactions/[id]/receipt": { GET: ANYONE },
 };
 
 const api = new URL("../../src/app/api/", import.meta.url);

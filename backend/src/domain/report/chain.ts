@@ -1,11 +1,15 @@
-import type { ClosingLifecycleStage, DailyClosing } from "@shared/types/closing";
+import type { ClosingLifecycleStage } from "@shared/types/closing";
 import type { MoneyAmount } from "@shared/types/money";
 import type { DailyChainEntry, ReportEntry, ReportLedger } from "../../types/report";
 import { getEffectiveEntryStatus, lifecycleOf } from "./status";
 
+/** The day running balances start from. A period that begins before the books did starts with the opening cash. */
+export const balanceStart = (ledger: Pick<ReportLedger, "firstCoveredDate">, { fromDate, toDate }: { fromDate: string; toDate: string }): string =>
+  ledger.firstCoveredDate && fromDate < ledger.firstCoveredDate && toDate >= ledger.firstCoveredDate ? ledger.firstCoveredDate : fromDate;
+
 /** Each day's running cash, oldest first. `ledger` holds only the chosen dates. */
 export function buildDayChain(ledger: ReportLedger, range: { fromDate: string; toDate: string }) {
-  const { fromDate, toDate } = range;
+  const { toDate } = range;
   const earliestCoveredDate = ledger.firstCoveredDate;
   const openingDatesSorted = Object.keys(ledger.openingBalanceByDate).sort();
   // 2. Partition transactions into effective vs non-effective and index by businessDate
@@ -46,9 +50,10 @@ export function buildDayChain(ledger: ReportLedger, range: { fromDate: string; t
     ...effectiveByDate.keys(),
   ]);
 
-  // Include fromDate and toDate if within coverage or if we need closing inspection
-  if (earliestCoveredDate && fromDate >= earliestCoveredDate) {
-    allLedgerDatesSet.add(fromDate);
+  // Include the first covered day and toDate if within coverage or if we need closing inspection
+  const balanceFrom = balanceStart(ledger, range);
+  if (earliestCoveredDate && balanceFrom >= earliestCoveredDate) {
+    allLedgerDatesSet.add(balanceFrom);
   }
   if (earliestCoveredDate && toDate >= earliestCoveredDate) {
     allLedgerDatesSet.add(toDate);

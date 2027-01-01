@@ -13,7 +13,7 @@ import { requireCategoryAccess } from "./require-category-access";
 /** Shows the owner what an entry would change, without saving anything. */
 export function previewEntry({ db, clock, actor }: ActionContext, draft: PreviewEntryRequest): Promise<EntryPreview> {
   const today = getCurrentBusinessDateIST(clock());
-  if (draft.openedBusinessDate !== today) throw appError("date_rollover", "The business day changed while this was open. Reload the page and check the date.");
+  if (draft.openedBusinessDate !== today) throw appError("date_rollover", "The business day changed while this was open. Check the date and save again.");
   return readSnapshot(db, async (tx) => {
     await requireCategoryAccess(tx, actor, draft.departmentId, draft.categoryId, draft.type);
     const businessDate = resolveEntryDate(actor, draft, today);

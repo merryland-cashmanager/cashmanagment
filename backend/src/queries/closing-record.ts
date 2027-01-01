@@ -56,4 +56,3 @@ export async function selectClosings(tx: Transaction, where: SQL): Promise<Closi
 
 export const findClosingByDate = async (tx: Transaction, businessDate: string) => (await selectClosings(tx, sql`d.business_date = ${businessDate}`))[0] ?? null;
 export const findClosing = async (tx: Transaction, closingId: string) => (await selectClosings(tx, sql`d.public_id = ${closingId}`))[0] ?? null;
-export const listUnlockedClosings = (tx: Transaction) => selectClosings(tx, sql`d.status <> 'locked'`);

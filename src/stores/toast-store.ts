@@ -22,9 +22,8 @@ export const useToastStore = create<ToastState>((set) => ({
   toasts: [],
   pushToast(toast) {
     const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    set((state) => ({
-      toasts: [...state.toasts.slice(-1), { ...toast, id }],
-    }));
+    // One at a time: the newest is what just happened, and two would cover the page on a phone.
+    set({ toasts: [{ ...toast, id }] });
     return id;
   },
   dismissToast(id) {

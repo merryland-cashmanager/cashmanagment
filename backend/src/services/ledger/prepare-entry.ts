@@ -28,7 +28,7 @@ export async function prepareEntry(write: WriteContext, draft: EntryDraft & { pr
   if (isEarlier) {
     if (!draft.previewRevision) throw invalidInput("Review what this earlier entry changes before saving.");
     if (draft.previewRevision !== reviewStamp(draft, businessDate, write.ledgerRevision)) {
-      throw appError("conflict", "Something changed since you reviewed this. Review the entry again.");
+      throw appError("conflict", "Something changed meanwhile. Save again to check the new figures.");
     }
   }
   requireEnoughCash(days, businessDate, signedAmount(draft));

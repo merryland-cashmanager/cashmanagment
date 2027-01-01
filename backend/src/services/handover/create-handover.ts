@@ -19,7 +19,7 @@ import type { ActionContext } from "@backend/types/context";
 async function requireSourceName(tx: Transaction, userId: string | null): Promise<string> {
   if (!userId) return SHARED_COUNTER_LABEL;
   const user = await findUser(tx, userId);
-  if (user?.role !== "staff") throw invalidInput("Select who physically handed over this cash.");
+  if (user?.role !== "staff") throw invalidInput("Choose who handed over the cash.");
   if (!user.active) throw appError("conflict", `${user.name}'s account was closed. Choose who handed over the cash again.`);
   return staffSourceLabel(user, await listDepartments(tx));
 }

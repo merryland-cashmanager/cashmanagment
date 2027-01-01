@@ -3,7 +3,6 @@ import test from "node:test";
 import pg from "pg";
 import { signInRoute } from "@backend/routes/auth";
 import { setRuntime } from "@backend/core/runtime";
-import { createMemoryStorage } from "@backend/core/receipt-storage";
 import { createOwner, resetOwnerPassword, setOpeningCash } from "../../scripts/setup-data.mjs";
 import { seedLocal } from "../../scripts/seed-local.mjs";
 import "./helpers/clinic.mjs"; // settings
@@ -17,7 +16,7 @@ async function setup(t) {
   await client.connect();
   // The test database is dropped first, which closes this connection for us.
   client.on("error", () => {});
-  setRuntime({ db: testDb.db, clock: () => new Date(), storage: createMemoryStorage() });
+  setRuntime({ db: testDb.db, clock: () => new Date() });
   const signIn = (username, password = PASSWORD) =>
     signInRoute(new Request("http://localhost:3000/api/auth/sign-in", { method: "POST", headers: { origin: "http://localhost:3000" }, body: JSON.stringify({ username, password }) }));
   const rows = async (sql) => (await testDb.ownerQuery(sql));

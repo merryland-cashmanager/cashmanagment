@@ -17,22 +17,22 @@ export const reportService = {
     const session = await authService.getSession();
     if (!session.ok) return session;
     const admin = session.data?.user;
-    if (!admin || admin.role !== "admin") return refuse("unauthenticated", "Sign in as Admin to download the report.");
+    if (!admin || admin.role !== "admin") return refuse("unauthenticated", "Sign in as the owner to download the report.");
     if (report.generatedByAdminId !== admin.id) {
-      return refuse("forbidden", "Report preview belongs to a different session. Regenerate the report before downloading PDF.");
+      return refuse("forbidden", "This report was made by someone else. Open it again.");
     }
     if (report.currentBusinessDate !== getCurrentBusinessDateIST()) {
-      return refuse("date_rollover", "IST business date changed since this preview was generated. Regenerate the report before downloading PDF.");
+      return refuse("date_rollover", "A new day has started. The report is being made again.");
     }
     const revision = await callApi<{ ledgerRevision: number; catalogRevision: number }>("GET", "/api/revision");
     if (!revision.ok) return revision;
     const current = `${revision.data.ledgerRevision}.${revision.data.catalogRevision}`;
     if (current !== report.snapshotRevisionId) {
-      return refuse("conflict", "Ledger data changed after this preview was generated. Regenerate the preview before downloading PDF.");
+      return refuse("conflict", "Something was saved since this report was made. It is being made again.");
     }
-    if (report.configuration.selectedSections.length === 0) return refuse("invalid_input", "Cannot generate an empty PDF with no selected sections.");
+    if (report.configuration.selectedSections.length === 0) return refuse("invalid_input", "This report is empty.");
     if (report.totalDetailRowsCount > REPORT_PDF_MAX_DETAIL_ROWS) {
-      return refuse("invalid_input", `This report contains ${report.totalDetailRowsCount} detailed rows, exceeding the provisional ${REPORT_PDF_MAX_DETAIL_ROWS}-row client PDF limit. Narrow the date range, apply filters, or switch to Summary Only.`);
+      return refuse("invalid_input", `The PDF can list ${REPORT_PDF_MAX_DETAIL_ROWS} entries and this report has ${report.totalDetailRowsCount}. Choose fewer days, or turn off List every entry.`);
     }
     return { ok: true, data: { authorizedAdminId: admin.id, authorizedAdminName: admin.name, snapshotRevisionId: current } };
   },

@@ -1,12 +1,7 @@
-import { AuthGuard } from "@/components/shared";
-import { CategoryManagementView } from "@/features/category-management/components/category-management-view";
+import { CategoriesView } from "@/features/categories/categories-view";
 
-export const metadata = { title: "Admin Categories · CashTrack" };
+export const metadata = { title: "Categories · CashTrack" };
 
-export default function AdminSettingsPage() {
-  return (
-    <AuthGuard requiredRole="admin">
-      <CategoryManagementView />
-    </AuthGuard>
-  );
+export default function Page() {
+  return <CategoriesView />;
 }

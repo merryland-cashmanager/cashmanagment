@@ -12,7 +12,7 @@ export interface CounterState extends Record<string, unknown> {
 
 const columns = sql`opening_business_date as "openingBusinessDate", opening_balance_paise as "openingBalancePaise",
   ledger_revision as "ledgerRevision", catalog_revision as "catalogRevision"`;
-const notReady = () => appError("unavailable", "The opening cash hasn't been set up yet. Ask the owner to finish the setup.");
+const notReady = () => appError("setup_required", "CashTrack isn't ready yet. The owner needs to enter the opening cash first.");
 
 /** Every write starts here. Others wait until this one is saved, so nobody works from an old balance. */
 export async function lockCounter(tx: Transaction): Promise<CounterState> {

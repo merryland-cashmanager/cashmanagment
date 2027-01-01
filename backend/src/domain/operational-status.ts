@@ -1,5 +1,5 @@
-import type { AdminOperationalStatusSnapshot, ClosingLifecycleStage, OperationalAlert, OperationalStatusSnapshot } from "@shared/types/closing";
-import { addDaysToBusinessDate, formatBusinessDate } from "@shared/utils/dates";
+import type { AdminOperationalStatusSnapshot, OperationalStatusSnapshot } from "@shared/types/closing";
+import { addDaysToBusinessDate } from "@shared/utils/dates";
 import type { ClosingRecord } from "../types/closing";
 import type { DayBalance } from "../types/ledger";
 import { getLifecycle, isCountStale, STALE_REASON } from "./closing-stage";
@@ -11,30 +11,6 @@ export interface DayState {
   days: readonly DayBalance[];
   /** Records of the days that aren't locked, plus today's and yesterday's. */
   closings: readonly ClosingRecord[];
-}
-
-const SUMMARY: Record<ClosingLifecycleStage, string> = {
-  open: "Counter open for today's entries.",
-  submitted: "Submitted count awaiting Admin verification.",
-  recount_required: "Recount requested by Admin.",
-  locked: "Verified and locked for today.",
-};
-
-function closingAlert(stage: ClosingLifecycleStage, today: string, recountReason: string | null): OperationalAlert {
-  const day = formatBusinessDate(today);
-  switch (stage) {
-    case "open":
-      return { id: `alert_closing_pending_${today}`, severity: "info", title: "Daily closing pending", message: `Counter reconciliation for ${day} is open. Submit physical cash count at end of day.` };
-    case "recount_required":
-      return {
-        id: `alert_closing_recount_${today}`, severity: "warning", title: "Physical cash recount requested",
-        message: recountReason ? `Admin requested a recount: ${recountReason}` : "A fresh physical cash count is needed for today's closing.",
-      };
-    case "submitted":
-      return { id: `alert_closing_submitted_${today}`, severity: "warning", title: "Closing awaiting Admin verification", message: "Today's physical cash count has been submitted and is awaiting Admin verification and lock." };
-    case "locked":
-      return { id: `alert_closing_locked_${today}`, severity: "info", title: "Current business day closed", message: `Daily closing for ${day} has been verified and locked by Admin.` };
-  }
 }
 
 export const closingOn = (state: DayState, businessDate: string) => state.closings.find((closing) => closing.businessDate === businessDate) ?? null;
@@ -49,15 +25,6 @@ export function buildOperationalStatus(state: DayState): OperationalStatusSnapsh
   const isStale = isCountStale(closing, day);
   const recountReason = closing?.submissions.at(-1)?.recount?.reason ?? null;
   const [oldest] = earlierOpenDays(state, today);
-  const alerts: OperationalAlert[] = [];
-  if (oldest) {
-    alerts.push({
-      id: `alert_prev_unresolved_${oldest.businessDate}`, severity: "warning", title: "Provisional opening balance",
-      message: `Previous business day (${formatBusinessDate(oldest.businessDate)}) closing is pending Admin verification. Today's opening balance is provisional.`,
-    });
-  }
-  if (isStale) alerts.push({ id: `alert_closing_stale_${today}`, severity: "warning", title: "Submitted count out of date", message: STALE_REASON });
-  alerts.push(closingAlert(stage, today, recountReason));
   return {
     businessDate: today,
     closingStatus: closing?.status ?? "open",
@@ -69,8 +36,6 @@ export function buildOperationalStatus(state: DayState): OperationalStatusSnapsh
     previousDayBusinessDate: addDaysToBusinessDate(today, -1),
     previousDayUnresolved: Boolean(oldest),
     isProvisionalOpening: Boolean(oldest),
-    statusSummary: SUMMARY[stage],
-    safeAlerts: alerts,
   };
 }
 

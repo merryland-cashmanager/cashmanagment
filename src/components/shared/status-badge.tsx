@@ -45,17 +45,17 @@ const STATUS_CONFIG: Record<
   submitted: {
     variant: "warning",
     icon: AlertTriangle,
-    defaultLabel: "Submitted",
+    defaultLabel: "Counted",
   },
   recount: {
     variant: "warning",
     icon: AlertTriangle,
-    defaultLabel: "Recount Required",
+    defaultLabel: "Count again",
   },
   locked: {
     variant: "success",
     icon: Lock,
-    defaultLabel: "Locked",
+    defaultLabel: "Closed",
   },
   warning: {
     variant: "warning",

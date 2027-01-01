@@ -3,7 +3,7 @@ import type { Department } from "@shared/types/catalog";
 import type { HandoverSourceOption } from "@shared/types/transaction";
 
 export const SHARED_COUNTER_SOURCE_KEY = "shared_counter";
-export const SHARED_COUNTER_LABEL = "Shared Counter / All Staff";
+export const SHARED_COUNTER_LABEL = "Shared counter";
 
 export type SourcePerson = Pick<User, "id" | "name" | "role" | "active" | "departmentId">;
 

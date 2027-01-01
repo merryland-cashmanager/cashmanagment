@@ -32,6 +32,7 @@ export function getAdminClosingWorkspace({ db, clock, actor }: ActionContext, re
         blockingEarlierDates: earlierOpenDays(state, selected).map((day) => day.businessDate),
         nextDate: (await findNextDay(tx, selected)) ?? addDaysToBusinessDate(selected, 1),
       }),
+      pendingCorrectionCount: await countPendingRequests(tx, selected),
       outstandingDates: outstanding.map((day) => day.businessDate),
       outstandingRecords: outstanding.map((day, index) => {
         const closing = closingOn(state, day.businessDate);

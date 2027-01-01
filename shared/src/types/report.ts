@@ -17,17 +17,7 @@ export interface ReportLedgerSnapshot {
   auditEvents: readonly AuditEvent[];
 }
 
-export type ReportType =
-  | "complete_financial"
-  | "cash_collection"
-  | "expense"
-  | "balance_on_hand"
-  | "handover"
-  | "department"
-  | "category"
-  | "staff"
-  | "daily_closing"
-  | "custom";
+export type ReportType = "complete_financial" | "cash_collection" | "expense" | "breakdown" | "daily_closing";
 
 export type ReportSectionId =
   | "global_financial_summary"

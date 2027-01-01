@@ -1,7 +1,7 @@
-import { AdminTodayView } from "@/features/admin-dashboard";
+import { AdminTodayView } from "@/features/today/admin-today-view";
 
-export const metadata = { title: "Admin Today · CashTrack" };
+export const metadata = { title: "Today's entries · CashTrack" };
 
-export default function AdminTodayPage() {
+export default function Page() {
   return <AdminTodayView />;
 }

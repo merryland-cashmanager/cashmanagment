@@ -25,7 +25,7 @@ function copyOf(original: TransactionRecord): Omit<NewTransaction, "referenceCod
     actorId: original.actorId, actorName: original.actorName,
     departmentId: original.departmentId, departmentName: original.departmentName, categoryId: original.categoryId, categoryName: original.categoryName,
     collectionMode: original.collectionMode, customerName: original.customerName, consolidatedReference: original.consolidatedReference,
-    salesCount: original.salesCount, purpose: original.purpose, recipient: original.recipient, receiptId: original.receipt?.id ?? null,
+    salesCount: original.salesCount, purpose: original.purpose, recipient: original.recipient,
     handoverSourceType: original.handoverSourceType, handoverSourceUserId: original.handoverSourceUserId, handoverSourceName: original.handoverSourceName,
     receivedById: original.receivedById,
     physicalReceiptConfirmedAt: original.physicalReceiptConfirmedAt ? new Date(original.physicalReceiptConfirmedAt) : null,
@@ -60,7 +60,7 @@ interface Written {
 /** Marks the original, then adds the reversal and, unless only reversing, the replacement. The order is what the database expects. */
 async function writeEntries(write: WriteContext, original: TransactionRecord, replacement: ReturnType<typeof replacementOf> | null, amountPaise: number, reason: string): Promise<Written> {
   const { tx, actor, now } = write;
-  if (!(await supersedeTransaction(tx, original.id))) throw appError("conflict", "This entry was just corrected by someone else.");
+  if (!(await supersedeTransaction(tx, original.id))) throw appError("conflict", "Someone else just fixed this entry.");
   const reversal = await insertTransaction(tx, {
     ...copyOf(original), referenceCode: await nextReferenceCode(tx, "CT-REV"), recordedAt: now, recordedById: actor.id,
     entryRole: "reversal", amountPaise: -original.amountPaise, remarks: `Reversal of ${original.referenceCode} (${reason})`.slice(0, 300),
@@ -110,14 +110,14 @@ export function commitCorrection(ctx: ActionContext, input: CommitCorrectionRequ
     write: async (write) => {
       const { tx, actor, now, today } = write;
       const { original, fields, catalog, days, day, deltas, revision } = await assessCorrection(tx, input.originalTransactionId, input, today, write.ledgerRevision);
-      if (!day) throw appError("policy_blocked", "This day is locked. Entries on locked days can't be corrected yet.");
+      if (!day) throw appError("policy_blocked", "This day is closed. Its entries can no longer be changed.");
       requireOpenDay(days, original.businessDate);
       if (input.requestId) {
         const request = await findRequest(tx, input.requestId);
         if (!request || request.transactionId !== original.id) throw appError("conflict", "That request doesn't belong to this entry.");
         if (request.status !== "pending") throw appError("conflict", `This request was already ${request.status}.`);
       }
-      if (reviewRevision !== revision) throw appError("conflict", "Something changed since you reviewed this. Review the correction again.");
+      if (reviewRevision !== revision) throw appError("conflict", "Something changed meanwhile. Check the effect again.");
       requireEnoughCash(days, original.businessDate, deltas.netBalanceDeltaPaise);
 
       const replacement = input.kind === "reversal_only" ? null : replacementOf(original, fields, catalog);

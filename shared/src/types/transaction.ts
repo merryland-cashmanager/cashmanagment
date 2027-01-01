@@ -23,27 +23,6 @@ export interface HandoverSourceOption {
   description: string;
 }
 
-export type ReceiptMimeType = "image/jpeg" | "image/png" | "image/webp";
-
-export interface ReceiptAttachmentMetadata {
-  id: string;
-  transactionId: string;
-  fileName: string;
-  mimeType: ReceiptMimeType;
-  sizeBytes: number;
-  storageKey: string;
-  createdAt: string;
-}
-
-export interface StaffSafeReceiptAttachment {
-  id: string;
-  transactionId: string;
-  fileName: string;
-  mimeType: ReceiptMimeType;
-  sizeBytes: number;
-  createdAt: string;
-}
-
 export type TransactionEntryRole = "standard" | "reversal" | "replacement";
 
 export type EffectiveTransactionStatus =
@@ -88,7 +67,6 @@ export interface CashTransaction {
   salesCount?: number;
   purpose?: string;
   recipient?: string;
-  receiptAttachment?: ReceiptAttachmentMetadata;
   sourceReference?: string;
   handoverSourceType?: HandoverSourceType;
   handoverSourceUserId?: string;
@@ -144,7 +122,6 @@ export interface StaffSafeTransaction {
   salesCount?: number;
   purpose?: string;
   recipient?: string;
-  receiptAttachment?: StaffSafeReceiptAttachment;
   remarks?: string;
   isCorrectedReplacement?: boolean;
   isEligibleForCorrectionRequest?: boolean;
@@ -182,7 +159,6 @@ export interface AdminSafeTransaction {
   linkedClosingId?: string;
   adjustmentReason?: string;
   remarks?: string;
-  receiptAttachment?: StaffSafeReceiptAttachment;
   entryRole?: TransactionEntryRole;
   effectiveStatus?: EffectiveTransactionStatus;
   correctionOperationId?: string;

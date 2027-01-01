@@ -1,4 +1,7 @@
-import { AdminEntry } from "@/features/admin-entry";
-export const metadata = { title: "Admin Cash In · CashTrack" };
+import { EntryForm } from "@/features/entry/entry-form";
 
-export default function Page() { return <AdminEntry type="cash_in" />; }
+export const metadata = { title: "Cash In · CashTrack" };
+
+export default function Page() {
+  return <EntryForm type="cash_in" role="admin" />;
+}

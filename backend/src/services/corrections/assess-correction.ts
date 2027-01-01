@@ -19,7 +19,7 @@ export async function assessCorrection(tx: Transaction, originalId: string, draf
     const used = await isBatchReferenceUsed(tx, {
       businessDate: original.businessDate, departmentId: original.departmentId, reference: fields.consolidatedReference, exceptTransactionId: original.id,
     });
-    if (used) throw appError("duplicate_reference", "This collection reference is already recorded for this day and department.");
+    if (used) throw appError("duplicate_reference", "This batch reference is already used today in this department.");
   }
   const days = await listOpenDays(tx);
   const day = days.find((item) => item.businessDate === original.businessDate) ?? null;

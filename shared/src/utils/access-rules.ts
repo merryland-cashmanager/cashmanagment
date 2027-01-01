@@ -22,114 +22,8 @@ export class AccessManagementError extends Error {
   }
 }
 
-export function normalizeUsernameInput(username: string): string {
-  return username.trim();
-}
-
 export function getNormalizedUsernameKey(username: string): string {
   return username.trim().toLowerCase();
-}
-
-export function validateUsernameValue(
-  rawUsername: string,
-): { valid: true; normalized: string; key: string } | { valid: false; message: string } {
-  const normalized = normalizeUsernameInput(rawUsername);
-  if (!normalized) {
-    return { valid: false, message: "Username is required." };
-  }
-  if (normalized.length < USERNAME_MIN_LENGTH) {
-    return {
-      valid: false,
-      message: `Username must be at least ${USERNAME_MIN_LENGTH} characters.`,
-    };
-  }
-  if (normalized.length > USERNAME_MAX_LENGTH) {
-    return {
-      valid: false,
-      message: `Username must not exceed ${USERNAME_MAX_LENGTH} characters.`,
-    };
-  }
-  if (!USERNAME_ALLOWED_REGEX.test(normalized)) {
-    return {
-      valid: false,
-      message: "Username may contain only letters, numbers, underscores, hyphens, and periods.",
-    };
-  }
-  return {
-    valid: true,
-    normalized,
-    key: normalized.toLowerCase(),
-  };
-}
-
-export function validateStaffFullName(
-  rawName: string,
-): { valid: true; normalized: string } | { valid: false; message: string } {
-  const normalized = rawName.trim().replace(/\s+/g, " ");
-  if (normalized.length < 2) {
-    return { valid: false, message: "Full name must be at least 2 characters." };
-  }
-  if (normalized.length > STAFF_NAME_MAX_LENGTH) {
-    return {
-      valid: false,
-      message: `Full name must not exceed ${STAFF_NAME_MAX_LENGTH} characters.`,
-    };
-  }
-  return { valid: true, normalized };
-}
-
-export function validatePasswordValue(
-  password: string,
-  confirmPassword: string,
-): { valid: true } | { valid: false; message: string } {
-  // Never trim passwords silently: leading/trailing whitespace changes the secret.
-  if (password.length < PASSWORD_MIN_LENGTH) {
-    return {
-      valid: false,
-      message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`,
-    };
-  }
-  if (password.length > PASSWORD_MAX_LENGTH) {
-    return {
-      valid: false,
-      message: `Password must not exceed ${PASSWORD_MAX_LENGTH} characters.`,
-    };
-  }
-  if (password !== confirmPassword) {
-    return {
-      valid: false,
-      message: "Password confirmation does not match.",
-    };
-  }
-  return { valid: true };
-}
-
-export function normalizeCategoryNameInput(name: string): string {
-  return name.trim().replace(/\s+/g, " ");
-}
-
-export function getNormalizedCategoryKey(name: string): string {
-  return normalizeCategoryNameInput(name).toLowerCase();
-}
-
-export function validateCategoryNameValue(
-  rawName: string,
-): { valid: true; normalized: string; key: string } | { valid: false; message: string } {
-  const normalized = normalizeCategoryNameInput(rawName);
-  if (normalized.length < 2) {
-    return { valid: false, message: "Category name must be at least 2 characters." };
-  }
-  if (normalized.length > CATEGORY_NAME_MAX_LENGTH) {
-    return {
-      valid: false,
-      message: `Category name must not exceed ${CATEGORY_NAME_MAX_LENGTH} characters.`,
-    };
-  }
-  return {
-    valid: true,
-    normalized,
-    key: normalized.toLowerCase(),
-  };
 }
 
 export function buildAvatarInitials(name: string): string {
@@ -155,15 +49,6 @@ export function buildStaffDisplayLabel(
     return `${name} (Pharmacy)`;
   }
   return name;
-}
-
-export function usageToAllowedTypes(
-  usage: CategoryUsageOption,
-): readonly ("cash_in" | "expense")[] {
-  if (usage === "both") return ["cash_in", "expense"];
-  if (usage === "cash_in") return ["cash_in"];
-  if (usage === "expense") return ["expense"];
-  throw new AccessManagementError("validation_error", "Invalid category usage.");
 }
 
 export function allowedTypesToUsage(

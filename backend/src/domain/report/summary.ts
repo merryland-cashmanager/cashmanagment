@@ -2,7 +2,7 @@ import type { ClosingLifecycleStage } from "@shared/types/closing";
 import type { MoneyAmount } from "@shared/types/money";
 import type { ReportFinancialSummary } from "@shared/types/report";
 import type { ReportLedger } from "../../types/report";
-import type { DayChain } from "./chain";
+import { balanceStart, type DayChain } from "./chain";
 import { lifecycleOf } from "./status";
 
 /** The shared counter over the whole period, whatever filters are on. */
@@ -12,7 +12,8 @@ export function buildPeriodSummary(
   range: { fromDate: string; toDate: string },
   currentBusinessDate: string,
 ) {
-  const { fromDate, toDate } = range;
+  const { toDate } = range;
+  const fromDate = balanceStart(ledger, range);
   const { chainByDate, allLedgerDatesSorted, effectiveAsc, earliestCoveredDate } = chain;
   // 4. Compute Period Global Financial Summary [fromDate .. toDate]
   const periodOpeningAvailable =
@@ -106,20 +107,15 @@ export function buildPeriodSummary(
         null
       : null;
 
-  let periodEndingLabel = "Period Ending Ledger Balance";
+  let periodEndingLabel = "Cash at the end";
   if (!periodEndingAvailable) {
-    periodEndingLabel = "Period Ending Balance (Unavailable)";
+    periodEndingLabel = "Cash at the end";
   } else if (isEndingVerified) {
-    periodEndingLabel = "Verified Closing Balance";
+    periodEndingLabel = "Final cash";
   } else if (toDate === currentBusinessDate) {
-    periodEndingLabel = isProvisionalChain
-      ? "Current Expected Ledger Balance (Provisional)"
-      : "Current Expected Ledger Balance";
+    periodEndingLabel = "Cash in counter now";
   } else {
-    periodEndingLabel =
-      toDateClosingLifecycle === "locked"
-        ? "Verified Closing Balance (Provisional Prior Chain)"
-        : "Provisional Ledger Balance (Unclosed Period)";
+    periodEndingLabel = "Expected cash";
   }
 
   const globalSummary: ReportFinancialSummary = {

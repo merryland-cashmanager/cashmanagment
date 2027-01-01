@@ -6,13 +6,13 @@ export type ServiceErrorCode =
   | "duplicate_reference"
   | "duplicate_submission"
   | "insufficient_balance"
-  | "receipt_storage_failed"
   | "closed_day"
   | "policy_blocked"
   | "date_rollover"
   | "conflict"
   | "session_changed"
   | "too_many_requests"
+  | "setup_required"
   | "unavailable";
 
 export interface ServiceError {

@@ -3,7 +3,7 @@ import { sql, type SQL } from "drizzle-orm";
 import { newPublicId } from "../core/ids";
 import type { Transaction } from "../db/client";
 import type { EntrySource, NewTransaction, ReferencePrefix, TransactionRecord } from "../types/ledger";
-import { categoryIdOf, departmentIdOf, receiptIdOf, transactionIdOf, userIdOf } from "./internal-ids";
+import { categoryIdOf, departmentIdOf, transactionIdOf, userIdOf } from "./internal-ids";
 import { toIso, toIsoOrNull } from "./values";
 
 /** The next number for this kind of record. A save that fails gives its number back, so there are no gaps. */
@@ -21,13 +21,13 @@ export async function insertTransaction(tx: Transaction, entry: NewTransaction):
   await tx.execute(sql`
     insert into cash_transactions (public_id, reference_code, business_date, recorded_at, transaction_type, entry_role, amount_paise,
       corrects_transaction_id, actor_user_id, recorded_by_user_id, actor_name, department_id, department_name, category_id, category_name,
-      collection_mode, customer_name, consolidated_reference, sales_count, purpose, recipient, receipt_id, handover_source_type,
+      collection_mode, customer_name, consolidated_reference, sales_count, purpose, recipient, handover_source_type,
       handover_source_user_id, handover_source_name, received_by_user_id, physical_receipt_confirmed_at, remarks, backdate_reason)
     values (${id}, ${entry.referenceCode}, ${entry.businessDate}, ${entry.recordedAt}, ${entry.type}, ${entry.entryRole ?? "standard"}, ${entry.amountPaise},
       ${idOrNull(entry.correctsTransactionId, transactionIdOf)}, ${userIdOf(entry.actorId)}, ${userIdOf(entry.recordedById)}, ${entry.actorName},
       ${idOrNull(entry.departmentId, departmentIdOf)}, ${entry.departmentName ?? null}, ${idOrNull(entry.categoryId, categoryIdOf)}, ${entry.categoryName ?? null},
       ${entry.collectionMode ?? null}, ${entry.customerName ?? null}, ${entry.consolidatedReference ?? null}, ${entry.salesCount ?? null},
-      ${entry.purpose ?? null}, ${entry.recipient ?? null}, ${idOrNull(entry.receiptId, receiptIdOf)}, ${entry.handoverSourceType ?? null},
+      ${entry.purpose ?? null}, ${entry.recipient ?? null}, ${entry.handoverSourceType ?? null},
       ${idOrNull(entry.handoverSourceUserId, userIdOf)}, ${entry.handoverSourceName ?? null}, ${idOrNull(entry.receivedById, userIdOf)},
       ${entry.physicalReceiptConfirmedAt ?? null}, ${entry.remarks ?? null}, ${entry.backdateReason ?? null})`);
   return { id, referenceCode: entry.referenceCode };
@@ -46,8 +46,8 @@ type Row = Record<string, unknown> & {
   collection_mode: TransactionRecord["collectionMode"]; customer_name: string | null; consolidated_reference: string | null; sales_count: number | null;
   purpose: string | null; recipient: string | null; handover_source_type: TransactionRecord["handoverSourceType"]; source_user_id: string | null;
   handover_source_name: string | null; received_by_id: string | null; received_by_name: string | null; confirmed_at: string | null; remarks: string | null;
-  backdate_reason: string | null; receipt_id: string | null; file_name: string; mime_type: NonNullable<TransactionRecord["receipt"]>["mimeType"];
-  size_bytes: number; receipt_created_at: string; closing_id: string | null; adjustment_reason: string | null; original_id: string | null;
+  backdate_reason: string | null; day_locked: boolean;
+  closing_id: string | null; adjustment_reason: string | null; original_id: string | null;
   original_ref: string; made_by_id: string | null; made_by_name: string; superseded_id: string | null; superseded_name: string; reversal_id: string | null;
   reversal_ref: string; replacement_id: string | null; replacement_ref: string; pending_id: string | null; pending_ref: string; request: LatestRequest | null;
 };
@@ -67,9 +67,7 @@ function toRecord(row: Row): TransactionRecord {
     recipient: row.recipient, handoverSourceType: row.handover_source_type, handoverSourceUserId: row.source_user_id,
     handoverSourceName: row.handover_source_name, receivedById: row.received_by_id, receivedByName: row.received_by_name,
     physicalReceiptConfirmedAt: toIsoOrNull(row.confirmed_at), remarks: row.remarks, backdateReason: row.backdate_reason,
-    receipt: row.receipt_id
-      ? { id: row.receipt_id, fileName: row.file_name, mimeType: row.mime_type, sizeBytes: row.size_bytes, createdAt: toIso(row.receipt_created_at) }
-      : null,
+    isDayLocked: row.day_locked,
     closing: row.closing_id ? { id: row.closing_id, adjustmentReason: row.adjustment_reason } : null,
     original: pair(row.original_id, row.original_ref),
     createdByCorrection: correction(row.made_by_id, row.made_by_name),
@@ -98,8 +96,7 @@ export async function selectTransactions(tx: Transaction, where: SQL, page: { li
       c.name as current_category_name, c.is_provisional, t.collection_mode, t.customer_name, t.consolidated_reference, t.sales_count, t.purpose, t.recipient,
       t.handover_source_type, su.public_id as source_user_id, t.handover_source_name, rb.public_id as received_by_id, rb.full_name as received_by_name,
       t.physical_receipt_confirmed_at as confirmed_at, t.remarks, t.backdate_reason,
-      r.public_id as receipt_id, r.file_name, r.mime_type, r.size_bytes, r.created_at as receipt_created_at,
-      dc.public_id as closing_id, dc.adjustment_reason,
+      case when t.transaction_type = 'adjustment' then dc.public_id end as closing_id, dc.adjustment_reason, coalesce(dc.status = 'locked', false) as day_locked,
       o.public_id as original_id, o.reference_code as original_ref, mk.public_id as made_by_id, mu.full_name as made_by_name,
       sk.public_id as superseded_id, sku.full_name as superseded_name,
       rv.public_id as reversal_id, rv.reference_code as reversal_ref, rp.public_id as replacement_id, rp.reference_code as replacement_ref,
@@ -110,8 +107,7 @@ export async function selectTransactions(tx: Transaction, where: SQL, page: { li
     left join categories c on c.id = t.category_id
     left join users su on su.id = t.handover_source_user_id
     left join users rb on rb.id = t.received_by_user_id
-    left join receipts r on r.id = t.receipt_id
-    left join daily_closings dc on t.transaction_type = 'adjustment' and dc.business_date = t.business_date
+    left join daily_closings dc on dc.business_date = t.business_date
     left join cash_transactions o on o.id = t.corrects_transaction_id
     left join corrections mk on mk.original_transaction_id = t.corrects_transaction_id
     left join users mu on mu.id = mk.corrected_by_user_id

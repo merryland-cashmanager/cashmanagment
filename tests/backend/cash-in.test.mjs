@@ -119,7 +119,7 @@ test("the owner sees which days are open for entries", async (t) => {
   assert.deepEqual([data.today, data.dates], [TODAY, [TODAY, DAY2, DAY1]], "quiet days count as open, submitted ones don't");
   assert.deepEqual(data.departments.map((department) => department.id), [ids.wellness, ids.pharmacy]);
   assert.equal(data.categories.length, 5);
-  assert.equal((await call(entryOptionsRoute, { person: "aarav" })).status, 403);
+  assert.deepEqual((await call(entryOptionsRoute, { person: "aarav" })).body.data.dates, [TODAY], "staff only ever get today");
 });
 
 test("Backdate: the preview shows every later day, and saving moves their openings", async (t) => {

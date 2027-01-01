@@ -9,7 +9,7 @@ import { runLedgerWrite } from "@backend/services/ledger/run-ledger-write";
 import type { ActionContext } from "@backend/types/context";
 import { loadClosing } from "./load-closing";
 
-/** Asks for the cash to be counted again. The first count stays on record. */
+/** Opens the day again and asks for a new count. The first count stays on record. */
 export function requestRecount(
   ctx: ActionContext,
   closingId: string,

@@ -23,8 +23,8 @@ export const createCashInContract = z
       if (!customerName) return refuse("Customer or patient name is required.");
       return { ...base, customerName, consolidatedReference: undefined, salesCount: undefined };
     }
-    if (!consolidatedReference) return refuse("Consolidated collection reference is required.");
-    if (!confirmNoOverlap) return refuse("Confirm that no previously recorded collections are included.");
+    if (!consolidatedReference) return refuse("Enter a reference for this batch.");
+    if (!confirmNoOverlap) return refuse("Confirm that none of these sales were entered one by one.");
     const salesCount = parseSalesCount(salesCountInput);
     if (salesCount === null) return refuse(`Number of sales must be a whole number between 1 and ${CASH_IN_LIMITS.SALES_COUNT_MAX.toLocaleString("en-IN")}.`);
     return { ...base, customerName: undefined, consolidatedReference, salesCount };

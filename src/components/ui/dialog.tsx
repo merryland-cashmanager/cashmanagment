@@ -20,7 +20,6 @@ export function DialogOverlay({
       data-slot="dialog-overlay"
       className={cn(
         "fixed inset-0 z-50 bg-[#26332D]/30 backdrop-blur-[2px]",
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
         className
       )}
       {...props}
@@ -44,7 +43,7 @@ export function DialogContent({
         onInteractOutside={ignoreToastClick}
         className={cn(
           "fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2",
-          "rounded-[var(--radius-dialog)] border border-white/70 bg-[var(--surface)] p-6 shadow-[var(--shadow-overlay)] outline-none",
+          "rounded-[var(--radius-dialog)] border border-white/70 bg-[var(--surface)] p-5 sm:p-6 shadow-[var(--shadow-overlay)] outline-none",
           "max-h-[90dvh] overflow-y-auto",
           className
         )}
@@ -71,7 +70,7 @@ export function DialogHeader({
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-1.5 pr-8 text-left", className)}
+      className={cn("flex flex-col gap-1.5 pr-14 text-left", className)}
       {...props}
     />
   );

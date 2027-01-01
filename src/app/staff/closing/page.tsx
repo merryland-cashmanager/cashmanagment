@@ -1,7 +1,7 @@
-import { StaffClosingWorkspaceView } from "@/features/closing";
+import { StaffClosingView } from "@/features/closing/staff-closing-view";
 
-export const metadata = { title: "Staff Closing · CashTrack" };
+export const metadata = { title: "Daily Closing · CashTrack" };
 
-export default function StaffClosingPage() {
-  return <StaffClosingWorkspaceView />;
+export default function Page() {
+  return <StaffClosingView />;
 }

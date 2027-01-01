@@ -44,12 +44,12 @@ Open `http://localhost:3000` and sign in as `owner`, `staff01` or `staff02`.
 2. Set the settings from `.env.example` on the host. `DATABASE_URL` uses the `cashtrack_app` role; `MIGRATION_DATABASE_URL` uses the owner and stays off the host.
 3. `npm run db:migrate`, then give `cashtrack_app` a long random password.
 4. `npm run create-owner`
-5. `npm run set-opening-cash -- --date 2027-01-01 --amount 15000` — this can never be changed, so count the cash first.
+5. Sign in as the owner and enter the opening cash on the first screen (or `npm run set-opening-cash -- --date 2027-01-01 --amount 15000`). It can never be changed, so count the cash first.
 6. Set up a nightly database backup and test restoring it. Supabase's free plan has none.
 7. Deploy. `vercel.json` runs the functions in Mumbai, next to the database, and the daily job (overdue closing alerts and clean-up).
 8. Record an expense, and run the daily job once from the host's dashboard.
 
-Lost or leaked owner password: `npm run reset-owner-password`. It signs the owner out everywhere.
+Everyone can change their own password from the account menu. Lost or leaked owner password: `npm run reset-owner-password`. It signs the owner out everywhere.
 
 ## Commands
 

@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import type { Transaction } from "@backend/db/client";
 import { toDailyClosing } from "@backend/domain/closing-view";
 import { netDeltaOf } from "@backend/domain/correction-rules";
+import { balanceStart } from "@backend/domain/report/chain";
 import { toReportEntry } from "@backend/domain/report/to-entry";
 import { selectCorrections, selectRequests } from "@backend/queries/correction";
 import { readCounter } from "@backend/queries/counter";
@@ -26,12 +27,12 @@ export async function readReportLedger(tx: Transaction, range: { fromDate: strin
 
   const byId = new Map(rows.map((row) => [row.id, row]));
   const correctorOf = new Map(corrections.map((correction) => [correction.originalTransactionId, correction.correctedById]));
-  const covered = fromDate >= firstCoveredDate;
+  const balanceFrom = balanceStart({ firstCoveredDate }, range);
 
   return {
     snapshotRevisionId: revisionId(counter),
     firstCoveredDate,
-    openingAtFromPaise: covered ? (await readCounterSnapshot(tx, fromDate)).openingBalancePaise : null,
+    openingAtFromPaise: balanceFrom >= firstCoveredDate ? (await readCounterSnapshot(tx, balanceFrom)).openingBalancePaise : null,
     unlockedBeforeRange: openDays.some((day) => day.businessDate < fromDate),
     openingBalanceByDate: Object.fromEntries(facts.map((day) => [day.businessDate, day.counter.openingBalancePaise])),
     closingsByDate: Object.fromEntries(facts.filter((day) => day.closing).map((day) => [day.businessDate, toDailyClosing(day)])),

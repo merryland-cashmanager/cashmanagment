@@ -8,7 +8,7 @@ import { toIso, toIsoOrNull } from "./values";
 
 /** The facts an alert shows, kept as they were at the time. */
 export type NotificationDetails = Pick<Notification, "title" | "message" | "actorName"> &
-  Partial<Pick<Notification, "actorUserId" | "departmentId" | "departmentName" | "categoryId" | "categoryName" | "amountPaise" | "purpose" | "transactionRef" | "businessDate" | "hasReceipt" | "balanceSnapshotAtEventPaise">>;
+  Partial<Pick<Notification, "actorUserId" | "departmentId" | "departmentName" | "categoryId" | "categoryName" | "amountPaise" | "purpose" | "transactionRef" | "businessDate" | "balanceSnapshotAtEventPaise">>;
 
 export interface NewNotification {
   /** One alert per event, however often it is reported. */
@@ -52,9 +52,6 @@ async function selectNotifications(tx: Database | Transaction, where: SQL, limit
 
 export const listNotifications = (tx: Transaction, recipientId: string, limit: number) => selectNotifications(tx, sql`n.recipient_user_id = ${userIdOf(recipientId)}`, limit);
 
-export async function findNotification(tx: Transaction, notificationId: string, recipientId: string): Promise<Notification | null> {
-  return (await selectNotifications(tx, sql`n.public_id = ${notificationId} and n.recipient_user_id = ${userIdOf(recipientId)}`))[0] ?? null;
-}
 
 export async function findNotificationId(tx: Transaction, eventKey: string): Promise<string | null> {
   const { rows } = await tx.execute<{ id: string }>(sql`

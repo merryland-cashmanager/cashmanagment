@@ -1,7 +1,7 @@
 import "server-only";
 import type { PreviewCorrectionRequest } from "@shared/contracts/correction";
 import type { CorrectionImpactPreview, HistoricalCorrectionImpactPreview } from "@shared/types/correction";
-import { getCurrentBusinessDateIST } from "@shared/utils/dates";
+import { formatBusinessDate, getCurrentBusinessDateIST } from "@shared/utils/dates";
 import { formatINR } from "@shared/utils/money";
 import { readSnapshot } from "@backend/db/transaction";
 import { findShortDay } from "@backend/domain/balance";
@@ -58,7 +58,7 @@ export function previewCorrection({ db, clock }: ActionContext, input: PreviewCo
 
     return {
       reviewRevision: revision,
-      downstreamBlockReason: later ? `Insufficient cash on ${later.businessDate}` : undefined,
+      downstreamBlockReason: later ? `There isn't enough cash on ${formatBusinessDate(later.businessDate)}.` : undefined,
       originalTransaction: safe,
       kind: input.kind,
       isEligible: true,

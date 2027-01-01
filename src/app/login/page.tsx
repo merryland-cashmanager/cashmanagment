@@ -17,7 +17,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { getDefaultRouteForUser } from "@/lib/permissions";
 import { signInSchema, type SignInFormValues } from "@/schemas";
-import { toast, useSessionStore } from "@/stores";
+import { useSessionStore } from "@/stores";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -59,12 +59,6 @@ export default function LoginPage() {
     });
     if (!nextSession) return;
 
-    toast({
-      title: `Signed in as ${nextSession.user.name}`,
-      description: nextSession.user.displayLabel,
-      variant: "success",
-    });
-
     router.replace(getDefaultRouteForUser(nextSession.user));
   }
 
@@ -85,18 +79,17 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-6">
         {/* CashTrack Identity */}
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 flex size-16 items-center justify-center rounded-[20px] border border-white/65 bg-[var(--surface)] text-[var(--primary)] shadow-[var(--shadow-elevated)]">
+          <div className="mb-4 flex size-16 items-center justify-center rounded-[20px] border border-white/65 bg-[var(--surface)] text-[var(--primary)] shadow-[var(--shadow-raised)]">
             <Wallet className="size-8" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-[var(--foreground)] sm:text-3xl">
             CashTrack
           </h1>
           <p className="mt-1.5 text-sm text-[var(--foreground-secondary)]">
-            Sign in to access your CashTrack workspace.
+            Sign in to continue
           </p>
         </div>
 
-        {/* Neumorphic Sign-In Card */}
         <Card variant="elevated">
           <CardContent className="p-6 sm:p-8">
             <form
@@ -107,7 +100,7 @@ export default function LoginPage() {
               {authError ? (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-[12px] border border-[#B64336]/30 bg-[#F0E4E3] px-3.5 py-3 text-sm text-[var(--foreground)] shadow-[var(--shadow-recessed-sm)]"
+                  className="flex items-start gap-2.5 rounded-[12px] border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3.5 py-3 text-sm text-[var(--foreground)] shadow-[var(--shadow-recessed-sm)]"
                 >
                   <AlertCircle
                     className="mt-0.5 size-4 shrink-0 text-[var(--destructive)]"
@@ -187,7 +180,7 @@ export default function LoginPage() {
                       className="size-4 animate-spin"
                       aria-hidden="true"
                     />
-                    <span>Signing in...</span>
+                    <span>Signing in</span>
                   </>
                 ) : (
                   <>

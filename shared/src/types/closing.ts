@@ -3,13 +3,6 @@ import type { SharedCounterSnapshot } from "@shared/types/balance";
 import type { MoneyAmount } from "@shared/types/money";
 import type { AdminSafeTransaction } from "@shared/types/transaction";
 
-export interface OperationalAlert {
-  id: string;
-  severity: "info" | "warning";
-  title: string;
-  message: string;
-}
-
 export type ClosingLifecycleStage =
   | "open"
   | "submitted"
@@ -27,8 +20,6 @@ export interface OperationalStatusSnapshot {
   previousDayBusinessDate: string;
   previousDayUnresolved: boolean;
   isProvisionalOpening: boolean;
-  statusSummary: string;
-  safeAlerts: readonly OperationalAlert[];
 }
 
 export interface AdminOperationalStatusSnapshot
@@ -149,6 +140,8 @@ export interface StaffClosingWorkspaceData {
     verifiedAt: string | null;
   } | null;
   submissionCount: number;
+  /** Today's correction requests the owner hasn't answered. They should be settled before the count. */
+  pendingCorrectionCount: number;
 }
 
 export interface AdminClosingRecordView {
@@ -175,6 +168,8 @@ export interface AdminClosingWorkspaceData {
   currentBusinessDate: string;
   selectedBusinessDate: string;
   selectedRecord: AdminClosingRecordView;
+  /** Requests for the selected day. It can't be locked until these are approved or rejected. */
+  pendingCorrectionCount: number;
   outstandingDates: readonly string[];
   outstandingRecords: readonly {
     businessDate: string;

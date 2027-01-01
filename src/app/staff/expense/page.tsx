@@ -1,7 +1,7 @@
-import { ExpenseForm } from "@/features/expense";
+import { EntryForm } from "@/features/entry/entry-form";
 
-export const metadata = { title: "Staff Expense · CashTrack" };
+export const metadata = { title: "Expense · CashTrack" };
 
-export default function StaffExpensePage() {
-  return <ExpenseForm />;
+export default function Page() {
+  return <EntryForm type="expense" role="staff" />;
 }

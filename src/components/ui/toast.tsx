@@ -60,8 +60,8 @@ export function Toaster() {
       data-toaster=""
       aria-live="polite"
       aria-label="Notifications"
-      /* Under the header: every Save row is at the bottom, and a message must not cover it. */
-      className="pointer-events-none fixed top-[calc(5rem+env(safe-area-inset-top))] right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2.5 lg:right-8"
+      /* Over the header: below it is the page title, and at the bottom is the Save row. */
+      className="pointer-events-none fixed top-[calc(0.5rem+env(safe-area-inset-top))] right-3 z-60 flex w-[calc(100%-1.5rem)] max-w-sm flex-col gap-2 lg:right-8"
     >
       {toasts.map((item) => {
         const style = VARIANT_STYLES[item.variant];
@@ -71,7 +71,7 @@ export function Toaster() {
             key={item.id}
             role="status"
             className={cn(
-              "pointer-events-auto flex items-start gap-3 rounded-[16px] border p-4 shadow-[var(--shadow-elevated)]",
+              "pointer-events-auto flex items-start gap-3 animate-[toast-in_160ms_var(--ease)] rounded-[16px] border p-3 shadow-[var(--shadow-elevated)]",
               style.container
             )}
           >

@@ -1,28 +1,10 @@
 // What a new clinic needs before anyone can use the app. Used by the go-live scripts and the local seed.
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "@backend/core/password";
+import { CATEGORIES, DEPARTMENTS, SEQUENCE_PREFIXES } from "@backend/domain/reference-data";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, USERNAME_ALLOWED_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@shared/utils/access-rules";
 import { getCurrentBusinessDateIST, isValidBusinessDate } from "@shared/utils/dates";
 import { parseRupeesToPaise } from "@shared/utils/money";
-
-const DEPARTMENTS = [
-  { code: "wellness", name: "Wellness & Treatment", description: "Yoga, Food, and Ayurvedic Treatment counter operations" },
-  { code: "pharmacy", name: "Pharmacy", description: "IP, OP, and Counter Sale pharmacy cash operations" },
-];
-
-// name, department, cash in, expense, combined collections
-const CATEGORIES = [
-  ["Yoga", "wellness", true, true, false],
-  ["Food", "wellness", true, true, false],
-  ["Treatment", "wellness", true, true, false],
-  ["IP", "pharmacy", true, false, true],
-  ["OP", "pharmacy", true, false, true],
-  ["Counter Sale", "pharmacy", true, false, true],
-  ["Medicines & Stock", "pharmacy", false, true, false],
-  ["Packaging & Consumables", "pharmacy", false, true, false],
-];
-
-const PREFIXES = ["CT-IN", "CT-EX", "CT-HO", "CT-ADJ", "CT-REV", "CT-RP", "CT-CR", "CT-COR"];
 
 async function inTransaction(client, work) {
   await client.query("begin");
@@ -84,14 +66,14 @@ async function addReferenceData(client) {
   for (const { code, name, description } of DEPARTMENTS) {
     await client.query("insert into departments (public_id, code, name, description) values ($1, $2, $3, $4) on conflict do nothing", [randomUUID(), code, name, description]);
   }
-  for (const [name, code, cashIn, expense, consolidated] of CATEGORIES) {
+  for (const { name, department: code, cashIn, expense, consolidated } of CATEGORIES) {
     await client.query(
       `insert into categories (public_id, department_id, name, allows_cash_in, allows_expense, supports_consolidated)
        select $1, id, $2, $4, $5, $6 from departments where code = $3 on conflict do nothing`,
       [randomUUID(), name, code, cashIn, expense, consolidated],
     );
   }
-  for (const prefix of PREFIXES) {
+  for (const prefix of SEQUENCE_PREFIXES) {
     await client.query("insert into document_sequences (public_id, prefix) values ($1, $2) on conflict do nothing", [randomUUID(), prefix]);
   }
 }

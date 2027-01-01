@@ -18,7 +18,7 @@ export function updateStaff(ctx: ActionContext, userId: string, input: UpdateSta
     const { tx, now } = write;
     const user = await requireStaffAccount(tx, userId);
     if (input.expectedUpdatedAt !== undefined && input.expectedUpdatedAt !== user.updatedAt) {
-      throw appError("stale_revision", "This account changed since you opened it. Refresh and try again.");
+      throw appError("stale_revision", "This account changed since you opened it. Close this and open it again.");
     }
     const department = await requireDepartment(tx, input.departmentId);
     const departmentChanged = department.id !== user.departmentId;

@@ -15,6 +15,13 @@
       "when": 1798541461535,
       "tag": "0001_guards_and_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798798941784,
+      "tag": "0002_reopen_and_setup",
+      "breakpoints": true
     }
   ]
 }

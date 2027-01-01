@@ -6,5 +6,5 @@ import { previewEntry } from "@backend/services/ledger/preview-entry";
 
 const owner = { access: "signed_in", role: "admin" } as const;
 
-export const entryOptionsRoute = defineRoute(owner, (ctx) => getEntryOptions(ctx));
+export const entryOptionsRoute = defineRoute({ access: "signed_in" }, (ctx) => getEntryOptions(ctx));
 export const previewEntryRoute = defineRoute({ ...owner, body: previewEntryContract }, (ctx) => previewEntry(ctx, ctx.body));

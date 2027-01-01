@@ -1,7 +1,7 @@
 import type { UserRecord } from "@backend/types/catalog";
 import type { Category, Department } from "@shared/types/catalog";
 import type { ReportConfiguration, ReportFilteredActivitySummary, ReportTransactionRow } from "@shared/types/report";
-import type { ReportEntry, ReportLedger } from "../../types/report";
+import type { ReportLedger } from "../../types/report";
 import type { DayChain } from "./chain";
 
 export interface Directory {
@@ -32,7 +32,6 @@ export function buildDetails(
     transactionType !== "all";
 
   const filteredEffective = effectiveAsc.filter(({ tx }) => {
-    if (configuration.reportType === "staff" && usersById.get(tx.actorUserId)?.role === "admin") return false;
     if (tx.businessDate < fromDate || tx.businessDate > toDate) return false;
     if (transactionType !== "all" && tx.type !== transactionType) return false;
     if (departmentId !== "all" && tx.departmentId !== departmentId) return false;

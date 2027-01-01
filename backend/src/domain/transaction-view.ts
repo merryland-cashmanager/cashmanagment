@@ -3,8 +3,6 @@ import type { TransactionRecord } from "../types/ledger";
 
 const optional = <T>(value: T | null): T | undefined => value ?? undefined;
 
-const receiptOf = (row: TransactionRecord) => (row.receipt ? { receiptAttachment: { ...row.receipt, transactionId: row.id } } : {});
-
 /** A cash in or expense as its own author sees it. */
 export function toOwnEntry(row: TransactionRecord, options: { canRequestCorrection: boolean }): StaffSafeTransaction {
   const request = row.latestRequest;
@@ -26,7 +24,6 @@ export function toOwnEntry(row: TransactionRecord, options: { canRequestCorrecti
     salesCount: optional(row.salesCount),
     purpose: optional(row.purpose),
     recipient: optional(row.recipient),
-    ...receiptOf(row),
     remarks: optional(row.remarks),
     isCorrectedReplacement: row.entryRole === "replacement",
     isEligibleForCorrectionRequest: options.canRequestCorrection && request?.status !== "pending",
@@ -88,7 +85,6 @@ export function toAdminTransaction(row: TransactionRecord): AdminSafeTransaction
     adjustmentReason: optional(row.closing?.adjustmentReason ?? null),
     remarks: optional(row.remarks),
     backdateReason: optional(row.backdateReason),
-    ...receiptOf(row),
     entryRole: row.entryRole,
     effectiveStatus: status,
     correctionOperationId: correction?.id,
@@ -102,6 +98,6 @@ export function toAdminTransaction(row: TransactionRecord): AdminSafeTransaction
     correctedByAdminName: correction?.correctedByName,
     pendingCorrectionRequestId: row.pendingRequest?.id,
     pendingCorrectionRequestRef: row.pendingRequest?.referenceCode,
-    canAdminCorrect: status === "effective" && row.type !== "adjustment",
+    canAdminCorrect: status === "effective" && row.type !== "adjustment" && !row.isDayLocked,
   };
 }

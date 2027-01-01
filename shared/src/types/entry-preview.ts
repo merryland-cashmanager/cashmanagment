@@ -1,5 +1,6 @@
 import type { MoneyAmount } from "./money";
 import type { Category, Department } from "./catalog";
+import type { ClosingStatus } from "./closing";
 
 export interface EntryImpactRow {
   day: string;
@@ -18,9 +19,13 @@ export interface EntryPreview {
   revision: string;
 }
 
+/** What this person may choose on the entry form. */
 export interface EntryOptions {
   today: string;
-  /** Days that can take entries, newest first. */
+  todayStatus: ClosingStatus;
+  /** Cash in the counter now. */
+  balancePaise: MoneyAmount;
+  /** Days that can take entries, newest first. Staff only ever get today. */
   dates: readonly string[];
   departments: readonly Department[];
   categories: readonly Category[];

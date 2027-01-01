@@ -1,10 +1,11 @@
 import "server-only";
-import { signInContract } from "@shared/contracts/auth";
+import { changePasswordContract, signInContract } from "@shared/contracts/auth";
 import { defineRoute } from "@backend/core/define-route";
 import { jsonResponse } from "@backend/core/http-responses";
 import { clientIp, userAgent } from "@backend/core/request-meta";
 import { SESSION_LIFETIME, toSession } from "@backend/core/session";
 import { clearedSessionCookie, sessionCookie } from "@backend/core/session-cookie";
+import { changePassword } from "@backend/services/auth/change-password";
 import { recordAccessDenied } from "@backend/services/auth/record-access-denied";
 import { signIn } from "@backend/services/auth/sign-in";
 import { signOut } from "@backend/services/auth/sign-out";
@@ -26,3 +27,9 @@ export const signOutRoute = defineRoute({ access: "public", touchesSession: fals
 export const sessionRoute = defineRoute({ access: "public", touchesSession: false }, async ({ actor }) => (actor ? toSession(actor) : null));
 
 export const accessDeniedRoute = defineRoute({ access: "signed_in" }, async (ctx) => recordAccessDenied(ctx));
+
+/** Signs the person out everywhere, here too, so the cookie goes as well. */
+export const changePasswordRoute = defineRoute({ access: "signed_in", body: changePasswordContract, touchesSession: false }, async (ctx) => {
+  await changePassword(ctx, ctx.body);
+  return jsonResponse(null, { "Set-Cookie": clearedSessionCookie() });
+});

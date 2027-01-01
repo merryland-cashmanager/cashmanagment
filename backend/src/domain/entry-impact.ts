@@ -1,3 +1,4 @@
+import { formatBusinessDate } from "@shared/utils/dates";
 import type { EntryImpactRow } from "@shared/types/entry-preview";
 import type { DayBalance } from "../types/ledger";
 import { findShortDay } from "./balance";
@@ -15,5 +16,5 @@ export function buildEntryImpact(days: readonly DayBalance[], businessDate: stri
       after: day.expectedPaise + deltaPaise,
     }));
   const short = findShortDay(days, businessDate, deltaPaise);
-  return { rows, issue: short ? `Insufficient cash on ${short.businessDate}` : "" };
+  return { rows, issue: short ? `There isn't enough cash on ${formatBusinessDate(short.businessDate)}.` : "" };
 }

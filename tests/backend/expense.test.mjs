@@ -1,18 +1,15 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
-import { uploadReceiptRoute } from "@backend/routes/receipts";
 import { createClinic, TODAY } from "./helpers/clinic.mjs";
 import { code, entryHelpers } from "./helpers/entries.mjs";
 
-const PNG = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
 const setup = async (t, options) => {
   const clinic = await createClinic(t, options);
-  const upload = async (person) => (await clinic.call(uploadReceiptRoute, { person, method: "POST", raw: PNG, headers: { "x-file-name": "bill.png" } })).body.data.receiptId;
-  return { ...clinic, ...entryHelpers(clinic), upload };
+  return { ...clinic, ...entryHelpers(clinic) };
 };
 
-test("an expense lowers the balance and tells the owner, whoever records it", async (t) => {
+test("an expense lowers the balance, and the owner hears about the staff's", async (t) => {
   const { expense, balance, ownerQuery, audits } = await setup(t);
   const saved = (await expense("1,250.25", { recipient: " Green Valley ", remarks: "Kitchen" }, { person: "aarav" })).body.data;
   assert.deepEqual([saved.transaction.referenceCode, saved.transaction.amountPaise, saved.transaction.purpose, saved.transaction.recipient], ["CT-EX-101", 125025, "Supplies", "Green Valley"]);
@@ -20,10 +17,10 @@ test("an expense lowers the balance and tells the owner, whoever records it", as
   await expense(100);
   assert.equal(await balance(), 864975);
   const alerts = await ownerQuery("select n.public_id, n.notification_type, n.details, u.role from notifications n join users u on u.id = n.recipient_user_id order by n.id");
-  assert.equal(alerts.length, 2);
+  assert.equal(alerts.length, 1, "not about the owner's own expense");
   assert.equal(alerts[0].public_id, saved.notificationId);
   assert.ok(alerts.every((alert) => alert.role === "admin"));
-  assert.deepEqual([alerts[0].details.actorName, alerts[0].details.balanceSnapshotAtEventPaise, alerts[0].details.hasReceipt], ["Aarav Menon", 874975, false]);
+  assert.deepEqual([alerts[0].details.actorName, alerts[0].details.balanceSnapshotAtEventPaise], ["Aarav Menon", 874975]);
   assert.equal((await audits("expense_created")).length, 2);
 });
 
@@ -32,7 +29,7 @@ test("cash can be spent to the last paisa and no further", async (t) => {
   const refused = await expense("10000.01");
   assert.equal(refused.body.error.code, "insufficient_balance");
   assert.match(refused.body.error.message, /₹10,000\.00/);
-  assert.equal(code(await expense(10000)), "ok");
+  assert.equal(code(await expense(10000, {}, { person: "aarav" })), "ok");
   assert.equal(await balance(), 0);
   assert.equal(code(await expense("0.01")), "insufficient_balance");
   assert.equal(await count("notifications"), 1);
@@ -68,19 +65,6 @@ test("E021 ten retries give one expense and one alert", async (t) => {
   assert.equal(code(await expense(20, {}, { person: "aarav" })), "ok", "a new form is a new expense");
 });
 
-test("a receipt belongs to one expense and to the person who uploaded it", async (t) => {
-  const { expense, upload, count } = await setup(t);
-  const receiptId = await upload("aarav");
-  assert.equal(code(await expense(10, { receiptId }, { person: "admin" })), "invalid_input");
-  assert.equal(code(await expense(10, { receiptId: randomUUID() }, { person: "aarav" })), "invalid_input");
-  const key = randomUUID();
-  const saved = await expense(10, { receiptId }, { person: "aarav", key });
-  assert.equal(saved.body.data.transaction.receiptAttachment.id, receiptId);
-  assert.equal((await expense(10, { receiptId }, { person: "aarav", key })).body.data.wasIdempotentReplay, true);
-  assert.equal(code(await expense(10, { receiptId }, { person: "aarav" })), "invalid_input");
-  assert.equal(await count("cash_transactions"), 1);
-});
-
 test("F5 expense details are checked on the server", async (t) => {
   const { expense, ids, count, addDay } = await setup(t);
   for (const [change, expected] of [
@@ -100,7 +84,7 @@ test("Backdate C an earlier expense may not leave any later day short", async (t
   await handover(600);
   const draft = { businessDate: "2026-12-28", backdateReason: "Missed bill" };
   const preview = (await post(previewEntryRoute, { type: "expense", departmentId: ids.wellness, categoryId: ids.yoga, amountInput: "500", openedBusinessDate: TODAY, ...draft })).body.data;
-  assert.equal(preview.issue, `Insufficient cash on ${TODAY}`);
+  assert.match(preview.issue, /isn't enough cash on/);
   assert.equal(code(await expense(500, { ...draft, previewRevision: preview.revision })), "insufficient_balance");
   assert.deepEqual(await days(), { "2026-12-28": [100000, 100000], [TODAY]: [100000, 40000] });
 });

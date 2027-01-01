@@ -1,5 +1,5 @@
-/** Largest receipt photo the server accepts. Vercel cuts request bodies off at 4.5 MB. */
-export const RECEIPT_MAX_BYTES = 4 * 1024 * 1024;
+/** From one lakh rupees, saving asks "are you sure?": an extra zero is the easiest mistake to make. */
+export const LARGE_AMOUNT_PAISE = 1_00_000_00;
 
 export const CASH_IN_LIMITS = {
   CUSTOMER_NAME_MAX: 120,
@@ -12,7 +12,6 @@ export const EXPENSE_LIMITS = {
   PURPOSE_MAX: 160,
   RECIPIENT_MAX: 120,
   REMARKS_MAX: 300,
-  RECEIPT_MAX_BYTES,
 } as const;
 
 export const HANDOVER_LIMITS = {

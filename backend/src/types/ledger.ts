@@ -2,7 +2,6 @@ import type {
   CollectionMode,
   CorrectionRequestStatus,
   HandoverSourceType,
-  ReceiptMimeType,
   TransactionEntryRole,
   TransactionType,
 } from "@shared/types/transaction";
@@ -47,7 +46,6 @@ export interface NewTransaction {
   salesCount?: number | null;
   purpose?: string | null;
   recipient?: string | null;
-  receiptId?: string | null;
   handoverSourceType?: HandoverSourceType | null;
   handoverSourceUserId?: string | null;
   handoverSourceName?: string | null;
@@ -89,7 +87,7 @@ export interface TransactionRecord {
   physicalReceiptConfirmedAt: string | null;
   remarks: string | null;
   backdateReason: string | null;
-  receipt: { id: string; fileName: string; mimeType: ReceiptMimeType; sizeBytes: number; createdAt: string } | null;
+  isDayLocked: boolean;
   /** On a closing adjustment. */
   closing: { id: string; adjustmentReason: string | null } | null;
   /** On a reversal or replacement: the entry it corrects, and the correction. */

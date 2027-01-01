@@ -38,7 +38,7 @@ test("F12 one busy day adds up the same on every screen", async (t) => {
   assert.deepEqual(data.staffSummaries.map((row) => [row.name, row.cashInTotalPaise, row.expenseCount]), [["Aarav Menon", 850000, 1], ["Priya Pillai", 1000000, 1]]);
   const ip = data.categorySummaries.find((row) => row.categoryId === ids.ip);
   assert.deepEqual([ip.cashInTotalPaise, ip.cashInCount, ip.consolidatedSalesCount], [680000, 1, 4]);
-  assert.deepEqual([data.allTodayTransactionsCount, data.unreadNotificationCount, data.adminUser.displayLabel], [9, 3, "Owner / Admin"]);
+  assert.deepEqual([data.allTodayTransactionsCount, data.unreadNotificationCount, data.adminUser.displayLabel], [9, 2, "Owner / Admin"]);
   assert.ok(data.recentTransactions.length < 9);
 
   const today = (await get(adminTodayRoute, "admin")).data;
@@ -60,7 +60,7 @@ test("a new day with nothing recorded shows yesterday's cash", async (t) => {
   const { data } = await get(staffDashboardRoute, "aarav");
   assert.deepEqual([data.sharedCounter.businessDate, data.sharedCounter.openingBalancePaise, data.sharedCounter.sharedCashBalancePaise], ["2026-12-30", 1050000, 1050000]);
   assert.equal(data.sharedCounter.isProvisionalOpening, true);
-  assert.deepEqual(data.operationalStatus.safeAlerts.map((alert) => alert.title), ["Provisional opening balance", "Daily closing pending"]);
+  assert.deepEqual([data.operationalStatus.previousDayUnresolved, data.operationalStatus.closingLifecycle], [true, "open"]);
   const owner = (await get(adminDashboardRoute, "admin")).data.operationalStatus;
   assert.deepEqual([owner.outstandingClosingCount, owner.outstandingClosingDates, owner.previousDayExpectedPaise], [1, [TODAY], 1050000]);
 });

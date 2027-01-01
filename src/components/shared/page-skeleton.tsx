@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ResponsiveContainer } from "@/components/shared/responsive-container";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -125,7 +126,7 @@ function ReportsBody() {
       <CardContent className="space-y-6 p-4 sm:p-6">
         <Skeleton className="h-4 w-28" />
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-          {Array.from({ length: 10 }, (_, index) => (
+          {Array.from({ length: 5 }, (_, index) => (
             <Skeleton key={index} className="h-12" />
           ))}
         </div>
@@ -194,47 +195,27 @@ function kindForPath(pathname: string): PageSkeletonKind {
   return "list";
 }
 
-/** Whole-screen placeholder shown while the session is checked. */
-export function ShellSkeleton({
-  role,
-  pathname,
-}: {
-  role: "admin" | "staff";
-  pathname: string;
-}) {
-  const admin = role === "admin";
+/** Whole-screen placeholder shown while the session is checked. The same shape as the real frame. */
+export function ShellSkeleton({ pathname }: { pathname: string }) {
   return (
     <div className="flex min-h-dvh w-full bg-[var(--background)]">
-      {admin ? (
-        <div className="hidden w-64 shrink-0 flex-col gap-3 border-r border-[var(--hairline)] px-5 py-6 lg:flex">
-          <Skeleton className="mb-6 h-10 w-36" />
-          {Array.from({ length: 10 }, (_, index) => (
-            <Skeleton key={index} className="h-9 w-full" />
-          ))}
-        </div>
-      ) : null}
+      <div className="hidden h-dvh w-60 shrink-0 flex-col gap-2 border-r border-[var(--hairline)] bg-[var(--surface)] px-3.5 py-5 lg:flex">
+        <Skeleton className="mb-5 h-10 w-36" />
+        {Array.from({ length: 5 }, (_, index) => (
+          <Skeleton key={index} className="h-10 w-full" />
+        ))}
+      </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="px-4 py-3 sm:px-6 lg:px-8">
-          <div
-            className={cn(
-              "mx-auto flex min-h-16 w-full items-center justify-between rounded-[16px] border border-white/55 bg-[var(--card)] px-3.5 shadow-[var(--shadow-raised-sm)]",
-              admin ? "max-w-[68rem]" : "max-w-[60rem]"
-            )}
-          >
-            <Skeleton className="h-9 w-32" />
+        <div className="border-b border-[var(--hairline)] bg-[var(--surface)] pt-[env(safe-area-inset-top)]">
+          <ResponsiveContainer className="flex min-h-15 items-center justify-between">
+            <Skeleton className="h-8 w-32" />
             <Skeleton className="size-9 rounded-full" />
-          </div>
+          </ResponsiveContainer>
         </div>
-        <main
-          className={cn(
-            "mx-auto w-full flex-1 px-4 pt-2 pb-24 sm:px-6 lg:px-8",
-            admin ? "max-w-6xl" : "max-w-5xl"
-          )}
-        >
-          <PageSkeleton
-            kind={kindForPath(pathname)}
-            label="Opening your workspace..."
-          />
+        <main className="flex-1 pt-5 pb-28 lg:pt-7">
+          <ResponsiveContainer>
+            <PageSkeleton kind={kindForPath(pathname)} label="Opening CashTrack" />
+          </ResponsiveContainer>
         </main>
       </div>
     </div>

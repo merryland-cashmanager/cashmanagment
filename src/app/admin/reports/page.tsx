@@ -1,7 +1,7 @@
-import { AdminReportsView } from "@/features/reports";
+import { ReportsView } from "@/features/reports/reports-view";
 
-export const metadata = { title: "Admin Reports · CashTrack" };
+export const metadata = { title: "Reports · CashTrack" };
 
-export default function AdminReportsPage() {
-  return <AdminReportsView />;
+export default function Page() {
+  return <ReportsView />;
 }

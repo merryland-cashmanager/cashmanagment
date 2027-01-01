@@ -165,7 +165,8 @@ export function buildBreakdowns(
   );
   for (const { tx } of filteredEffective) {
     if (tx.type === "cash_in" || tx.type === "expense") {
-      if (usersById.get(tx.actorUserId)?.role !== "admin") staffIds.add(tx.actorUserId);
+      // The owner's own entries count too, or the rows wouldn't add up to the total.
+      staffIds.add(tx.actorUserId);
     }
   }
 
@@ -197,7 +198,7 @@ export function buildBreakdowns(
         staffName: staff?.name ?? userId,
         departmentId: postedId,
         departmentName: multiple ? "Multiple departments" : postedId
-          ? departmentsById.get(postedId)?.name ?? "Historical department" : "Unassigned",
+          ? departmentsById.get(postedId)?.name ?? "Historical department" : staff?.role === "admin" ? "Owner" : "Unassigned",
         cashInTotalPaise: sCashIn,
         expenseTotalPaise: sExp,
         cashInCount: sCashInCount,

@@ -33,7 +33,7 @@ export function createCorrectionRequest(
       const original = await requireVisibleEntry(tx, actor, input.transactionId, today);
       requireCorrectable(original);
       const closing = await findClosingByDate(tx, original.businessDate);
-      if (closing?.status !== "open") throw appError("closed_day", "Today's cash is counted or locked. Correction requests are paused.");
+      if (closing?.status !== "open") throw appError("closed_day", "Today's cash is already counted. Ask the owner to reopen the day first.");
       if (await findPendingRequest(tx, original.id)) {
         throw appError("duplicate_submission", "A request for this entry is already waiting for the owner.");
       }
@@ -55,11 +55,11 @@ export function createCorrectionRequest(
         transactionId: original.id,
         createdAt: now,
         details: {
-          title: `Correction Requested · ${original.referenceCode}`,
+          title: `${actor.name} asked for a fix`,
           message:
             input.kind === "reversal_only"
-              ? `${actor.name} requested a reversal of ${original.referenceCode} (${amount}).`
-              : `${actor.name} requested a correction on ${original.referenceCode}: ${amount} → ${formatINR(proposed)}.`,
+              ? `Cancel ${original.referenceCode}, ${amount}: ${input.reason}`
+              : `Change ${original.referenceCode}${proposed === original.amountPaise ? "" : `, ${amount} → ${formatINR(proposed)}`}: ${input.reason}`,
           actorName: actor.name,
           actorUserId: actor.id,
           departmentId: original.departmentId ?? undefined,

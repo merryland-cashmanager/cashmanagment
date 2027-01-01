@@ -5,6 +5,7 @@ import { toSession } from "@backend/core/session";
 import { readSnapshot } from "@backend/db/transaction";
 import { STALE_REASON } from "@backend/domain/closing-stage";
 import { buildOperationalStatus, closingOn } from "@backend/domain/operational-status";
+import { countPendingRequests } from "@backend/queries/correction";
 import { readCounterSnapshot } from "@backend/services/ledger/read-counter-snapshot";
 import { readDayState } from "@backend/services/ledger/read-day-state";
 import type { ActionContext } from "@backend/types/context";
@@ -41,6 +42,7 @@ export function getStaffClosingWorkspace({ db, clock, actor }: ActionContext): P
         ? { verifiedCountPaise: closing.locked.verifiedCountPaise, finalClosingBalancePaise: closing.locked.verifiedCountPaise, verifiedAt: closing.locked.verifiedAt }
         : null,
       submissionCount: closing?.submissions.length ?? 0,
+      pendingCorrectionCount: await countPendingRequests(tx, today),
     };
   });
 }

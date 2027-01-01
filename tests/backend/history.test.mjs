@@ -153,11 +153,11 @@ test("the audit trail is searchable and paged", async (t) => {
   const cash = await audit({ eventType: "cash_in_created" });
   assert.equal(cash.totalMatchedCount, 3);
   const [event] = cash.events;
-  assert.deepEqual([event.action, event.entityReferenceCode, event.actorName, event.actorRole], ["Cash In Recorded", "CT-IN-103", "Priya Pillai", "staff"]);
+  assert.deepEqual([event.action, event.entityReferenceCode, event.actorName, event.actorRole], ["Cash in added", "CT-IN-103", "Priya Pillai", "staff"]);
   assert.match(event.summary, /CT-IN-103/);
   assert.equal((await audit({ actorUserId: ids.priya, eventType: "cash_in_created" })).totalMatchedCount, 1);
   assert.equal((await audit({ searchQuery: "CT-EX-101" })).totalMatchedCount, 1);
-  assert.equal((await audit({ searchQuery: "handover recorded" })).totalMatchedCount, 1);
+  assert.equal((await audit({ searchQuery: "handover added" })).totalMatchedCount, 1);
   assert.ok(all.actors.some((actor) => actor.id === ids.admin && actor.role === "admin"));
 });
 

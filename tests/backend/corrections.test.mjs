@@ -4,7 +4,6 @@ import test from "node:test";
 import { commitCorrectionRoute } from "@backend/routes/corrections";
 import { listNotificationsRoute } from "@backend/routes/notifications";
 import { transactionRoute } from "@backend/routes/transactions";
-import { uploadReceiptRoute } from "@backend/routes/receipts";
 import { createClinic, TODAY } from "./helpers/clinic.mjs";
 import { code, entryHelpers, holdCounter } from "./helpers/entries.mjs";
 
@@ -174,19 +173,18 @@ test("a submitted day pauses corrections, and requests resolve with the correcti
   assert.equal(code(await correct(done.body.data.replacementTransaction.id, { amountInput: "50" })), "closed_day");
 });
 
-test("E054 pharmacy references, category moves and receipts carry over", async (t) => {
+test("E054 pharmacy references, and category moves carry over", async (t) => {
   const { cashIn, expense, saved, correct, batch, ids, ownerQuery, call, view } = await setup(t);
   const first = await saved(cashIn(100, { ...batch, consolidatedReference: "A100" }, { person: "priya" }));
   await cashIn(100, { ...batch, consolidatedReference: "B100" });
   assert.equal(code(await correct(first.id, { consolidatedReference: " b100 " })), "duplicate_reference");
   assert.equal(code(await correct(first.id, { consolidatedReference: "a100", amountInput: "90" })), "ok", "its own old reference is free");
 
-  const receiptId = (await call(uploadReceiptRoute, { person: "aarav", method: "POST", raw: Buffer.from("89504e470d0a1a0a", "hex"), headers: { "x-file-name": "a.png" } })).body.data.receiptId;
-  const bill = await saved(expense(100, { receiptId }, { person: "aarav" }));
+  const bill = await saved(expense(100, {}, { person: "aarav" }));
   const moved = await correct(bill.id, { categoryId: ids.food, amountInput: "100" });
   assert.equal(code(moved), "ok");
   const replacement = moved.body.data.replacementTransaction;
-  assert.deepEqual([replacement.categoryName, replacement.actorName, replacement.receiptAttachment.id], ["Food", "Aarav Menon", receiptId]);
+  assert.deepEqual([replacement.categoryName, replacement.actorName], ["Food", "Aarav Menon"]);
   assert.equal((await view(bill.id, "admin")).categoryName, "Yoga", "history keeps the old name");
   assert.equal(code(await correct(replacement.id, { categoryId: ids.ip })), "forbidden");
 });

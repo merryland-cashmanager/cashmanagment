@@ -1,15 +1,13 @@
-import * as React from "react";
+import { Suspense } from "react";
 import { PageSkeleton } from "@/components/shared";
-import { AdminHistoryView } from "@/features/history";
+import { HistoryView } from "@/features/history/history-view";
 
-export const metadata = { title: "Admin History · CashTrack" };
+export const metadata = { title: "History · CashTrack" };
 
-export default function AdminHistoryPage() {
+export default function Page() {
   return (
-    <React.Suspense
-      fallback={<PageSkeleton kind="list" label="Loading history" />}
-    >
-      <AdminHistoryView />
-    </React.Suspense>
+    <Suspense fallback={<PageSkeleton kind="list" label="Loading history" />}>
+      <HistoryView />
+    </Suspense>
   );
 }

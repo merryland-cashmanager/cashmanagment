@@ -2,7 +2,7 @@ import { z } from "zod";
 import { HANDOVER_LIMITS } from "@shared/utils/limits";
 import { businessDate, optionalText, rupees } from "./fields";
 
-const WHO = "Select who physically handed over this cash.";
+const WHO = "Choose who handed over the cash.";
 
 export const createHandoverContract = z
   .object({
@@ -10,7 +10,7 @@ export const createHandoverContract = z
     /** "shared_counter" or "staff:<user id>". */
     sourceKey: z.string(WHO).trim(),
     remarks: optionalText("Remarks", HANDOVER_LIMITS.REMARKS_MAX),
-    physicalReceiptConfirmed: z.literal(true, { error: "Confirm physical receipt and counting of the cash before saving." }),
+    physicalReceiptConfirmed: z.literal(true, { error: "Confirm that you have the cash." }),
     reviewedBalancePaise: z.number().int().optional(),
     businessDate: businessDate.optional(),
     openedBusinessDate: businessDate,

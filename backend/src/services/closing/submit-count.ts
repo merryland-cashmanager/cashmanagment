@@ -23,8 +23,8 @@ function resolveCountDate(actor: Actor, target: string | undefined, today: strin
 }
 
 function describeDifference(differencePaise: number): string {
-  if (differencePaise === 0) return "Exact match";
-  return `${differencePaise < 0 ? "Shortage" : "Excess"} ${formatINR(Math.abs(differencePaise))}`;
+  if (differencePaise === 0) return "It matches";
+  return `${differencePaise < 0 ? "Short by" : "Extra"} ${formatINR(Math.abs(differencePaise))}`;
 }
 
 /** Saves the count, stops new entries for the day, and tells the owner. */
@@ -45,9 +45,9 @@ export function submitCount(ctx: ActionContext, input: SubmitCountRequest, idemp
         throw appError("conflict", "The cash for this day was already counted and is waiting for the owner.");
       }
       if (day.expectedPaise !== input.reviewedExpectedPaise) {
-        throw appError("conflict", `The expected cash is now ${formatINR(day.expectedPaise)}. Review it before submitting.`);
+        throw appError("conflict", `The expected cash changed to ${formatINR(day.expectedPaise)}. Review it before submitting.`);
       }
-      if (countedPaise !== day.expectedPaise && !remarks) throw invalidInput("Explain the cash difference in remarks before submitting.");
+      if (countedPaise !== day.expectedPaise && !remarks) throw invalidInput("Say why the cash doesn't match.");
       await ensureDay(tx, date);
       const closing = existing ?? (await findClosingByDate(tx, date));
       if (!closing) throw new Error("The day was not created.");
@@ -59,7 +59,7 @@ export function submitCount(ctx: ActionContext, input: SubmitCountRequest, idemp
       await reportCount(write, { closingId: closing.id, revisionNumber, day, countedPaise, remarks });
       return { resultId: closing.id };
     },
-    load: async (tx, closingId) => ({ ...(await loadClosing(tx, closingId, ctx.actor)), notificationCreated: true }),
+    load: async (tx, closingId) => ({ ...(await loadClosing(tx, closingId, ctx.actor)), notificationCreated: ctx.actor.role === "staff" }),
   });
 }
 
@@ -72,18 +72,19 @@ async function reportCount(
   const { businessDate, expectedPaise } = day;
   const differencePaise = countedPaise - expectedPaise;
   const isRecount = revisionNumber > 1;
-  await insertNotification(write.tx, {
+  // The owner doesn't need telling about their own count.
+  if (actor.role === "staff") await insertNotification(write.tx, {
     eventKey: `closing_submitted:${businessDate}:${revisionNumber}`,
     type: "closing_submitted",
     closingId,
     createdAt: write.now,
     details: {
-      title: `${isRecount ? "Recount Submitted" : "Daily Closing Submitted"} · ${formatBusinessDate(businessDate)}`,
-      message: `${actor.name} submitted physical count ${formatINR(countedPaise)} (${describeDifference(differencePaise)}) against expected ${formatINR(expectedPaise)}.`,
+      title: `${isRecount ? "Cash counted again" : "Cash counted"} for ${formatBusinessDate(businessDate)}`,
+      message: `${actor.name} counted ${formatINR(countedPaise)}. ${describeDifference(differencePaise)}.`,
       actorName: actor.name,
       actorUserId: actor.id,
       amountPaise: countedPaise,
-      purpose: remarks ?? "Physical cash count awaiting Admin verification",
+      purpose: remarks ?? "Cash count",
       businessDate,
       balanceSnapshotAtEventPaise: expectedPaise,
     },

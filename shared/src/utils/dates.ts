@@ -72,24 +72,6 @@ export function addDaysToBusinessDate(isoDate: string, deltaDays: number): strin
 }
 
 /**
- * Builds an ISO UTC timestamp corresponding to an IST wall-clock time on a YYYY-MM-DD date.
- */
-export function createIstTimestamp(
-  isoDate: string,
-  hour24: number,
-  minute: number
-): string {
-  if (!isValidBusinessDate(isoDate)) {
-    throw new RangeError(`Invalid business date: ${isoDate}`);
-  }
-  const [year, month, day] = isoDate.split("-").map(Number);
-  // IST is UTC+05:30 -> subtract 330 minutes from UTC date components.
-  const utcMs =
-    Date.UTC(year, month - 1, day, hour24, minute, 0) - 330 * 60 * 1000;
-  return new Date(utcMs).toISOString();
-}
-
-/**
  * Formats a YYYY-MM-DD business date for display in IST without local-timezone date shifting.
  */
 export function formatBusinessDate(isoDate: string): string {

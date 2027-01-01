@@ -12,13 +12,13 @@ export const REPORT_PDF_MAX_DETAIL_ROWS = 500;
 /** About 3 MB. The host refuses to send answers over 4.5 MB. */
 export const REPORT_MAX_DETAIL_ROWS = 5000;
 
+/** Ready-made starting points. Any section can still be added or removed. */
 export const REPORT_PRESETS: readonly ReportPreset[] = [
   {
     id: "complete_financial",
-    label: "Complete Financial Report",
+    label: "Complete Report",
     shortLabel: "Complete",
-    description:
-      "Full shared counter reconciliation, inflows, outflows, handovers, signed adjustments, department/category/staff summaries, closing status, and corrections.",
+    description: "Everything: the cash in the counter, money in and out, handovers, closings and corrections.",
     defaultDetailLevel: "summary_and_details",
     defaultTransactionType: "all",
     defaultSummarySections: [
@@ -33,128 +33,47 @@ export const REPORT_PRESETS: readonly ReportPreset[] = [
       "daily_closing_details",
       "correction_summary",
     ],
-    defaultDetailSections: [
-      "cash_in_details",
-      "expense_details",
-      "handover_details",
-    ],
+    defaultDetailSections: ["cash_in_details", "expense_details", "handover_details"],
   },
   {
     id: "cash_collection",
-    label: "Cash Collection Report",
-    shortLabel: "Collections",
-    description:
-      "Effective Cash In totals, individual vs consolidated Pharmacy batches, reported sales counts, and department/category/staff collection breakdowns.",
+    label: "Cash In Report",
+    shortLabel: "Cash In",
+    description: "Money collected, with totals by department, category and person.",
     defaultDetailLevel: "summary_and_details",
     defaultTransactionType: "cash_in",
-    defaultSummarySections: [
-      "cash_in_summary",
-      "department_breakdown",
-      "category_breakdown",
-      "staff_breakdown",
-    ],
+    defaultSummarySections: ["cash_in_summary", "department_breakdown", "category_breakdown", "staff_breakdown"],
     defaultDetailSections: ["cash_in_details"],
   },
   {
     id: "expense",
     label: "Expense Report",
     shortLabel: "Expenses",
-    description:
-      "Effective cash expenses, purpose, recipient, and category/staff breakdowns without closing shortages.",
+    description: "Money spent, what it was for, and totals by department, category and person.",
     defaultDetailLevel: "summary_and_details",
     defaultTransactionType: "expense",
-    defaultSummarySections: [
-      "expense_summary",
-      "department_breakdown",
-      "category_breakdown",
-      "staff_breakdown",
-    ],
+    defaultSummarySections: ["expense_summary", "department_breakdown", "category_breakdown", "staff_breakdown"],
     defaultDetailSections: ["expense_details"],
   },
   {
-    id: "balance_on_hand",
-    label: "Balance on Hand Report",
-    shortLabel: "Balance",
-    description:
-      "Authoritative shared physical counter opening, global movements, signed adjustments, daily movement table, and ending balance.",
+    id: "breakdown",
+    label: "Breakdown Report",
+    shortLabel: "Breakdown",
+    description: "Cash in and expenses side by side for each department, category and person.",
     defaultDetailLevel: "summary_only",
     defaultTransactionType: "all",
-    defaultSummarySections: [
-      "global_financial_summary",
-      "signed_adjustments",
-      "daily_closing_details",
-    ],
-    defaultDetailSections: [],
-  },
-  {
-    id: "handover",
-    label: "Cash Handover Report",
-    shortLabel: "Handovers",
-    description:
-      "Owner cash handover transfers, full/partial transfer classification, source attribution, confirming Admin, and remarks.",
-    defaultDetailLevel: "summary_and_details",
-    defaultTransactionType: "handover",
-    defaultSummarySections: ["handover_summary"],
-    defaultDetailSections: ["handover_details"],
-  },
-  {
-    id: "department",
-    label: "Department-wise Report",
-    shortLabel: "Departments",
-    description:
-      "Effective inflows, outflows, transaction counts, and net cash activity per department (distinct from physical counter balances).",
-    defaultDetailLevel: "summary_only",
-    defaultTransactionType: "all",
-    defaultSummarySections: ["department_breakdown", "category_breakdown"],
-    defaultDetailSections: ["cash_in_details", "expense_details"],
-  },
-  {
-    id: "category",
-    label: "Category-wise Report",
-    shortLabel: "Categories",
-    description:
-      "Effective Cash In and Expense totals by category, transaction classification, provisional status, and consolidated sales count.",
-    defaultDetailLevel: "summary_only",
-    defaultTransactionType: "all",
-    defaultSummarySections: ["category_breakdown"],
-    defaultDetailSections: ["cash_in_details", "expense_details"],
-  },
-  {
-    id: "staff",
-    label: "Staff-wise Report",
-    shortLabel: "Staff",
-    description:
-      "Effective Cash In and Expense activity attributed to each Staff member (preserving original Staff attribution across corrections).",
-    defaultDetailLevel: "summary_only",
-    defaultTransactionType: "all",
-    defaultSummarySections: ["staff_breakdown"],
+    defaultSummarySections: ["department_breakdown", "category_breakdown", "staff_breakdown"],
     defaultDetailSections: ["cash_in_details", "expense_details"],
   },
   {
     id: "daily_closing",
     label: "Daily Closing Report",
     shortLabel: "Daily Closing",
-    description:
-      "Daily closing reconciliation across the period: opening, expected cash, submitted & verified counts, variances, adjustments, and lock status.",
+    description: "Each day's opening, expected and counted cash, handovers, and any shortage or excess.",
     defaultDetailLevel: "summary_only",
     defaultTransactionType: "all",
-    defaultSummarySections: ["daily_closing_details", "signed_adjustments"],
+    defaultSummarySections: ["global_financial_summary", "handover_summary", "signed_adjustments", "daily_closing_details"],
     defaultDetailSections: [],
-  },
-  {
-    id: "custom",
-    label: "Custom Report",
-    shortLabel: "Custom",
-    description:
-      "Select the exact combination of summary breakdowns, reconciliation tables, and detailed transaction sections you need.",
-    defaultDetailLevel: "summary_and_details",
-    defaultTransactionType: "all",
-    defaultSummarySections: [
-      "global_financial_summary",
-      "department_breakdown",
-      "daily_closing_details",
-    ],
-    defaultDetailSections: ["cash_in_details", "expense_details"],
   },
 ];
 
@@ -176,92 +95,79 @@ export const REPORT_SECTION_DEFINITIONS: readonly ReportSectionDefinition[] = [
   {
     id: "cash_in_summary",
     label: "Cash In Summary",
-    description:
-      "Effective Cash In total, Individual vs Consolidated breakdown, and reported sales count.",
+    description: "Total collected, one by one or in batches, and the number of sales.",
     kind: "summary",
   },
   {
     id: "cash_in_details",
     label: "Cash In Details",
-    description:
-      "Detailed effective Cash In transaction rows with customer or consolidated batch reference.",
+    description: "Every cash in entry, with the customer or batch reference.",
     kind: "detail",
   },
   {
     id: "expense_summary",
     label: "Expense Summary",
-    description:
-      "Effective Expense total and transaction count (excluding closing adjustments).",
+    description: "Total spent and how many expenses.",
     kind: "summary",
   },
   {
     id: "expense_details",
     label: "Expense Details",
-    description:
-      "Detailed effective Expense rows with purpose and recipient.",
+    description: "Every expense, with what it was for and who was paid.",
     kind: "detail",
   },
   {
     id: "handover_summary",
     label: "Handover Summary",
-    description:
-      "Effective Cash Handover total and transfer count transferred to Owner.",
+    description: "Total cash the owner took.",
     kind: "summary",
   },
   {
     id: "handover_details",
     label: "Handover Details",
-    description:
-      "Detailed effective Handover rows with source attribution, confirming Admin, and remarks.",
+    description: "Every handover, who gave the cash and any remarks.",
     kind: "detail",
   },
   {
     id: "signed_adjustments",
-    label: "Signed Adjustment Details",
-    description:
-      "Signed closing variance adjustments linked to verified daily closings.",
+    label: "Shortages & Excesses",
+    description: "Shortages and excesses found when closing a day.",
     kind: "hybrid",
   },
   {
     id: "department_breakdown",
     label: "Department Breakdown",
-    description:
-      "Effective Cash In, Expenses, counts, and Net Activity per department.",
+    description: "Cash in, expenses and entries for each department.",
     kind: "summary",
   },
   {
     id: "category_breakdown",
     label: "Category Breakdown",
-    description:
-      "Effective Cash In, Expenses, counts, and consolidated sales count per category.",
+    description: "Cash in, expenses and entries for each category.",
     kind: "summary",
   },
   {
     id: "staff_breakdown",
-    label: "Staff Breakdown",
-    description:
-      "Effective Cash In, Expenses, counts, and Net Activity per Staff member.",
+    label: "People Breakdown",
+    description: "Cash in, expenses and entries for each person.",
     kind: "summary",
   },
   {
     id: "daily_closing_details",
-    label: "Daily Closing & Balance Movement",
-    description:
-      "Per-day opening, inflows, outflows, expected cash, submitted/verified counts, and status.",
+    label: "Daily Closings",
+    description: "Each day's opening, money in and out, counted cash and status.",
     kind: "hybrid",
   },
   {
     id: "correction_summary",
     label: "Correction Summary",
-    description:
-      "Committed correction counts, uncommitted request counts, and net accounting impact.",
+    description: "How many entries were corrected and what it changed.",
     kind: "summary",
   },
   {
     id: "correction_audit_details",
-    label: "Correction Audit Details",
-    description:
-      "Linked reversal/replacement operations, original references, reasons, and Admin actors.",
+    label: "Correction Details",
+    description: "Each correction, with the reason and who made it.",
     kind: "detail",
   },
 ];
@@ -299,7 +205,7 @@ export function resolveSectionsForPresetAndDetailLevel(
     if (preset.defaultDetailSections.length > 0) {
       return [...preset.defaultDetailSections];
     }
-    // Presets focused on daily closings / balance on hand keep their reconciliation tables
+    // A report without entry lists keeps its day tables.
     const hybrid = preset.defaultSummarySections.filter((s) =>
       DETAIL_CAPABLE_SECTION_SET.has(s)
     );
@@ -336,30 +242,6 @@ export function buildDefaultReportConfiguration(
     detailLevel: preset.defaultDetailLevel,
     selectedSections,
   };
-}
-
-export function applyDetailLevelToSections(params: {
-  reportType: ReportType;
-  nextDetailLevel: ReportDetailLevel;
-  currentSections: readonly ReportSectionId[];
-}): ReportSectionId[] {
-  const { reportType, nextDetailLevel, currentSections } = params;
-  if (reportType !== "custom") {
-    return resolveSectionsForPresetAndDetailLevel(reportType, nextDetailLevel);
-  }
-  if (nextDetailLevel === "summary_only") {
-    const kept = currentSections.filter((s) => !DETAIL_ONLY_SECTION_SET.has(s));
-    return kept.length > 0 ? kept : ["global_financial_summary"];
-  }
-  if (nextDetailLevel === "detailed_only") {
-    const hasDetailCapable = currentSections.some((s) =>
-      DETAIL_CAPABLE_SECTION_SET.has(s)
-    );
-    return hasDetailCapable
-      ? [...currentSections]
-      : Array.from(new Set([...currentSections, "cash_in_details", "expense_details"]));
-  }
-  return [...currentSections];
 }
 
 /**
@@ -407,15 +289,10 @@ export function sanitizePdfText(input: string): {
 
 const REPORT_FILENAME_SLUGS: Record<ReportType, string> = {
   complete_financial: "Complete_Report",
-  cash_collection: "Cash_Collection_Report",
+  cash_collection: "Cash_In_Report",
   expense: "Expense_Report",
-  balance_on_hand: "Balance_On_Hand_Report",
-  handover: "Cash_Handover_Report",
-  department: "Department_Report",
-  category: "Category_Report",
-  staff: "Staff_Report",
+  breakdown: "Breakdown_Report",
   daily_closing: "Daily_Closing",
-  custom: "Custom_Report",
 };
 
 export function buildReportPdfFilename(params: {

@@ -11,14 +11,14 @@ export const submitCountContract = z
     targetBusinessDate: businessDate.optional(),
     actualCashInput: rupees({ allowZero: true }),
     remarks: optionalText("Remarks", CLOSING_LIMITS.REMARKS_MAX),
-    physicalCountConfirmed: z.literal(true, { error: "Confirm that you have physically counted the cash in the shared counter." }),
+    physicalCountConfirmed: z.literal(true, { error: "Confirm that you counted the cash." }),
     reviewedExpectedPaise: paise,
     openedBusinessDate: businessDate,
   })
   .transform(({ actualCashInput, ...input }) => ({ ...input, countedPaise: actualCashInput }));
 
 export const recountContract = z.object({
-  reason: requiredText("Recount reason", CLOSING_LIMITS.REASON_MAX),
+  reason: requiredText("Reason", CLOSING_LIMITS.REASON_MAX),
   expectedRevisionNumber: revision,
 });
 
@@ -27,7 +27,7 @@ export const lockClosingContract = z
     verifiedCashInput: rupees({ allowZero: true }),
     verifiedDiffersReason: optionalText("Verification note", CLOSING_LIMITS.REASON_MAX),
     adjustmentReason: optionalText("Adjustment reason", CLOSING_LIMITS.REASON_MAX),
-    physicalCashVerified: z.literal(true, { error: "Confirm physical cash verification before locking the business day." }),
+    physicalCashVerified: z.literal(true, { error: "Confirm that you counted the cash." }),
     reviewedExpectedPaise: paise,
     reviewedRevisionNumber: revision,
   })

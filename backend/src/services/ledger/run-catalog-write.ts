@@ -20,7 +20,7 @@ export function runCatalogWrite(
   return writeTransaction(ctx.db, async (tx) => {
     const { write, counter } = await beginWrite(ctx, tx);
     if (expectedRevision !== undefined && expectedRevision !== counter.catalogRevision) {
-      throw appError("stale_revision", "Staff or categories changed since you opened this. Refresh and try again.");
+      throw appError("stale_revision", "Staff or categories changed since you opened this. Close this and open it again.");
     }
     if ((await change(write)) !== UNCHANGED) await bumpCatalogRevision(tx);
   });

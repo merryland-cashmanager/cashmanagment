@@ -1,9 +1,10 @@
 import "server-only";
 import type { HistoryAuditRequest } from "@shared/contracts/history";
 import type { AdminAuditTrailResult, AuditEvent } from "@shared/types/audit";
+import { AUDIT_LABELS } from "@shared/utils/audit-labels";
 import { getCurrentBusinessDateIST } from "@shared/utils/dates";
 import { readSnapshot } from "@backend/db/transaction";
-import { actionsMatching, AUDIT_LABELS, auditSummary } from "@backend/domain/audit-text";
+import { actionsMatching, auditSummary } from "@backend/domain/audit-text";
 import { auditFilter, countAuditRows, selectAuditRows, type AuditRow } from "@backend/queries/history";
 import { listUsers } from "@backend/queries/staff";
 import type { ActionContext } from "@backend/types/context";

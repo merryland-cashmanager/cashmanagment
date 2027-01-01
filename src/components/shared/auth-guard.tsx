@@ -57,21 +57,21 @@ export function AuthGuard({ requiredRole, children }: AuthGuardProps) {
   }, [hydrated, session, requiredRole, router]);
 
   if (!hydrated || !session) {
-    return <ShellSkeleton role={requiredRole} pathname={pathname} />;
+    return <ShellSkeleton pathname={pathname} />;
   }
 
   if (session.user.role !== requiredRole) {
     if (session.user.role === "admin" && requiredRole === "staff") {
-      return <ShellSkeleton role="admin" pathname="/admin" />;
+      return <ShellSkeleton pathname="/admin" />;
     }
 
     const fallback = getDefaultRouteForUser(session.user);
     return (
       <AccessDenied
-        title="Admin access required"
-        description="Staff accounts cannot open Admin routes, history, reports, or settings."
+        title="Only the owner can open this"
+        description="Your account can record cash in and expenses, and count the cash."
         returnHref={fallback}
-        returnLabel="Return to Staff Workspace"
+        returnLabel="Go to Home"
       />
     );
   }

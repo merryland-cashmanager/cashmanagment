@@ -53,22 +53,18 @@ export function buildFinancialReportData(params: BuildReportParams): ReportGener
     warnings.push({
       code: "coverage_unavailable",
       severity: "warning",
-      title: "Historical opening balance unavailable",
+      title: "No cash balance for these dates",
       message: earliestCoveredDate
-        ? `Selected period begins on ${formatBusinessDate(
-            fromDate
-          )}, before earliest reliable ledger coverage (${formatBusinessDate(
-            earliestCoveredDate
-          )}). Period opening and ending balances are marked unavailable rather than substituted with ₹0.00.`
-        : "No authoritative opening balance coverage exists for the selected period. Balances are marked unavailable.",
+        ? `The books began on ${formatBusinessDate(earliestCoveredDate)}, after these dates. Opening and closing cash are left out.`
+        : "The books haven't been started yet. Opening and closing cash are left out.",
     });
   } else if (isProvisionalChain) {
     warnings.push({
       code: "provisional_opening",
       severity: "warning",
-      title: "Provisional closing chain",
+      title: "Some days aren't closed yet",
       message:
-        "One or more daily closings in or prior to this period are unverified/open. Unverified expected balances are provisional and are not labeled as verified physical counts.",
+        "At least one day up to the end of this period isn't closed yet, so balances can still change.",
     });
   }
 
@@ -80,12 +76,8 @@ export function buildFinancialReportData(params: BuildReportParams): ReportGener
     warnings.push({
       code: "unresolved_closing",
       severity: "warning",
-      title: "Unresolved historical closing",
-      message: `Ending date ${formatBusinessDate(
-        toDate
-      )} does not have a verified & locked daily closing (${getClosingStatusLabel(
-        toDateClosingLifecycle
-      )}).`,
+      title: "The last day isn't closed",
+      message: `${formatBusinessDate(toDate)} isn't closed yet (${getClosingStatusLabel(toDateClosingLifecycle)}).`,
     });
   }
 
@@ -93,9 +85,9 @@ export function buildFinancialReportData(params: BuildReportParams): ReportGener
     warnings.push({
       code: "filtered_scope",
       severity: "info",
-      title: "Filtered activity vs shared physical counter",
+      title: "Filters are on",
       message:
-        "Active Department, Category, Staff, or Type filters apply only to filtered totals, breakdowns, and transaction tables. Global opening/ending cash balances always represent the unfiltered shared physical counter.",
+        "Filters change the totals, breakdowns and entry lists. The opening and closing cash are always for the whole counter.",
     });
   }
 
@@ -108,10 +100,10 @@ export function buildFinancialReportData(params: BuildReportParams): ReportGener
     warnings.push({
       code: "empty_results",
       severity: "info",
-      title: "No matching transactions",
+      title: "No matching entries",
       message: hasActiveFilters
-        ? "No effective transactions matched the active filters in this date range. Filtered activity totals are ₹0.00; this does not mean the shared counter cash balance is ₹0.00."
-        : "No effective transactions were recorded during the selected date range.",
+        ? "Nothing matched these filters. This doesn't mean the counter was empty."
+        : "Nothing was recorded on these dates.",
     });
   }
 
@@ -125,9 +117,9 @@ export function buildFinancialReportData(params: BuildReportParams): ReportGener
     warnings.push({
       code: "unsupported_characters",
       severity: "warning",
-      title: "Non-Latin PDF characters detected",
+      title: "Some letters won't print",
       message:
-        "Some text contains characters outside the bundled Latin + Rupee PDF font and will be substituted with '?' in downloaded PDFs to prevent missing-glyph boxes.",
+        "Some names use letters the PDF can't print. They will show as '?' in the download.",
     });
   }
 
@@ -142,7 +134,7 @@ export function buildFinancialReportData(params: BuildReportParams): ReportGener
       : categoriesById.get(categoryId)?.name ?? categoryId;
   const selectedStaffName =
     actorUserId === "all"
-      ? configuration.reportType === "staff" ? "All Staff" : "No Staff filter"
+      ? "Everyone"
       : usersById.get(actorUserId)?.name ?? actorUserId;
   const selectedTypeLabel =
     transactionType === "all"

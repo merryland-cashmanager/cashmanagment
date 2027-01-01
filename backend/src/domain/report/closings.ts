@@ -11,13 +11,13 @@ function getClosingStatusLabel(
     case "open":
       return "Open";
     case "submitted":
-      return "Submitted (Pending Verification)";
+      return "Counted";
     case "recount_required":
-      return "Recount Required";
+      return "Count again";
     case "locked":
-      return "Verified & Locked";
+      return "Closed";
     case "no_record":
-      return "Missing / No Closing Record";
+      return "Not counted";
   }
 }
 

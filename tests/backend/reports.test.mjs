@@ -42,9 +42,9 @@ async function twoDays(clinic) {
   await handover(1000);
 }
 
-test("F-reports ten presets on an empty day show the opening cash and nothing else", async (t) => {
+test("F-reports five presets on an empty day show the opening cash and nothing else", async (t) => {
   const { report } = await setup(t);
-  assert.equal(REPORT_PRESETS.length, 10);
+  assert.equal(REPORT_PRESETS.length, 5);
   for (const { id } of REPORT_PRESETS) {
     const built = await report(config(id));
     assert.deepEqual(totals(built), [10000, 0, 0, 0, 0, 10000], id);
@@ -84,11 +84,11 @@ test("an unlocked earlier day makes the opening provisional", async (t) => {
 
 test("dates before the books began have no invented balance", async (t) => {
   const { report } = await setup(t);
-  const built = await report(custom("complete_financial", "2026-12-23"));
+  const built = await report(custom("complete_financial", "2026-12-23", "2026-12-28"));
   assert.equal(built.globalSummary.periodOpeningAvailable, false);
   assert.equal(built.globalSummary.periodOpeningBalancePaise, null);
   assert.ok(built.warnings.some((warning) => warning.code === "coverage_unavailable"));
-  assert.equal(built.missingClosingDatesCount, 7);
+  assert.equal(built.missingClosingDatesCount, 6);
 });
 
 test("E056 E062 filters keep original attribution and the whole counter", async (t) => {
@@ -114,7 +114,7 @@ test("E056 E062 filters keep original attribution and the whole counter", async 
   assert.equal(built.staffSummaries.find((row) => row.userId === ids.aarav).departmentId, ids.wellness);
   const listed = await options();
   assert.ok(listed.staffMembers.find((person) => person.id === ids.aarav).historicalDepartmentIds.includes(ids.wellness));
-  assert.ok(!(await report(config("staff"))).staffSummaries.some((row) => row.userId === ids.admin));
+  assert.ok((await report(config("breakdown"))).staffSummaries.some((row) => row.userId === ids.admin), "the owner's entries count too");
 });
 
 test("E057 corrections are counted once, and requests never change totals", async (t) => {
@@ -146,7 +146,7 @@ test("batch sales and handover sources are reported", async (t) => {
   assert.equal(built.globalSummary.globalConsolidatedSalesCount, 9);
   assert.equal(built.handoverRows[0].receivedByName, "Meera Nair");
   assert.match(built.handoverRows[0].sourceReference, /Aarav Menon/);
-  assert.equal((await report(filtered({ actorUserId: ids.aarav }, "handover"))).filteredSummary.handoverTotalPaise, 20000);
+  assert.equal((await report(filtered({ actorUserId: ids.aarav }, "complete_financial"))).filteredSummary.handoverTotalPaise, 20000);
 });
 
 test("E063 E065 the detail row count is never cut short", async (t) => {
@@ -172,7 +172,7 @@ test("the report carries the revision, which any save changes", async (t) => {
 
 test("E059 E068 invalid choices and staff are refused", async (t) => {
   const { send, call, ids } = await setup(t);
-  const base = config("custom");
+  const base = config("complete_financial");
   for (const change of [
     { selectedSections: [] }, { selectedSections: ["invalid"] }, { detailLevel: "unknown" }, { reportType: "unknown" },
     ...[{ departmentId: ids.pharmacy, categoryId: ids.yoga }, { categoryId: "unknown" }, { transactionType: "handover", departmentId: ids.wellness }, { actorUserId: ids.admin }]

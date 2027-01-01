@@ -4,6 +4,7 @@ import type { HistoryDatePreset } from "@shared/types/history";
 export type AuditEventType =
   | "opening_cash_set"
   | "owner_password_reset"
+  | "own_password_changed"
   | "login"
   | "logout"
   | "session_revoked"
@@ -44,7 +45,8 @@ export interface AuditEvent {
     | "correction_request"
     | "correction_operation"
     | "staff_account"
-    | "category";
+    | "category"
+    | "cash_counter";
   entityId: string;
   entityReferenceCode?: string;
   businessDate: string;
