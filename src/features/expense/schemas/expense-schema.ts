@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { parseRupeesToPaise } from "@/lib/money";
-import { EXPENSE_LIMITS } from "@/services/expense-service";
+import { EXPENSE_LIMITS } from "@shared/utils/limits";
+import { parseRupeesToPaise } from "@shared/utils/money";
 
 export const expenseFormSchema = z.object({
   categoryId: z.string().trim().min(1, "Select an Expense category."),

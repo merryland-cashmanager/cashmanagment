@@ -3,9 +3,9 @@ import { ChevronRight, Image as ImageIcon, Minus, Plus } from "lucide-react";
 import { AmountDisplay } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { getTransactionPrimaryLabel } from "@/features/staff-dashboard/selectors/staff-selectors";
-import { formatTimeIST } from "@/lib/dates";
+import { formatTimeIST } from "@shared/utils/dates";
 import { cn } from "@/lib/utils";
-import type { StaffSafeTransaction } from "@/types";
+import type { StaffSafeTransaction } from "@shared/types/transaction";
 
 export interface TransactionListItemProps {
   transaction: StaffSafeTransaction;

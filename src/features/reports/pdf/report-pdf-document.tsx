@@ -8,10 +8,10 @@ import {
   View,
   type DocumentProps,
 } from "@react-pdf/renderer";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
-import { reportRecordingTime, sanitizePdfText } from "@/lib/reports";
-import type { ReportData, ReportSectionId } from "@/types";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
+import { reportRecordingTime, sanitizePdfText } from "@shared/utils/report-options";
+import type { ReportData, ReportSectionId } from "@shared/types/report";
 
 let fontRegistered = false;
 
@@ -138,17 +138,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: COLORS.text,
     marginBottom: 4,
-  },
-  demoBadge: {
-    backgroundColor: COLORS.surfaceGreen,
-    borderWidth: 0.75,
-    borderColor: COLORS.primary,
-    borderRadius: 3,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    fontFamily: "Helvetica-Bold",
-    fontSize: 7,
-    color: COLORS.primary,
   },
   metaGrid: {
     flexDirection: "row",
@@ -395,7 +384,7 @@ export function ReportPdfDocument({ report }: { report: ReportData }) {
         {/* Fixed Repeating Running Footer */}
         <View style={styles.runningFooter} fixed>
           <Text style={styles.footerText}>
-            Internal Cash Counter Report · Demo Data (Not for Tax or Statutory Audit)
+            Internal Cash Counter Report (Not for Tax or Statutory Audit)
           </Text>
           <Text
             style={styles.footerText}
@@ -416,7 +405,6 @@ export function ReportPdfDocument({ report }: { report: ReportData }) {
                 {pdfText(report.reportTitle)}
               </Text>
             </View>
-            <Text style={styles.demoBadge}>INTERNAL DEMO REPORT</Text>
           </View>
 
           <View style={styles.metaGrid}>

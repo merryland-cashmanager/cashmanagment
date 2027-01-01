@@ -2,7 +2,7 @@ import * as React from "react";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { AmountDisplay } from "@/components/shared";
 import { Card, CardContent } from "@/components/ui/card";
-import type { StaffPersonalSummary } from "@/types";
+import type { StaffPersonalSummary } from "@shared/types/staff-screens";
 
 export interface PersonalSummaryCardsProps {
   summary: StaffPersonalSummary;

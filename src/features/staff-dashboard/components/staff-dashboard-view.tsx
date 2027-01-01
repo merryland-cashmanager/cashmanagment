@@ -7,10 +7,10 @@ import {
   PageSkeleton,
 } from "@/components/shared";
 import { useStaffDashboard } from "@/features/staff-dashboard/hooks/use-staff-dashboard";
-import { formatBusinessDate } from "@/lib/dates";
+import { formatBusinessDate } from "@shared/utils/dates";
 import { staffWorkspaceService } from "@/services";
 import { useSessionStore } from "@/stores";
-import type { StaffSafeTransaction } from "@/types";
+import type { StaffSafeTransaction } from "@shared/types/transaction";
 import { AssignedCategoriesCard } from "./assigned-categories-card";
 import { ClosingStatusCard } from "./closing-status-card";
 import { OperationalAlertsBanner } from "./operational-alerts-banner";

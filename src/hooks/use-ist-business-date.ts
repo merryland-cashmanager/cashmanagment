@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { getCurrentBusinessDateIST } from "@/lib/dates";
+import { getCurrentBusinessDateIST } from "@shared/utils/dates";
 
 /**
  * Tracks the current Asia/Kolkata (IST) business date and refreshes when the tab

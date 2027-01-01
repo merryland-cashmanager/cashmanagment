@@ -10,7 +10,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { AdminCategorySummary } from "@/types";
+import type { AdminCategorySummary } from "@shared/types/admin-screens";
 import { CategoryShareChart, formatShare } from "./category-share-chart";
 
 const SLICE_COLORS = [1, 2, 3, 4, 5, 6].map((slot) => `var(--chart-${slot})`);

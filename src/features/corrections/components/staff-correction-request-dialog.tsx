@@ -24,16 +24,11 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  CORRECTION_LIMITS,
-  correctionService,
-} from "@/services/correction-service";
+import { correctionService } from "@/services/correction-service";
 import { toast } from "@/stores";
-import type {
-  AssignedCategorySummary,
-  CorrectionKind,
-  StaffSafeTransaction,
-} from "@/types";
+import { CORRECTION_LIMITS } from "@shared/utils/limits";
+import type { AssignedCategorySummary } from "@shared/types/catalog";
+import type { CorrectionKind, StaffSafeTransaction } from "@shared/types/transaction";
 import { useErrorToast } from "@/hooks/use-error-toast";
 
 export interface StaffCorrectionRequestDialogProps {

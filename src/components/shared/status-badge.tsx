@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Clock,
   Lock,
-  ShieldAlert,
   XCircle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -18,8 +17,7 @@ export type SemanticStatus =
   | "recount"
   | "locked"
   | "warning"
-  | "error"
-  | "demo";
+  | "error";
 
 const STATUS_CONFIG: Record<
   SemanticStatus,
@@ -68,11 +66,6 @@ const STATUS_CONFIG: Record<
     variant: "destructive",
     icon: XCircle,
     defaultLabel: "Error",
-  },
-  demo: {
-    variant: "primary",
-    icon: ShieldAlert,
-    defaultLabel: "Demo Mode",
   },
 };
 

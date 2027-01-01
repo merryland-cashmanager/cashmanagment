@@ -22,14 +22,13 @@ import {
   TabsTrigger,
 } from "@/components/ui";
 import { useErrorToast } from "@/hooks/use-error-toast";
-import { formatBusinessDate } from "@/lib/dates";
-import { formatINR, parseRupeesToPaise } from "@/lib/money";
+import { CASH_IN_LIMITS, EXPENSE_LIMITS } from "@shared/utils/limits";
+import { formatBusinessDate } from "@shared/utils/dates";
+import { formatINR, parseRupeesToPaise } from "@shared/utils/money";
 import { cashInService, expenseService } from "@/services";
 import { entryOptions, reviewEntry } from "@/services/admin-entry-service";
-import { CASH_IN_LIMITS } from "@/services/cash-in-service";
-import { EXPENSE_LIMITS } from "@/services/expense-service";
 import { toast } from "@/stores";
-import { formatReceiptFileSize, validateReceiptAttachment } from "@/stores/receipt-storage";
+import { formatReceiptFileSize, validateReceiptAttachment } from "@/lib/receipt";
 
 type Errors = Partial<Record<string, string>>;
 
@@ -149,7 +148,6 @@ export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
   );
   const selected = categories.find((c) => c.id === category);
   const earlier = Boolean(date) && date !== options.today;
-  const canSave = Boolean(navigator.locks);
 
   // Any edit makes the reviewed impact out of date.
   function edited() {
@@ -244,7 +242,11 @@ export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
             salesCountInput: read("count"),
             confirmNoOverlap: confirmed,
           });
-      if (!result.ok) throw new Error(result.error.message);
+      if (!result.ok) {
+        // They have been told what happened, so the next save is a new entry.
+        if (result.error.code === "duplicate_submission") key.current = "";
+        throw new Error(result.error.message);
+      }
       toast({
         variant: "success",
         title: `${title} saved`,
@@ -342,8 +344,8 @@ export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
                     <FilePicker
                       id="admin-entry-receipt"
                       name="receipt"
-                      accept="image/jpeg,image/png,image/webp"
-                      hint={`JPEG, PNG or WebP, up to ${formatReceiptFileSize(EXPENSE_LIMITS.RECEIPT_MAX_BYTES)}`}
+                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                      hint="A JPEG, PNG or WebP photo. Large photos are made smaller."
                       disabled={busy}
                       selected={
                         receipt
@@ -510,9 +512,9 @@ export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
               </div>
             ) : null}
 
-            {message || !canSave ? (
+            {message ? (
               <p role="alert" className="text-sm font-medium break-words text-[var(--destructive)]">
-                {message || "Saving requires Web Locks on localhost or HTTPS."}
+                {message}
               </p>
             ) : null}
 
@@ -526,7 +528,7 @@ export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
                 type="submit"
                 size="lg"
                 className="only:col-span-2 sm:min-w-48"
-                disabled={busy || Boolean(preview?.issue) || !canSave}
+                disabled={busy || Boolean(preview?.issue)}
               >
                 {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
                 <span>

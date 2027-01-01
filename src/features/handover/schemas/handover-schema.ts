@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { parseRupeesToPaise } from "@/lib/money";
-import { HANDOVER_LIMITS } from "@/services/handover-service";
+import { HANDOVER_LIMITS } from "@shared/utils/limits";
+import { parseRupeesToPaise } from "@shared/utils/money";
 
 export const handoverFormSchema = z.object({
   amountInput: z.string().superRefine((value, ctx) => {

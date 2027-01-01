@@ -8,8 +8,10 @@ import {
   EmptyState,
   ErrorState,
   LoadingState,
+  Pager,
   StatusBadge,
 } from "@/components/shared";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,16 +23,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
 import { historyService } from "@/services";
-import { DEMO_LEDGER_EVENT, DEMO_LEDGER_STORAGE_KEY } from "@/stores";
-import type { AdminClosingHistoryResult, AdminClosingRecordView } from "@/types";
+import type { AdminClosingRecordView } from "@shared/types/closing";
+import type { AdminClosingHistoryResult } from "@shared/types/history";
 
 export function HistoryClosingsTab() {
+  const [page, setPage] = React.useState(1);
   const [reloadTick, setReloadTick] = React.useState(0);
   const [settled, setSettled] = React.useState<{
-    tick: number;
     data: AdminClosingHistoryResult | null;
     error: string | null;
   } | null>(null);
@@ -43,39 +45,24 @@ export function HistoryClosingsTab() {
 
   React.useEffect(() => {
     let cancelled = false;
-    void historyService.getAdminDailyClosingHistory().then((res) => {
+    void historyService.getAdminDailyClosingHistory(page).then((res) => {
       if (cancelled) return;
       if (!res.ok) {
-        setSettled({ tick: reloadTick, data: null, error: res.error.message });
+        setSettled({ data: null, error: res.error.message });
         return;
       }
-      setSettled({ tick: reloadTick, data: res.data, error: null });
+      setSettled({ data: res.data, error: null });
     });
     return () => {
       cancelled = true;
     };
-  }, [reloadTick]);
+  }, [page, reloadTick]);
 
   const isLoading = !settled;
   const data = settled?.data ?? null;
   const error = settled?.error ?? null;
 
-  React.useEffect(() => {
-    function handleUpdate() {
-      triggerReload();
-    }
-    function handleStorage(e: StorageEvent) {
-      if (e.key === DEMO_LEDGER_STORAGE_KEY || e.key === null) {
-        triggerReload();
-      }
-    }
-    window.addEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, [triggerReload]);
+  useDataRefresh(() => triggerReload());
 
   if (isLoading) {
     return <LoadingState label="Loading daily closing history..." rows={4} />;
@@ -256,6 +243,14 @@ export function HistoryClosingsTab() {
           );
         })}
       </div>
+
+      <Pager
+        page={data.page}
+        totalPages={data.totalPages}
+        totalCount={data.totalMatchedCount}
+        noun="days"
+        onPageChange={setPage}
+      />
 
       {/* Read-Only Closing Detail Dialog */}
       <Dialog

@@ -1,4 +1,4 @@
-import type { StaffSafeTransaction } from "@/types";
+import type { StaffSafeTransaction } from "@shared/types/transaction";
 
 export type StaffTransactionTypeFilter = "all" | "cash_in" | "expense";
 

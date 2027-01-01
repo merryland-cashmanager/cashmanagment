@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { formatTimeIST } from "@/lib/dates";
-import type { AdminStaffSummary } from "@/types";
+import { formatTimeIST } from "@shared/utils/dates";
+import type { AdminStaffSummary } from "@shared/types/admin-screens";
 import { FlowSummaryCard } from "./flow-summary-card";
 
 export interface StaffOverviewSectionProps {

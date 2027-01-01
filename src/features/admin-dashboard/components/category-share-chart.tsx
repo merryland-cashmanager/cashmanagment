@@ -8,7 +8,7 @@ import {
   Sector,
   type PieSectorShapeProps,
 } from "recharts";
-import { formatINR } from "@/lib/money";
+import { formatINR } from "@shared/utils/money";
 
 export interface CategoryShare {
   id: string;

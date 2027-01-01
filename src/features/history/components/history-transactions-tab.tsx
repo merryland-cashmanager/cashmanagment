@@ -1,14 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import {
   AmountDisplay,
   EmptyState,
   ErrorState,
   FilterPanel,
+  Pager,
   SkeletonRows,
 } from "@/components/shared";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,17 +27,16 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminTransactionDetailDialog } from "@/features/admin-dashboard/components/admin-transaction-detail-dialog";
 import { AdminTransactionListItem } from "@/features/admin-dashboard/components/admin-transaction-list-item";
 import { getAdminTransactionPrimaryLabel } from "@/features/admin-dashboard/selectors/admin-selectors";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
 import { adminDashboardService, historyService } from "@/services";
-import { DEMO_LEDGER_EVENT, DEMO_LEDGER_STORAGE_KEY } from "@/stores";
 import type {
   AdminHistoryTransactionsResult,
-  AdminSafeTransaction,
   HistoryCorrectionStatusFilter,
   HistoryDatePreset,
   HistoryTransactionTypeFilter,
-} from "@/types";
+} from "@shared/types/history";
+import type { AdminSafeTransaction } from "@shared/types/transaction";
 
 export interface HistoryTransactionsTabProps {
   onSharedBalanceRefresh?: (balancePaise: number) => void;
@@ -138,22 +139,7 @@ export function HistoryTransactionsTab({
   const data = settled?.data ?? null;
   const error = settled?.queryKey === currentQueryKey ? settled.error : null;
 
-  React.useEffect(() => {
-    function handleUpdate() {
-      triggerReload();
-    }
-    function handleStorage(e: StorageEvent) {
-      if (e.key === DEMO_LEDGER_STORAGE_KEY || e.key === null) {
-        triggerReload();
-      }
-    }
-    window.addEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, [triggerReload]);
+  useDataRefresh(() => triggerReload());
 
   async function openTransactionDetail(txId: string) {
     const seq = ++detailSeqRef.current;
@@ -626,36 +612,14 @@ export function HistoryTransactionsTab({
             </div>
 
             {/* Bounded Pagination */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)]/60 pt-3 text-xs">
-              <span className="text-[var(--foreground-secondary)]">
-                Page {data.page} of {data.totalPages} ({data.totalMatchedCount}{" "}
-                matched entries)
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={data.page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="min-h-11 gap-1"
-                >
-                  <ChevronLeft className="size-4" aria-hidden="true" />
-                  <span>Previous</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={data.page >= data.totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                  className="min-h-11 gap-1"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
+            <Pager
+              page={data.page}
+              totalPages={data.totalPages}
+              totalCount={data.totalMatchedCount}
+              noun="matched entries"
+              onPageChange={setPage}
+              className="border-t border-[var(--border)]/60 pt-3"
+            />
           </CardContent>
         </Card>
       )}

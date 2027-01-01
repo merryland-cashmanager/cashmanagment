@@ -22,11 +22,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { formatBusinessDate, getCurrentBusinessDateIST } from "@/lib/dates";
+import { formatBusinessDate, getCurrentBusinessDateIST } from "@shared/utils/dates";
 import { cn } from "@/lib/utils";
 import { catalogService } from "@/services";
 import { toast, useSessionStore } from "@/stores";
-import type { Department } from "@/types";
+import type { Department } from "@shared/types/catalog";
 
 interface StaffNavItem {
   label: string;
@@ -85,7 +85,7 @@ function StaffShellContent({ children }: { children: React.ReactNode }) {
     if (!(await signOut())) {
       toast({
         title: "Sign out incomplete",
-        description: "Browser storage is blocked. Close this profile and restore storage access before retrying.",
+        description: "Check the connection and try again.",
         variant: "destructive",
       });
       return;

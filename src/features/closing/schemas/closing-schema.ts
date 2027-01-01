@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { parseRupeesToPaise } from "@/lib/money";
-import { CLOSING_LIMITS } from "@/services/closing-service";
-import type { MoneyAmount } from "@/types";
+import { CLOSING_LIMITS } from "@shared/utils/limits";
+import { parseRupeesToPaise } from "@shared/utils/money";
+import type { MoneyAmount } from "@shared/types/money";
 
 export interface ClosingSubmissionFormValues {
   actualCashInput: string;

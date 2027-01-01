@@ -4,11 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { HandCoins, Lock, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type {
-  AssignedCategorySummary,
-  ClosingStatus,
-  DepartmentCode,
-} from "@/types";
+import type { DepartmentCode } from "@shared/types/auth";
+import type { AssignedCategorySummary } from "@shared/types/catalog";
+import type { ClosingStatus } from "@shared/types/closing";
 
 export interface QuickActionsRowProps {
   departmentCode?: DepartmentCode | null;

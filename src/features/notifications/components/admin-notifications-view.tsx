@@ -29,7 +29,7 @@ import {
   useAdminNotifications,
   type NotificationFilter,
 } from "@/features/notifications/hooks/use-admin-notifications";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
 import { cn } from "@/lib/utils";
 import { AdminNotificationDetailDialog } from "./admin-notification-detail-dialog";
 import { useErrorToast } from "@/hooks/use-error-toast";

@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import {
-  ChevronLeft,
-  ChevronRight,
   Eye,
   ShieldCheck,
 } from "lucide-react";
@@ -11,8 +9,10 @@ import {
   EmptyState,
   ErrorState,
   FilterPanel,
+  Pager,
   SkeletonRows,
 } from "@/components/shared";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,15 +34,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
 import { historyService } from "@/services";
-import { DEMO_LEDGER_EVENT, DEMO_LEDGER_STORAGE_KEY } from "@/stores";
-import type {
-  AdminAuditTrailResult,
-  AuditEvent,
-  AuditEventType,
-  HistoryDatePreset,
-} from "@/types";
+import type { AdminAuditTrailResult, AuditEvent, AuditEventType } from "@shared/types/audit";
+import type { HistoryDatePreset } from "@shared/types/history";
 
 const AUDIT_EVENT_OPTIONS: { value: "all" | AuditEventType; label: string }[] = [
   { value: "all", label: "All Audit Events" },
@@ -149,22 +144,7 @@ export function HistoryAuditTab() {
   const data = settled?.data ?? null;
   const error = settled?.queryKey === currentQueryKey ? settled.error : null;
 
-  React.useEffect(() => {
-    function handleUpdate() {
-      triggerReload();
-    }
-    function handleStorage(e: StorageEvent) {
-      if (e.key === DEMO_LEDGER_STORAGE_KEY || e.key === null) {
-        triggerReload();
-      }
-    }
-    window.addEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleUpdate);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, [triggerReload]);
+  useDataRefresh(() => triggerReload());
 
   function clearFilters() {
     setDatePreset("last_7_days");
@@ -352,36 +332,14 @@ export function HistoryAuditTab() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
-              <span className="text-[var(--foreground-secondary)]">
-                Page {data.page} of {data.totalPages} ({data.totalMatchedCount}{" "}
-                events)
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={data.page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="min-h-11 gap-1"
-                >
-                  <ChevronLeft className="size-4" aria-hidden="true" />
-                  <span>Previous</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={data.page >= data.totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                  className="min-h-11 gap-1"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
+            <Pager
+              page={data.page}
+              totalPages={data.totalPages}
+              totalCount={data.totalMatchedCount}
+              noun="events"
+              onPageChange={setPage}
+              className="pt-2"
+            />
           </CardContent>
         </Card>
       )}

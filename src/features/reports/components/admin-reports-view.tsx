@@ -36,19 +36,16 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAdminReports } from "@/features/reports/hooks/use-admin-reports";
 import { ReportPreviewPanel } from "@/features/reports/components/report-preview-panel";
-import { formatBusinessDate, resolveIstDateRange } from "@/lib/dates";
+import { formatBusinessDate, resolveIstDateRange } from "@shared/utils/dates";
 import {
   REPORT_PRESETS,
   REPORT_SECTION_DEFINITIONS,
   getReportPresetById,
   resolveSectionsForPresetAndDetailLevel,
-} from "@/lib/reports";
+} from "@shared/utils/report-options";
 import { cn } from "@/lib/utils";
-import type {
-  HistoryDatePreset,
-  ReportDetailLevel,
-  ReportTransactionTypeFilter,
-} from "@/types";
+import type { HistoryDatePreset } from "@shared/types/history";
+import type { ReportDetailLevel, ReportTransactionTypeFilter } from "@shared/types/report";
 import { useErrorToast } from "@/hooks/use-error-toast";
 
 export function AdminReportsView() {

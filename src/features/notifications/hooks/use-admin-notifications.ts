@@ -1,17 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { notificationService } from "@/services";
 import {
-  DEMO_LEDGER_EVENT,
-  DEMO_LEDGER_STORAGE_KEY,
   toast,
   useSessionStore,
 } from "@/stores";
-import type {
-  AdminNotificationDetailData,
-  AdminNotificationsOverview,
-} from "@/types";
+import type { AdminNotificationDetailData, AdminNotificationsOverview } from "@shared/types/notification";
 
 export type NotificationFilter = "all" | "unread";
 
@@ -85,23 +81,7 @@ export function useAdminNotifications() {
     };
   }, [sessionUserId, refreshNonce]);
 
-  React.useEffect(() => {
-    function handleLedgerUpdate() {
-      setRefreshNonce((n) => n + 1);
-    }
-    function handleStorageChange(event: StorageEvent) {
-      if (event.key === DEMO_LEDGER_STORAGE_KEY || event.key === null) {
-        setRefreshNonce((n) => n + 1);
-      }
-    }
-
-    window.addEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
+  useDataRefresh(() => setRefreshNonce((n) => n + 1));
 
   const reload = React.useCallback(() => {
     setIsRefreshing(true);

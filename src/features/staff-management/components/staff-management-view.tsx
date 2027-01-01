@@ -27,8 +27,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui";
-import { formatDateTimeIST } from "@/lib/dates";
-import type { StaffDirectoryEntry } from "@/types";
+import { formatDateTimeIST } from "@shared/utils/dates";
+import type { StaffDirectoryEntry } from "@shared/types/catalog";
 import { useStaffManagement } from "../hooks/use-staff-management";
 import {
   CreateStaffDialog,

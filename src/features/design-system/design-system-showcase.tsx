@@ -115,7 +115,7 @@ export function DesignSystemShowcase() {
         <PageHeader
           title="CashTrack Neumorphic Design System"
           description="Development-only Soft UI component showcase implementing the reference surface material, upper-left directional lighting, deep green brand accents, and WCAG AA accessibility tokens."
-          badge={<StatusBadge status="demo" label="Dev Preview Only" />}
+          badge={<StatusBadge status="neutral" label="Dev Preview Only" />}
           actions={
             <Button asChild variant="secondary" size="sm">
               <Link href="/login">

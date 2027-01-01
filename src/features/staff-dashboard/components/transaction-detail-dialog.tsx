@@ -20,11 +20,12 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StaffCorrectionRequestDialog } from "@/features/corrections/components/staff-correction-request-dialog";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
 import { staffWorkspaceService } from "@/services";
 import { useSessionStore } from "@/stores";
-import { formatReceiptFileSize } from "@/stores/receipt-storage";
-import type { AssignedCategorySummary, StaffSafeTransaction } from "@/types";
+import { formatReceiptFileSize } from "@/lib/receipt";
+import type { AssignedCategorySummary } from "@shared/types/catalog";
+import type { StaffSafeTransaction } from "@shared/types/transaction";
 
 export interface TransactionDetailDialogProps {
   open: boolean;

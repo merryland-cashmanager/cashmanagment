@@ -29,7 +29,7 @@ import type {
   CategoryUpdateInput,
   CategoryUsageOption,
   Department,
-} from "@/types";
+} from "@shared/types/catalog";
 
 interface MutationResult {
   ok: boolean;
@@ -60,7 +60,7 @@ export function CreateCategoryDialog({
 }: CreateCategoryDialogProps) {
   const [name, setName] = React.useState("");
   const [departmentId, setDepartmentId] = React.useState(
-    departments[0]?.id ?? "dept_wellness",
+    departments[0]?.id ?? "",
   );
   const [usage, setUsage] = React.useState<CategoryUsageOption>("cash_in");
   const [active, setActive] = React.useState(true);
@@ -69,7 +69,7 @@ export function CreateCategoryDialog({
 
   const resetForm = React.useCallback(() => {
     setName("");
-    setDepartmentId(departments[0]?.id ?? "dept_wellness");
+    setDepartmentId(departments[0]?.id ?? "");
     setUsage("cash_in");
     setActive(true);
     setErrorMessage(null);

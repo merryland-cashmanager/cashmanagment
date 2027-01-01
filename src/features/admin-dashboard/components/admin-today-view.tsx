@@ -25,7 +25,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAdminToday } from "@/features/admin-dashboard/hooks/use-admin-today";
 import type { AdminTransactionTypeFilter } from "@/features/admin-dashboard/selectors/admin-selectors";
-import { formatBusinessDate } from "@/lib/dates";
+import { formatBusinessDate } from "@shared/utils/dates";
 import { AdminTransactionDetailDialog } from "./admin-transaction-detail-dialog";
 import { AdminTransactionListItem } from "./admin-transaction-list-item";
 

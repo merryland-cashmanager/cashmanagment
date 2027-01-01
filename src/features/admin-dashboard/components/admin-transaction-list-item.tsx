@@ -12,9 +12,9 @@ import {
 import { AmountDisplay } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { getAdminTransactionPrimaryLabel } from "@/features/admin-dashboard/selectors/admin-selectors";
-import { formatTimeIST } from "@/lib/dates";
+import { formatTimeIST } from "@shared/utils/dates";
 import { cn } from "@/lib/utils";
-import type { AdminSafeTransaction } from "@/types";
+import type { AdminSafeTransaction } from "@shared/types/transaction";
 
 export interface AdminTransactionListItemProps {
   transaction: AdminSafeTransaction;

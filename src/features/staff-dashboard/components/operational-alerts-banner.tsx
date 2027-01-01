@@ -1,7 +1,7 @@
 import * as React from "react";
 import { AlertTriangle, Info } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import type { OperationalAlert } from "@/types";
+import type { OperationalAlert } from "@shared/types/closing";
 
 export interface OperationalAlertsBannerProps {
   alerts: readonly OperationalAlert[];

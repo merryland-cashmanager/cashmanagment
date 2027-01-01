@@ -3,18 +3,18 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { useIstBusinessDate } from "@/hooks/use-ist-business-date";
-import { formatBusinessDate } from "@/lib/dates";
-import { formatINR, parseRupeesToPaise } from "@/lib/money";
+import { formatBusinessDate } from "@shared/utils/dates";
+import { formatINR, parseRupeesToPaise } from "@shared/utils/money";
 import { formatPaiseAsEditableRupees } from "@/features/handover/hooks/use-handover";
 import { closingService } from "@/services";
 import {
-  DEMO_LEDGER_EVENT,
-  DEMO_LEDGER_STORAGE_KEY,
   toast,
   useSessionStore,
 } from "@/stores";
-import type { AdminClosingWorkspaceData, MoneyAmount } from "@/types";
+import type { AdminClosingWorkspaceData } from "@shared/types/closing";
+import type { MoneyAmount } from "@shared/types/money";
 import {
   buildAdminVerificationSchema,
   buildClosingSubmissionSchema,
@@ -33,6 +33,7 @@ interface WorkspaceFetchState {
 }
 
 export interface AdminLockReviewSnapshot {
+  closingId: string;
   businessDate: string;
   expectedBeforeAdjustmentPaise: MoneyAmount;
   submittedCountPaise: MoneyAmount | null;
@@ -206,22 +207,7 @@ export function useAdminClosingWorkspace() {
     recountForm,
   ]);
 
-  React.useEffect(() => {
-    function handleLedgerUpdate() {
-      setRefreshNonce((n) => n + 1);
-    }
-    function handleStorageChange(event: StorageEvent) {
-      if (event.key === DEMO_LEDGER_STORAGE_KEY || event.key === null) {
-        setRefreshNonce((n) => n + 1);
-      }
-    }
-    window.addEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
+  useDataRefresh(() => setRefreshNonce((n) => n + 1));
 
   const isCurrentScope =
     Boolean(scopeKey) && fetchState?.scopeKey === scopeKey;
@@ -309,6 +295,7 @@ export function useAdminClosingWorkspace() {
         try {
           const rec = data.selectedRecord;
           const result = await closingService.requestClosingRecount({
+            closingId: rec.closing.id,
             businessDate: rec.closing.businessDate,
             reason: values.reason.trim(),
             expectedRevisionNumber: rec.closing.currentRevisionNumber ?? 1,
@@ -383,6 +370,7 @@ export function useAdminClosingWorkspace() {
 
         const expectedNow = rec.counterSnapshot.sharedCashBalancePaise;
         setLockReview({
+          closingId: rec.closing.id,
           businessDate: rec.closing.businessDate,
           expectedBeforeAdjustmentPaise: expectedNow,
           submittedCountPaise: rec.closing.actualCountedPaise,
@@ -411,6 +399,7 @@ export function useAdminClosingWorkspace() {
 
     try {
       const result = await closingService.verifyAndLockClosing({
+        closingId: lockReview.closingId,
         businessDate: lockReview.businessDate,
         verifiedCashInput: lockReview.verifiedCashInput,
         verifiedDiffersReason: lockReview.verifiedDiffersReason,

@@ -4,24 +4,21 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { useIstBusinessDate } from "@/hooks/use-ist-business-date";
-import { formatBusinessDate } from "@/lib/dates";
-import { formatINR, parseRupeesToPaise } from "@/lib/money";
+import { formatBusinessDate } from "@shared/utils/dates";
+import { formatINR, parseRupeesToPaise } from "@shared/utils/money";
 import {
   cashInService,
   staffWorkspaceService,
 } from "@/services";
 import {
-  DEMO_LEDGER_EVENT,
-  DEMO_LEDGER_STORAGE_KEY,
   toast,
   useSessionStore,
 } from "@/stores";
-import type {
-  AssignedCategorySummary,
-  CollectionMode,
-  StaffDashboardData,
-} from "@/types";
+import type { AssignedCategorySummary } from "@shared/types/catalog";
+import type { StaffDashboardData } from "@shared/types/staff-screens";
+import type { CollectionMode } from "@shared/types/transaction";
 import {
   cashInFormSchema,
   createEmptyCashInValues,
@@ -47,19 +44,6 @@ function createIdempotencyKey(): string {
   return `cashin_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function buildSubmissionSignature(values: CashInFormValues): string {
-  return JSON.stringify({
-    categoryId: values.categoryId.trim(),
-    collectionMode: values.collectionMode,
-    amountInput: values.amountInput.trim(),
-    customerName: values.customerName.trim(),
-    consolidatedReference: values.consolidatedReference.trim(),
-    salesCountInput: values.salesCountInput.trim(),
-    confirmNoOverlap: values.confirmNoOverlap,
-    remarks: values.remarks.trim(),
-  });
-}
-
 export function useCashInForm() {
   const router = useRouter();
   const sessionUserId = useSessionStore(
@@ -81,8 +65,9 @@ export function useCashInForm() {
   const [leaveConfirmOpen, setLeaveConfirmOpen] = React.useState(false);
 
   const inFlightRef = React.useRef(false);
+  // One key until a save is confirmed, even if the details are edited meanwhile: if a lost reply hid a saved entry, the
+  // server then refuses the changed one instead of saving a second.
   const idempotencyKeyRef = React.useRef<string>(createIdempotencyKey());
-  const lastSignatureRef = React.useRef<string | null>(null);
   const initializedUserRef = React.useRef<string | null>(null);
 
   const openedBusinessDate =
@@ -139,7 +124,6 @@ export function useCashInForm() {
             result.data.assignedCategories.find((c) => c.canCashIn)?.id ?? "";
           initializedUserRef.current = expectedUserId;
           idempotencyKeyRef.current = createIdempotencyKey();
-          lastSignatureRef.current = null;
           setSubmitError(null);
           setSubmitErrorCode(null);
           form.reset(createEmptyCashInValues(defaultCategory));
@@ -151,23 +135,7 @@ export function useCashInForm() {
     };
   }, [sessionUserId, openedBusinessDate, refreshNonce, form]);
 
-  React.useEffect(() => {
-    function handleLedgerUpdate() {
-      setRefreshNonce((n) => n + 1);
-    }
-    function handleStorageChange(event: StorageEvent) {
-      if (event.key === DEMO_LEDGER_STORAGE_KEY || event.key === null) {
-        setRefreshNonce((n) => n + 1);
-      }
-    }
-
-    window.addEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
+  useDataRefresh(() => setRefreshNonce((n) => n + 1));
 
   const isContextReady = Boolean(
     sessionUserId &&
@@ -274,8 +242,6 @@ export function useCashInForm() {
     if (!sessionUserId) return;
     const nextDate = liveBusinessDate;
     setOpenedScope({ userId: sessionUserId, businessDate: nextDate });
-    idempotencyKeyRef.current = createIdempotencyKey();
-    lastSignatureRef.current = null;
     setSubmitError(null);
     setSubmitErrorCode(null);
     setRefreshNonce((n) => n + 1);
@@ -338,7 +304,6 @@ export function useCashInForm() {
   const confirmLeavePage = React.useCallback(() => {
     setLeaveConfirmOpen(false);
     idempotencyKeyRef.current = createIdempotencyKey();
-    lastSignatureRef.current = null;
     setSubmitError(null);
     setSubmitErrorCode(null);
     form.reset(createEmptyCashInValues(cashInCategories[0]?.id ?? ""));
@@ -375,15 +340,6 @@ export function useCashInForm() {
           ...values,
           collectionMode: effectiveMode,
         };
-        const currentSignature = buildSubmissionSignature(normalizedValues);
-        if (
-          lastSignatureRef.current !== null &&
-          lastSignatureRef.current !== currentSignature
-        ) {
-          idempotencyKeyRef.current = createIdempotencyKey();
-        }
-        lastSignatureRef.current = currentSignature;
-
         inFlightRef.current = true;
         setIsSubmitting(true);
         setSubmitError(null);
@@ -419,7 +375,10 @@ export function useCashInForm() {
             setSubmitError(result.error.message);
             setSubmitErrorCode(result.error.code);
 
-            if (result.error.code === "duplicate_reference") {
+            if (result.error.code === "duplicate_submission") {
+              // They have been told what happened, so the next press is a new entry.
+              idempotencyKeyRef.current = createIdempotencyKey();
+            } else if (result.error.code === "duplicate_reference") {
               form.setError("consolidatedReference", {
                 type: "manual",
                 message: result.error.message,
@@ -440,7 +399,6 @@ export function useCashInForm() {
           }
 
           idempotencyKeyRef.current = createIdempotencyKey();
-          lastSignatureRef.current = null;
           form.reset(
             createEmptyCashInValues(
               cashInCategories[0]?.id ?? normalizedValues.categoryId

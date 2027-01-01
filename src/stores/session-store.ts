@@ -2,7 +2,8 @@
 
 import { create } from "zustand";
 import { authService } from "@/services";
-import type { Session, SignInCredentials } from "@/types";
+import { setClientSession } from "@/services/http-client";
+import type { Session, SignInCredentials } from "@shared/types/auth";
 import { useToastStore } from "./toast-store";
 
 interface SessionState {
@@ -38,11 +39,13 @@ export const useSessionStore = create<SessionState>((set, get) => ({
 
   async syncSession() {
     const sessionResult = await authService.getSession();
-    if (get().session?.user.id !== (sessionResult.ok ? sessionResult.data?.user.id : undefined)) {
+    // No answer says nothing about the session. Dropping it would close the page, and a half-filled form with it.
+    if (!sessionResult.ok) return;
+    if (get().session?.user.id !== sessionResult.data?.user.id) {
       useToastStore.getState().clearToasts();
     }
     set((prev) => {
-      const nextSession = sessionResult.ok ? sessionResult.data : null;
+      const nextSession = sessionResult.data;
       if (!nextSession) {
         if (!prev.session && prev.hydrated) return prev;
         return {
@@ -94,11 +97,22 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     useToastStore.getState().clearToasts();
     set({ isLoading: true, error: null });
     const result = await authService.signOut();
-    set({ session: null, isLoading: false, error: result.ok ? null : result.error.message });
-    return result.ok;
+    // Still signed in on the server, so say so: on a shared phone the next person could carry on as this one.
+    if (!result.ok) {
+      set({ isLoading: false });
+      return false;
+    }
+    set({ session: null, isLoading: false, error: null });
+    return true;
   },
 
   clearError() {
     set({ error: null });
   },
 }));
+
+// Every request says who the page was opened by; an ended or swapped session is picked up at once.
+useSessionStore.subscribe((state) => setClientSession(state.session?.user.id ?? null));
+setClientSession(null, () => {
+  if (useSessionStore.getState().session) void useSessionStore.getState().syncSession();
+});

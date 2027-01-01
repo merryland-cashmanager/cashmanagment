@@ -27,12 +27,12 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
 import { adminDashboardService } from "@/services";
 import { useSessionStore } from "@/stores";
-import { formatReceiptFileSize } from "@/stores/receipt-storage";
-import type { AdminNotificationDetailData } from "@/types";
+import { formatReceiptFileSize } from "@/lib/receipt";
+import type { AdminNotificationDetailData } from "@shared/types/notification";
 
 export interface AdminNotificationDetailDialogProps {
   open: boolean;
@@ -382,8 +382,7 @@ export function AdminNotificationDetailDialog({
                 </div>
               ) : notification.hasReceipt ? (
                 <p className="text-xs text-[var(--muted-foreground)]">
-                  Receipt was flagged on this alert, but the local attachment is
-                  unavailable on this browser profile.
+                  This expense had a receipt photo, but it could not be opened.
                 </p>
               ) : null}
 

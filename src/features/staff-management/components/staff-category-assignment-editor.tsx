@@ -3,11 +3,7 @@
 import * as React from "react";
 import { Badge, Checkbox } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import type {
-  AssignedCategorySummary,
-  Category,
-  StaffCategoryAssignment,
-} from "@/types";
+import type { AssignedCategorySummary, Category, StaffCategoryAssignment } from "@shared/types/catalog";
 
 export interface StaffCategoryAssignmentEditorProps {
   departmentId: string;

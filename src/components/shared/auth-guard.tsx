@@ -1,24 +1,22 @@
 "use client";
 
-import { authRepository } from "@/repositories";
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
+import { authService } from "@/services";
+import { RevisionPoller } from "@/components/shared/revision-poller";
 import { AccessDenied } from "@/components/shared/access-denied";
 import { ShellSkeleton } from "@/components/shared/page-skeleton";
 import { getDefaultRouteForUser } from "@/lib/permissions";
 import { useSessionStore } from "@/stores";
-import { DEMO_LEDGER_EVENT, DEMO_LEDGER_STORAGE_KEY } from "@/stores/ledger-storage";
-import type { UserRole } from "@/types";
+import type { UserRole } from "@shared/types/auth";
 
 export interface AuthGuardProps {
   requiredRole: UserRole;
   children: React.ReactNode;
 }
 
-/**
- * Client-side mock route guard for the frontend-only phase.
- * Production security and role enforcement will move server-side during Supabase integration.
- */
+/** Decides what to show. The server checks every request on its own. */
 export function AuthGuard({ requiredRole, children }: AuthGuardProps) {
   const logged = React.useRef("");
   const router = useRouter();
@@ -32,30 +30,16 @@ export function AuthGuard({ requiredRole, children }: AuthGuardProps) {
     void hydrateSession();
   }, [hydrateSession]);
 
+  const sync = React.useCallback(() => void syncSession(), [syncSession]);
+  useDataRefresh(sync);
   React.useEffect(() => {
-    const handleSync = () => {
-      void syncSession();
-    };
-    const handleStorage = (event: StorageEvent) => {
-      if (
-        event.key === null ||
-        event.key === DEMO_LEDGER_STORAGE_KEY ||
-        event.key === "cashtrack:demo:session:v1"
-      ) {
-        void syncSession();
-      }
-    };
-    window.addEventListener(DEMO_LEDGER_EVENT, handleSync);
-    window.addEventListener("storage", handleStorage);
-    window.addEventListener("pageshow", handleSync);
-    window.addEventListener("focus", handleSync);
+    window.addEventListener("pageshow", sync);
+    window.addEventListener("focus", sync);
     return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleSync);
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener("pageshow", handleSync);
-      window.removeEventListener("focus", handleSync);
+      window.removeEventListener("pageshow", sync);
+      window.removeEventListener("focus", sync);
     };
-  }, [syncSession]);
+  }, [sync]);
 
   React.useEffect(() => {
     if (!hydrated) return;
@@ -65,7 +49,7 @@ export function AuthGuard({ requiredRole, children }: AuthGuardProps) {
     }
     if (session.user.role !== requiredRole && logged.current !== session.signedInAt) {
       logged.current = session.signedInAt;
-      void authRepository.denied(requiredRole).catch(() => console.warn("Access audit unavailable"));
+      void authService.denied(requiredRole);
     }
     if (session.user.role === "admin" && requiredRole === "staff") {
       router.replace("/admin");
@@ -92,5 +76,10 @@ export function AuthGuard({ requiredRole, children }: AuthGuardProps) {
     );
   }
 
-  return <React.Fragment key={[session.user.id, session.signedInAt, session.sessionVersion].join(":")}>{children}</React.Fragment>;
+  return (
+    <React.Fragment key={[session.user.id, session.signedInAt, session.sessionVersion].join(":")}>
+      <RevisionPoller />
+      {children}
+    </React.Fragment>
+  );
 }

@@ -34,10 +34,10 @@ import {
   Textarea,
 } from "@/components/ui";
 import { useCashInForm } from "@/features/cash-in/hooks/use-cash-in-form";
-import { formatBusinessDate } from "@/lib/dates";
-import { formatINR } from "@/lib/money";
+import { CASH_IN_LIMITS } from "@shared/utils/limits";
+import { formatBusinessDate } from "@shared/utils/dates";
+import { formatINR } from "@shared/utils/money";
 import { cn } from "@/lib/utils";
-import { CASH_IN_LIMITS } from "@/services/cash-in-service";
 import { useErrorToast } from "@/hooks/use-error-toast";
 
 export function CashInForm() {

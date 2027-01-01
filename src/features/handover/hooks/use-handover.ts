@@ -4,21 +4,19 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { useIstBusinessDate } from "@/hooks/use-ist-business-date";
-import { formatBusinessDate } from "@/lib/dates";
-import { formatINR, parseRupeesToPaise } from "@/lib/money";
-import { handoverService, SHARED_COUNTER_SOURCE_KEY } from "@/services";
+import { formatBusinessDate } from "@shared/utils/dates";
+import { formatINR, parseRupeesToPaise } from "@shared/utils/money";
+import { handoverService } from "@/services";
+import { SHARED_COUNTER_SOURCE_KEY } from "@shared/utils/handover-sources";
 import {
-  DEMO_LEDGER_EVENT,
-  DEMO_LEDGER_STORAGE_KEY,
   toast,
   useSessionStore,
 } from "@/stores";
-import type {
-  AdminHandoverWorkspaceData,
-  AdminSafeTransaction,
-  MoneyAmount,
-} from "@/types";
+import type { AdminHandoverWorkspaceData } from "@shared/types/admin-screens";
+import type { MoneyAmount } from "@shared/types/money";
+import type { AdminSafeTransaction } from "@shared/types/transaction";
 import {
   createEmptyHandoverValues,
   handoverFormSchema,
@@ -71,15 +69,6 @@ export function formatPaiseAsEditableRupees(paise: MoneyAmount): string {
   return `${whole.toString()}.${String(cents).padStart(2, "0")}`;
 }
 
-function buildSubmissionSignature(values: HandoverFormValues): string {
-  return JSON.stringify({
-    amountInput: values.amountInput.trim(),
-    sourceKey: values.sourceKey.trim(),
-    remarks: values.remarks.trim(),
-    physicalReceiptConfirmed: values.physicalReceiptConfirmed,
-  });
-}
-
 export function useHandover() {
   const router = useRouter();
   const sessionUserId = useSessionStore((state) =>
@@ -118,8 +107,9 @@ export function useHandover() {
   });
 
   const inFlightRef = React.useRef(false);
+  // One key until a save is confirmed, even if the details are edited meanwhile: if a lost reply hid a saved entry, the
+  // server then refuses the changed one instead of saving a second.
   const idempotencyKeyRef = React.useRef<string>(createIdempotencyKey());
-  const lastSignatureRef = React.useRef<string | null>(null);
   const initializedUserRef = React.useRef<string | null>(null);
   const detailReqRef = React.useRef(0);
 
@@ -192,7 +182,6 @@ export function useHandover() {
             "";
           initializedUserRef.current = expectedUserId;
           idempotencyKeyRef.current = createIdempotencyKey();
-          lastSignatureRef.current = null;
           setSubmitError(null);
           setSubmitErrorCode(null);
           setReviewSnapshot(null);
@@ -205,23 +194,7 @@ export function useHandover() {
     };
   }, [sessionUserId, openedBusinessDate, refreshNonce, form]);
 
-  React.useEffect(() => {
-    function handleLedgerUpdate() {
-      setRefreshNonce((n) => n + 1);
-    }
-    function handleStorageChange(event: StorageEvent) {
-      if (event.key === DEMO_LEDGER_STORAGE_KEY || event.key === null) {
-        setRefreshNonce((n) => n + 1);
-      }
-    }
-
-    window.addEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener(DEMO_LEDGER_EVENT, handleLedgerUpdate);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
+  useDataRefresh(() => setRefreshNonce((n) => n + 1));
 
   const isCurrentScope =
     Boolean(sessionUserId) &&
@@ -266,9 +239,7 @@ export function useHandover() {
   const exceedsAvailableBalance =
     parsedAmount !== null && parsedAmount > availableBalancePaise;
 
-  const invalidateIdempotencyForEdit = React.useCallback(() => {
-    idempotencyKeyRef.current = createIdempotencyKey();
-    lastSignatureRef.current = null;
+  const clearErrorForEdit = React.useCallback(() => {
     setSubmitError(null);
     setSubmitErrorCode(null);
   }, []);
@@ -285,9 +256,9 @@ export function useHandover() {
           shouldValidate: false,
         });
       }
-      invalidateIdempotencyForEdit();
+      clearErrorForEdit();
     },
-    [form, invalidateIdempotencyForEdit]
+    [form, clearErrorForEdit]
   );
 
   const setSourceKeyWithReset = React.useCallback(
@@ -302,9 +273,9 @@ export function useHandover() {
           shouldValidate: false,
         });
       }
-      invalidateIdempotencyForEdit();
+      clearErrorForEdit();
     },
-    [form, invalidateIdempotencyForEdit]
+    [form, clearErrorForEdit]
   );
 
   const setRemarksValue = React.useCallback(
@@ -313,9 +284,9 @@ export function useHandover() {
         shouldDirty: true,
         shouldValidate: form.formState.isSubmitted,
       });
-      invalidateIdempotencyForEdit();
+      clearErrorForEdit();
     },
-    [form, invalidateIdempotencyForEdit]
+    [form, clearErrorForEdit]
   );
 
   const setPhysicalReceiptConfirmed = React.useCallback(
@@ -355,8 +326,6 @@ export function useHandover() {
       shouldDirty: false,
       shouldValidate: false,
     });
-    idempotencyKeyRef.current = createIdempotencyKey();
-    lastSignatureRef.current = null;
     setRefreshNonce((n) => n + 1);
   }, [sessionUserId, liveBusinessDate, form]);
 
@@ -414,12 +383,6 @@ export function useHandover() {
           return;
         }
 
-        const sig = buildSubmissionSignature(values);
-        if (lastSignatureRef.current && lastSignatureRef.current !== sig) {
-          idempotencyKeyRef.current = createIdempotencyKey();
-        }
-        lastSignatureRef.current = sig;
-
         setReviewSnapshot({
           amountInput: values.amountInput.trim(),
           amountPaise: amountCheck.paise,
@@ -457,8 +420,6 @@ export function useHandover() {
       shouldDirty: false,
       shouldValidate: false,
     });
-    idempotencyKeyRef.current = createIdempotencyKey();
-    lastSignatureRef.current = null;
   }, [form]);
 
   const confirmHandover = React.useCallback(async () => {
@@ -497,6 +458,8 @@ export function useHandover() {
       if (!result.ok) {
         setSubmitErrorCode(result.error.code);
         setSubmitError(result.error.message);
+        // They have been told what happened, so the next one is a new handover.
+        if (result.error.code === "duplicate_submission") idempotencyKeyRef.current = createIdempotencyKey();
         if (
           result.error.code === "insufficient_balance" ||
           result.error.code === "closed_day" ||
@@ -510,7 +473,6 @@ export function useHandover() {
       // Close confirmation dialog, reset form & prepare clean next-handover key
       setReviewSnapshot(null);
       idempotencyKeyRef.current = createIdempotencyKey();
-      lastSignatureRef.current = null;
 
       const defaultSource =
         data?.sourceOptions.find((o) => o.key === SHARED_COUNTER_SOURCE_KEY)
@@ -569,10 +531,7 @@ export function useHandover() {
         error: null,
       });
 
-      const result = await handoverService.getAuthorizedHandoverDetail(
-        transactionId,
-        openedBusinessDate
-      );
+      const result = await handoverService.getAuthorizedHandoverDetail(transactionId);
 
       if (reqId !== detailReqRef.current) return;
       const currentSession = useSessionStore.getState().session;

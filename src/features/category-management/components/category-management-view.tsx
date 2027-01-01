@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui";
-import type { CategoryDirectoryEntry, CategoryUsageFilter } from "@/types";
+import type { CategoryDirectoryEntry, CategoryUsageFilter } from "@shared/types/catalog";
 import { useCategoryManagement } from "../hooks/use-category-management";
 import {
   CategoryActivationDialog,

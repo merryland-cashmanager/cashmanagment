@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { formatINR } from "@/lib/money";
-import type { AdminDepartmentSummary } from "@/types";
+import { formatINR } from "@shared/utils/money";
+import type { AdminDepartmentSummary } from "@shared/types/admin-screens";
 import { FlowSummaryCard } from "./flow-summary-card";
 
 export interface DepartmentOverviewSectionProps {

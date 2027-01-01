@@ -23,7 +23,7 @@ import {
   SelectValue,
   Switch,
 } from "@/components/ui";
-import { formatDateTimeIST } from "@/lib/dates";
+import { formatDateTimeIST } from "@shared/utils/dates";
 import type {
   Category,
   Department,
@@ -33,7 +33,7 @@ import type {
   StaffCategoryAssignment,
   StaffDirectoryEntry,
   StaffPasswordResetInput,
-} from "@/types";
+} from "@shared/types/catalog";
 import { StaffCategoryAssignmentEditor } from "./staff-category-assignment-editor";
 
 interface MutationResult {
@@ -59,7 +59,7 @@ export function CreateStaffDialog({
   isSubmitting,
   onSubmit,
 }: CreateStaffDialogProps) {
-  const defaultDeptId = departments[0]?.id ?? "dept_wellness";
+  const defaultDeptId = departments[0]?.id ?? "";
   const [name, setName] = React.useState("");
   const [username, setUsername] = React.useState("");
   const [initialPassword, setInitialPassword] = React.useState("");
@@ -75,7 +75,7 @@ export function CreateStaffDialog({
     setUsername("");
     setInitialPassword("");
     setConfirmPassword("");
-    setDepartmentId(departments[0]?.id ?? "dept_wellness");
+    setDepartmentId(departments[0]?.id ?? "");
     setAssignments([]);
     setActive(true);
     setErrorMessage(null);

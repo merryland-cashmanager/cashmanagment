@@ -18,14 +18,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatBusinessDate, formatDateTimeIST } from "@/lib/dates";
-import { reportRecordingTime } from "@/lib/reports";
-import { formatINR } from "@/lib/money";
-import type {
-  ReportData,
-  ReportSectionId,
-  ReportTransactionRow,
-} from "@/types";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
+import { reportRecordingTime } from "@shared/utils/report-options";
+import { formatINR } from "@shared/utils/money";
+import type { ReportData, ReportSectionId, ReportTransactionRow } from "@shared/types/report";
 
 export interface ReportPreviewPanelProps {
   report: ReportData | null;
@@ -374,7 +370,7 @@ export function ReportPreviewPanel({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="neutral">CashTrack Demo Report</Badge>
+                <Badge variant="neutral">CashTrack Report</Badge>
                 <Badge variant="outline">
                   {report.configuration.detailLevel === "summary_only"
                     ? "Summary Only"
@@ -624,8 +620,8 @@ export function ReportPreviewPanel({
                   Receipt Indicators
                 </p>
                 <p className="mt-1 text-base font-semibold text-[var(--foreground)]">
-                  {report.expenseRows.filter((e) => e.hasReceipt).length} of{" "}
-                  {report.expenseRows.length} with receipt references
+                  {report.filteredSummary.expenseReceiptCount} of{" "}
+                  {report.filteredSummary.expenseCount} with receipt references
                 </p>
                 <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                   Image availability is unverified. Check History.
