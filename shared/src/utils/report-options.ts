@@ -60,7 +60,7 @@ export const REPORT_PRESETS: readonly ReportPreset[] = [
     label: "Expense Report",
     shortLabel: "Expenses",
     description:
-      "Effective cash expenses, purpose, recipient, receipt reference indicators, and category/staff breakdowns without closing shortages.",
+      "Effective cash expenses, purpose, recipient, and category/staff breakdowns without closing shortages.",
     defaultDetailLevel: "summary_and_details",
     defaultTransactionType: "expense",
     defaultSummarySections: [
@@ -198,7 +198,7 @@ export const REPORT_SECTION_DEFINITIONS: readonly ReportSectionDefinition[] = [
     id: "expense_details",
     label: "Expense Details",
     description:
-      "Detailed effective Expense rows with purpose, recipient, and receipt indicator.",
+      "Detailed effective Expense rows with purpose and recipient.",
     kind: "detail",
   },
   {

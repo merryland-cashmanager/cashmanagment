@@ -12,7 +12,7 @@
 
 # testing
 /coverage
-
+/ssl
 # next.js
 /.next/
 /out/

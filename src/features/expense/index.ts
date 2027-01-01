@@ -1,8 +1,5 @@
 export { ExpenseForm } from "./components/expense-form";
-export {
-  useExpenseForm,
-  type SelectedReceiptDraft,
-} from "./hooks/use-expense-form";
+export { useExpenseForm } from "./hooks/use-expense-form";
 export {
   createEmptyExpenseValues,
   expenseFormSchema,

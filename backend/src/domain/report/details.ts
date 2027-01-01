@@ -76,7 +76,6 @@ export function buildDetails(
   let consolidatedSalesCount = 0;
   let expenseTotalPaise = 0;
   let expenseCount = 0;
-  let expenseReceiptCount = 0;
   let handoverTotalPaise = 0;
   let handoverCount = 0;
   let signedAdjustmentsTotalPaise = 0;
@@ -134,7 +133,6 @@ export function buildDetails(
       salesCount: tx.salesCount,
       purpose: tx.purpose,
       recipient: tx.recipient,
-      hasReceipt: Boolean(tx.receiptAttachment),
       sourceReference: tx.type === "handover"
         ? tx.sourceReference?.trim() || (tx.handoverSourceType === "shared_counter" ? "Shared Counter" : "Source not recorded")
         : tx.sourceReference,
@@ -167,7 +165,6 @@ export function buildDetails(
     } else if (tx.type === "expense") {
       expenseTotalPaise += tx.amountPaise;
       expenseCount += 1;
-      if (row.hasReceipt) expenseReceiptCount += 1;
       expenseRows.push(row);
     } else if (tx.type === "handover") {
       handoverTotalPaise += tx.amountPaise;
@@ -192,7 +189,6 @@ export function buildDetails(
     consolidatedSalesCount,
     expenseTotalPaise,
     expenseCount,
-    expenseReceiptCount,
     handoverTotalPaise,
     handoverCount,
     signedAdjustmentsTotalPaise,

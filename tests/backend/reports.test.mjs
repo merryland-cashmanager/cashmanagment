@@ -135,7 +135,7 @@ test("E057 corrections are counted once, and requests never change totals", asyn
   assert.equal((await report(filtered({ categoryId: ids.food }))).correctionRows.length, 0);
 });
 
-test("batch sales, receipts and handover sources are reported", async (t) => {
+test("batch sales and handover sources are reported", async (t) => {
   const clinic = await setup(t);
   const { cashIn, expense, handover, batch, report, ids } = clinic;
   await cashIn(300, { ...batch, salesCountInput: "9" }, { person: "priya" });
@@ -146,7 +146,6 @@ test("batch sales, receipts and handover sources are reported", async (t) => {
   assert.equal(built.globalSummary.globalConsolidatedSalesCount, 9);
   assert.equal(built.handoverRows[0].receivedByName, "Meera Nair");
   assert.match(built.handoverRows[0].sourceReference, /Aarav Menon/);
-  assert.equal(built.expenseRows[0].hasReceipt, false);
   assert.equal((await report(filtered({ actorUserId: ids.aarav }, "handover"))).filteredSummary.handoverTotalPaise, 20000);
 });
 
@@ -209,7 +208,7 @@ test("only the chosen sections carry their rows, and a report too long to send i
   await expense(100);
   const summary = await report({ ...config("complete_financial"), detailLevel: "summary_only", selectedSections: ["global_financial_summary", "expense_summary"] });
   assert.deepEqual([summary.cashInRows, summary.expenseRows, summary.handoverRows, summary.adjustmentRows], [[], [], [], []]);
-  assert.deepEqual([summary.filteredSummary.cashInCount, summary.filteredSummary.expenseCount, summary.filteredSummary.expenseReceiptCount], [1, 1, 0]);
+  assert.deepEqual([summary.filteredSummary.cashInCount, summary.filteredSummary.expenseCount], [1, 1]);
 
   await ownerQuery("alter table cash_transactions disable trigger user");
   await ownerQuery(`insert into cash_transactions (public_id, reference_code, business_date, transaction_type, amount_paise, actor_user_id, recorded_by_user_id,

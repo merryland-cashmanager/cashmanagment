@@ -123,8 +123,7 @@ function TransactionPreviewTable({
                         ) : (
                           <p>
                             {tx.purpose ?? "—"}
-                            {tx.recipient ? ` · To: ${tx.recipient}` : ""} ·{" "}
-                            {tx.hasReceipt ? "Receipt reference (unverified)" : "No receipt reference"}
+                            {tx.recipient ? ` · To: ${tx.recipient}` : ""}
                           </p>
                         )}
                       </>
@@ -160,7 +159,7 @@ function TransactionPreviewTable({
                         <th className="py-2 pr-3">
                           {kind === "cash_in"
                             ? "Customer / Batch"
-                            : "Purpose / Recipient / Receipt"}
+                            : "Purpose / Recipient"}
                         </th>
                       </>
                     )}
@@ -233,16 +232,11 @@ function TransactionPreviewTable({
                             ) : (
                               <div>
                                 <div>{tx.purpose ?? "—"}</div>
-                                <div className="text-xs text-[var(--muted-foreground)]">
-                                  {[
-                                    tx.recipient ? `To: ${tx.recipient}` : null,
-                                    tx.hasReceipt
-                                      ? "Receipt reference (unverified)"
-                                      : "No receipt reference",
-                                  ]
-                                    .filter(Boolean)
-                                    .join(" · ")}
-                                </div>
+                                {tx.recipient ? (
+                                  <div className="text-xs text-[var(--muted-foreground)]">
+                                    To: {tx.recipient}
+                                  </div>
+                                ) : null}
                               </div>
                             )}
                             {tx.remarks ? <div>{tx.remarks}</div> : null}
@@ -599,34 +593,20 @@ export function ReportPreviewPanel({
               Expense Summary{" "}
               {report.filteredSummary.hasActiveFilters ? "(Filtered)" : ""}
             </h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                  Effective Expenses
-                </p>
-                <AmountDisplay
-                  paise={report.filteredSummary.expenseTotalPaise}
-                  tone="negative"
-                  size="lg"
-                  className="mt-1"
-                />
-                <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                  {report.filteredSummary.expenseCount} effective expense(s) ·
-                  Closing shortages excluded
-                </p>
-              </div>
-              <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
-                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                  Receipt Indicators
-                </p>
-                <p className="mt-1 text-base font-semibold text-[var(--foreground)]">
-                  {report.filteredSummary.expenseReceiptCount} of{" "}
-                  {report.filteredSummary.expenseCount} with receipt references
-                </p>
-                <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                  Image availability is unverified. Check History.
-                </p>
-              </div>
+            <div className="rounded-[12px] bg-[var(--surface)] p-3.5 shadow-[var(--shadow-recessed-sm)]">
+              <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                Effective Expenses
+              </p>
+              <AmountDisplay
+                paise={report.filteredSummary.expenseTotalPaise}
+                tone="negative"
+                size="lg"
+                className="mt-1"
+              />
+              <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+                {report.filteredSummary.expenseCount} effective expense(s) ·
+                Closing shortages excluded
+              </p>
             </div>
           </CardContent>
         </Card>

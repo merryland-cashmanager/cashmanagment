@@ -43,9 +43,14 @@ export function createSupabaseStorage(supabase: NonNullable<Env["supabase"]>, se
   };
 }
 
+const refuse = async (): Promise<never> => {
+  throw new SetupError("Receipt storage is not set up: SUPABASE_URL, SUPABASE_SECRET_KEY");
+};
+/** The screens don't offer photos, so the app runs without a bucket. */
+const noStorage: ReceiptStorage = { put: refuse, get: refuse, remove: refuse };
+
 export function createReceiptStorage(): ReceiptStorage {
   const { supabase } = readEnv();
   if (supabase) return createSupabaseStorage(supabase);
-  if (process.env.NODE_ENV === "production") throw new SetupError("Receipt storage is not set up: SUPABASE_URL, SUPABASE_SECRET_KEY");
-  return createMemoryStorage();
+  return process.env.NODE_ENV === "production" ? noStorage : createMemoryStorage();
 }

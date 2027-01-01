@@ -25,7 +25,6 @@ import {
   Card,
   CardContent,
   ChoiceGroup,
-  FilePicker,
   Input,
   Label,
   Textarea,
@@ -35,7 +34,6 @@ import { EXPENSE_LIMITS } from "@shared/utils/limits";
 import { formatBusinessDate } from "@shared/utils/dates";
 import { formatINR } from "@shared/utils/money";
 import { cn } from "@/lib/utils";
-import { formatReceiptFileSize } from "@/lib/receipt";
 import { useErrorToast } from "@/hooks/use-error-toast";
 
 export function ExpenseForm() {
@@ -58,17 +56,12 @@ export function ExpenseForm() {
     availableSharedBalancePaise,
     estimatedRemainingBalancePaise,
     exceedsAvailableBalancePreview,
-    activeReceipt,
-    receiptError,
-    isValidatingReceipt,
     isSubmitting,
     submitError,
     clearSubmitError,
     leaveConfirmOpen,
     setLeaveConfirmOpen,
     handleSelectCategory,
-    handleSelectReceipt,
-    handleRemoveReceipt,
     handleCancelNavigation,
     confirmLeavePage,
     submitForm,
@@ -425,41 +418,6 @@ export function ExpenseForm() {
                 </div>
               </div>
 
-              {/* Optional Receipt Photo Attachment */}
-              <div className="space-y-2.5">
-                <Label htmlFor="expense-receipt-input">
-                  Receipt Photo (Optional)
-                </Label>
-
-                <FilePicker
-                  id="expense-receipt-input"
-                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-                  hint="A JPEG, PNG or WebP photo. Large photos are made smaller."
-                  busy={isValidatingReceipt}
-                  disabled={inputsDisabled}
-                  selected={
-                    activeReceipt
-                      ? {
-                          previewUrl: activeReceipt.previewUrl,
-                          fileName: activeReceipt.fileName,
-                          detail: formatReceiptFileSize(activeReceipt.sizeBytes),
-                        }
-                      : null
-                  }
-                  onSelect={(file) => void handleSelectReceipt(file)}
-                  onRemove={handleRemoveReceipt}
-                />
-
-                {receiptError ? (
-                  <p
-                    role="alert"
-                    className="text-xs font-medium text-[var(--destructive)]"
-                  >
-                    {receiptError}
-                  </p>
-                ) : null}
-              </div>
-
               {/* Remarks */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
@@ -513,7 +471,7 @@ export function ExpenseForm() {
                   type="submit"
                   variant="primary"
                   size="lg"
-                  disabled={inputsDisabled || isValidatingReceipt}
+                  disabled={inputsDisabled}
                   className="sm:min-w-48"
                 >
                   {isSubmitting ? (
@@ -541,7 +499,7 @@ export function ExpenseForm() {
         open={leaveConfirmOpen}
         onOpenChange={setLeaveConfirmOpen}
         title="Discard unsaved Expense entry?"
-        description="You have entered expense details or selected a receipt image that have not been saved yet. Leaving now will discard them."
+        description="You have entered expense details that have not been saved yet. Leaving now will discard them."
         confirmLabel="Discard & Leave"
         cancelLabel="Keep Editing"
         destructive

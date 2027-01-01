@@ -616,13 +616,6 @@ export function ReportPdfDocument({ report }: { report: ReportData }) {
                   Reported separately as signed adjustments
                 </Text>
               </View>
-              <View style={styles.kpiCard} wrap={false}>
-                <Text style={styles.kpiLabel}>Receipt Images</Text>
-                <Text style={styles.kpiValue}>Reference Only</Text>
-                <Text style={styles.kpiMeta}>
-                  Availability unverified. Check History.
-                </Text>
-              </View>
             </View>
           </View>
         ) : null}
@@ -1308,7 +1301,7 @@ export function ReportPdfDocument({ report }: { report: ReportData }) {
                     Category
                   </Text>
                   <Text style={[styles.tableHeaderText, { width: "26%" }]}>
-                    Purpose / Recipient / Receipt
+                    Purpose / Recipient
                   </Text>
                   <Text
                     style={[
@@ -1358,7 +1351,6 @@ export function ReportPdfDocument({ report }: { report: ReportData }) {
                         {pdfText(
                           [
                             tx.recipient ? `To: ${tx.recipient}` : null,
-                            tx.hasReceipt ? "Receipt reference (unverified)" : "No receipt reference",
                             tx.remarks,
                           ]
                             .filter(Boolean)

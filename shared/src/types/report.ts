@@ -153,7 +153,6 @@ export interface ReportFilteredActivitySummary {
   consolidatedSalesCount: number;
   expenseTotalPaise: MoneyAmount;
   expenseCount: number;
-  expenseReceiptCount: number;
   handoverTotalPaise: MoneyAmount;
   handoverCount: number;
   signedAdjustmentsTotalPaise: MoneyAmount;
@@ -181,7 +180,6 @@ export interface ReportTransactionRow {
   salesCount?: number;
   purpose?: string;
   recipient?: string;
-  hasReceipt: boolean;
   sourceReference?: string;
   handoverSourceType?: HandoverSourceType;
   handoverSourceUserId?: string;

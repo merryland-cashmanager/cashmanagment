@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { signInRoute } from "@backend/routes/auth";
-import { createSupabaseStorage } from "@backend/core/receipt-storage";
+import { createReceiptStorage, createSupabaseStorage } from "@backend/core/receipt-storage";
 import { createExpenseRoute } from "@backend/routes/expense";
 import { dailyJobRoute } from "@backend/routes/maintenance";
 import { uploadReceiptRoute } from "@backend/routes/receipts";
@@ -126,4 +126,14 @@ test("an older Supabase service key is a real token, so it goes in both headers"
   });
   await storage.put("abc", PNG, "image/png");
   assert.deepEqual([headers.apikey, headers.authorization], ["eyJhbGciOi.x.y", "Bearer eyJhbGciOi.x.y"]);
+});
+
+test("in production without photo storage the app starts, and only photos are refused", async (t) => {
+  const before = process.env.NODE_ENV;
+  t.after(() => (before === undefined ? delete process.env.NODE_ENV : (process.env.NODE_ENV = before)));
+  process.env.NODE_ENV = "production";
+  const storage = createReceiptStorage();
+  await assert.rejects(storage.put("abc", PNG, "image/png"), /not set up/);
+  await assert.rejects(storage.get("abc"), /not set up/);
+  await assert.rejects(storage.remove("abc"), /not set up/);
 });

@@ -1,7 +1,7 @@
 import type { ReportEntry } from "../../types/report";
 import type { TransactionRecord } from "../../types/ledger";
 
-/** A stored entry in the shape the report builder reads. Receipts are only counted, never located. */
+/** A stored entry in the shape the report builder reads. */
 export function toReportEntry(row: TransactionRecord, correctedById: string | undefined): ReportEntry {
   const optional = <T>(value: T | null) => value ?? undefined;
   return {
@@ -20,7 +20,6 @@ export function toReportEntry(row: TransactionRecord, correctedById: string | un
     salesCount: optional(row.salesCount),
     purpose: optional(row.purpose),
     recipient: optional(row.recipient),
-    receiptAttachment: row.receipt ? { ...row.receipt, transactionId: row.id, storageKey: "" } : undefined,
     sourceReference: optional(row.handoverSourceName),
     handoverSourceType: optional(row.handoverSourceType),
     handoverSourceUserId: optional(row.handoverSourceUserId),

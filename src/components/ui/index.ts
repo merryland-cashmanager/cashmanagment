@@ -9,7 +9,6 @@ export * from "./choice-group";
 export * from "./date-picker";
 export * from "./dialog";
 export * from "./dropdown-menu";
-export * from "./file-picker";
 export * from "./icon-button";
 export * from "./input";
 export * from "./label";

@@ -9,7 +9,6 @@ import {
   Card,
   CardContent,
   Checkbox,
-  FilePicker,
   Input,
   Label,
   Select,
@@ -28,7 +27,6 @@ import { formatINR, parseRupeesToPaise } from "@shared/utils/money";
 import { cashInService, expenseService } from "@/services";
 import { entryOptions, reviewEntry } from "@/services/admin-entry-service";
 import { toast } from "@/stores";
-import { formatReceiptFileSize, validateReceiptAttachment } from "@/lib/receipt";
 
 type Errors = Partial<Record<string, string>>;
 
@@ -110,7 +108,6 @@ export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
   const [date, setDate] = React.useState("");
   const [batch, setBatch] = React.useState(false);
   const [confirmed, setConfirmed] = React.useState(false);
-  const [receipt, setReceipt] = React.useState<{ file: File; url: string } | null>(null);
   const [preview, setPreview] = React.useState<Awaited<ReturnType<typeof reviewEntry>>>();
   const [errors, setErrors] = React.useState<Errors>({});
   const [message, setMessage] = React.useState("");
@@ -129,14 +126,6 @@ export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
       })
       .catch((error) => setLoadError(error.message));
   }, []);
-
-  const receiptUrl = receipt?.url;
-  React.useEffect(
-    () => () => {
-      if (receiptUrl) URL.revokeObjectURL(receiptUrl);
-    },
-    [receiptUrl]
-  );
 
   if (loadError) {
     return <ErrorState title={`Unable to open ${title}`} description={loadError} />;
@@ -160,7 +149,6 @@ export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
     form.reset();
     setBatch(false);
     setConfirmed(false);
-    setReceipt(null);
     setDepartment("");
     setCategory("");
     setDate(dates.includes(today) ? today : "");
@@ -195,10 +183,6 @@ export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
     setBusy(true);
     setMessage("");
     try {
-      if (receipt) {
-        const result = await validateReceiptAttachment(receipt.file);
-        if (!result.ok) throw new Error(result.error);
-      }
       key.current ||= crypto.randomUUID();
       const input = {
         departmentId: department,
@@ -232,7 +216,6 @@ export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
             ...input,
             purpose: read("purpose"),
             recipient: read("recipient"),
-            receiptFile: receipt?.file ?? null,
           })
         : await cashInService.createCashIn({
             ...input,
@@ -339,33 +322,6 @@ export function AdminEntry({ type }: { type: "expense" | "cash_in" }) {
                       maxLength={EXPENSE_LIMITS.RECIPIENT_MAX}
                     />
                   </Field>
-                  <div className="space-y-2">
-                    <Label htmlFor="admin-entry-receipt">Receipt photo (optional)</Label>
-                    <FilePicker
-                      id="admin-entry-receipt"
-                      name="receipt"
-                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-                      hint="A JPEG, PNG or WebP photo. Large photos are made smaller."
-                      disabled={busy}
-                      selected={
-                        receipt
-                          ? {
-                              previewUrl: receipt.url,
-                              fileName: receipt.file.name,
-                              detail: formatReceiptFileSize(receipt.file.size),
-                            }
-                          : null
-                      }
-                      onSelect={(file) => {
-                        edited();
-                        setReceipt({ file, url: URL.createObjectURL(file) });
-                      }}
-                      onRemove={() => {
-                        edited();
-                        setReceipt(null);
-                      }}
-                    />
-                  </div>
                 </>
               ) : (
                 <>

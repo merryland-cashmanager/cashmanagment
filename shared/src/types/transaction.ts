@@ -236,7 +236,6 @@ export interface CreateExpenseInput {
   purpose: string;
   recipient?: string;
   remarks?: string;
-  receiptFile?: File | null;
   openedBusinessDate: string;
   idempotencyKey: string;
 }

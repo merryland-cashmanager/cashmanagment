@@ -4,7 +4,6 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import { validateReceiptAttachment } from "@/lib/receipt";
 import { useDataRefresh } from "@/hooks/use-data-refresh";
 import { useIstBusinessDate } from "@/hooks/use-ist-business-date";
 import { formatBusinessDate } from "@shared/utils/dates";
@@ -37,15 +36,6 @@ interface OpenedScopeState {
   businessDate: string;
 }
 
-export interface SelectedReceiptDraft {
-  userId: string;
-  file: File;
-  previewUrl: string;
-  fileName: string;
-  sizeBytes: number;
-  mimeType: string;
-}
-
 function createIdempotencyKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return `expense_${crypto.randomUUID()}`;
@@ -66,10 +56,6 @@ export function useExpenseForm() {
   const [refreshNonce, setRefreshNonce] = React.useState(0);
   const [contextState, setContextState] =
     React.useState<ContextFetchState | null>(null);
-  const [receiptDraft, setReceiptDraft] =
-    React.useState<SelectedReceiptDraft | null>(null);
-  const [receiptError, setReceiptError] = React.useState<string | null>(null);
-  const [isValidatingReceipt, setIsValidatingReceipt] = React.useState(false);
 
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [submitErrorCode, setSubmitErrorCode] = React.useState<string | null>(
@@ -83,7 +69,6 @@ export function useExpenseForm() {
   // server then refuses the changed one instead of saving a second.
   const idempotencyKeyRef = React.useRef<string>(createIdempotencyKey());
   const initializedUserRef = React.useRef<string | null>(null);
-  const activePreviewUrlRef = React.useRef<string | null>(null);
 
   const openedBusinessDate =
     sessionUserId && openedScope?.userId === sessionUserId
@@ -106,16 +91,6 @@ export function useExpenseForm() {
   const watchedValues = useWatch({
     control: form.control,
   });
-
-  // Clean up any dangling preview object URL on unmount or user sign-out
-  React.useEffect(() => {
-    return () => {
-      if (activePreviewUrlRef.current) {
-        URL.revokeObjectURL(activePreviewUrlRef.current);
-        activePreviewUrlRef.current = null;
-      }
-    };
-  }, [sessionUserId]);
 
   React.useEffect(() => {
     if (!sessionUserId) return;
@@ -151,8 +126,6 @@ export function useExpenseForm() {
           idempotencyKeyRef.current = createIdempotencyKey();
           setSubmitError(null);
           setSubmitErrorCode(null);
-          setReceiptError(null);
-          setReceiptDraft(null);
           form.reset(createEmptyExpenseValues(defaultCategory));
         }
       });
@@ -188,11 +161,6 @@ export function useExpenseForm() {
       ) ?? expenseCategories[0] ?? null,
     [expenseCategories, watchedValues.categoryId]
   );
-
-  const activeReceipt =
-    sessionUserId && receiptDraft?.userId === sessionUserId
-      ? receiptDraft
-      : null;
 
   const closingStatus = dashboardData?.operationalStatus.closingStatus ?? "open";
   const isDayBlocked =
@@ -243,10 +211,9 @@ export function useExpenseForm() {
       amountFilled ||
       purposeFilled ||
       recipientFilled ||
-      remarksFilled ||
-      Boolean(activeReceipt)
+      remarksFilled
     );
-  }, [watchedValues, activeReceipt]);
+  }, [watchedValues]);
 
   React.useEffect(() => {
     if (!hasUnsavedChanges || isSubmitting) return;
@@ -290,64 +257,7 @@ export function useExpenseForm() {
     [form]
   );
 
-  const handleSelectReceipt = React.useCallback(
-    async (file: File | null) => {
-      if (!file || !sessionUserId) return;
-      const expectedUserId = sessionUserId;
-      setReceiptError(null);
-      setSubmitError(null);
-      setSubmitErrorCode(null);
-      setIsValidatingReceipt(true);
-
-      try {
-        const result = await validateReceiptAttachment(file);
-        if (useSessionStore.getState().session?.user.id !== expectedUserId) {
-          return;
-        }
-        if (!result.ok) {
-          setReceiptError(result.error);
-          return;
-        }
-
-        const nextPreviewUrl = URL.createObjectURL(file);
-        if (activePreviewUrlRef.current) {
-          URL.revokeObjectURL(activePreviewUrlRef.current);
-        }
-        activePreviewUrlRef.current = nextPreviewUrl;
-
-        setReceiptDraft({
-          userId: expectedUserId,
-          file,
-          previewUrl: nextPreviewUrl,
-          fileName: result.fileName,
-          sizeBytes: result.sizeBytes,
-          mimeType: result.mimeType,
-        });
-      } finally {
-        setIsValidatingReceipt(false);
-      }
-    },
-    [sessionUserId]
-  );
-
-  const handleRemoveReceipt = React.useCallback(() => {
-    if (activePreviewUrlRef.current) {
-      URL.revokeObjectURL(activePreviewUrlRef.current);
-      activePreviewUrlRef.current = null;
-    }
-    setReceiptDraft(null);
-    setReceiptError(null);
-    setSubmitError(null);
-    setSubmitErrorCode(null);
-  }, []);
-
   const resetAllDraftState = React.useCallback(() => {
-    if (activePreviewUrlRef.current) {
-      URL.revokeObjectURL(activePreviewUrlRef.current);
-      activePreviewUrlRef.current = null;
-    }
-    setReceiptDraft(null);
-    setReceiptError(null);
     setSubmitError(null);
     setSubmitErrorCode(null);
     idempotencyKeyRef.current = createIdempotencyKey();
@@ -373,7 +283,7 @@ export function useExpenseForm() {
     (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       void form.handleSubmit(async (values) => {
-        if (inFlightRef.current || isSubmitting || isValidatingReceipt) return;
+        if (inFlightRef.current || isSubmitting) return;
 
         if (isDayBlocked) {
           setSubmitError(
@@ -404,7 +314,6 @@ export function useExpenseForm() {
             purpose: values.purpose,
             recipient: values.recipient,
             remarks: values.remarks,
-            receiptFile: activeReceipt?.file ?? null,
             openedBusinessDate,
             idempotencyKey: idempotencyKeyRef.current,
           });
@@ -421,8 +330,6 @@ export function useExpenseForm() {
                 type: "manual",
                 message: result.error.message,
               });
-            } else if (result.error.code === "receipt_storage_failed") {
-              setReceiptError(result.error.message);
             } else if (
               result.error.code === "date_rollover" ||
               result.error.code === "closed_day"
@@ -454,13 +361,11 @@ export function useExpenseForm() {
       })(event);
     },
     [
-      activeReceipt,
       blockedMessage,
       form,
       hasDateRollover,
       isDayBlocked,
       isSubmitting,
-      isValidatingReceipt,
       liveBusinessDate,
       openedBusinessDate,
       resetAllDraftState,
@@ -487,9 +392,6 @@ export function useExpenseForm() {
     availableSharedBalancePaise,
     estimatedRemainingBalancePaise,
     exceedsAvailableBalancePreview,
-    activeReceipt,
-    receiptError,
-    isValidatingReceipt,
     hasUnsavedChanges,
     isSubmitting,
     submitError,
@@ -498,8 +400,6 @@ export function useExpenseForm() {
     leaveConfirmOpen,
     setLeaveConfirmOpen,
     handleSelectCategory,
-    handleSelectReceipt,
-    handleRemoveReceipt,
     handleCancelNavigation,
     confirmLeavePage,
     submitForm,
