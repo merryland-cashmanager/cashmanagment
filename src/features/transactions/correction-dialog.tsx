@@ -341,12 +341,12 @@ export function CorrectionDialog({ entry, request, onBack, onDone }: CorrectionD
                   </Field>
                 </>
               ) : null}
-              <Field id="fix-remarks" label="Remarks">
+              <Field id="fix-remarks" label="Remarks" counter>
                 <Input autoComplete="off" maxLength={CORRECTION_LIMITS.REMARKS_MAX} {...text("remarks")} />
               </Field>
             </>
           )}
-          <Field id="fix-reason" label="What was wrong?" required error={reasonMissing && !draft.reason.trim() ? "Say what was wrong." : undefined}>
+          <Field id="fix-reason" label="What was wrong?" counter required error={reasonMissing && !draft.reason.trim() ? "Say what was wrong." : undefined}>
             <Textarea rows={2} maxLength={CORRECTION_LIMITS.REASON_MAX} {...text("reason")} />
           </Field>
           {problem}

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Loader2 } from "lucide-react";
-import { AmountDisplay, Field } from "@/components/shared";
+import { AmountDisplay, Field, Tick } from "@/components/shared";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -36,6 +36,8 @@ interface CountFormProps {
   submitted?: { paise: number; remarks?: string };
   /** Shown only after an amount is typed, so the count isn't led by it. */
   hideExpected?: boolean;
+  /** What the person says is true of the cash itself. */
+  tickLabel: string;
   submitLabel: string;
   confirm: { title: string; description: string; label: string };
   /** An extra button beside submit. */
@@ -46,9 +48,10 @@ interface CountFormProps {
 }
 
 /** Enter the cash in the drawer, explain any difference, and confirm. Used by staff and owner. */
-export function CountForm({ title, description, expectedPaise, submitted, hideExpected, submitLabel, confirm, secondary, disabled = false, onSave }: CountFormProps) {
+export function CountForm({ title, description, expectedPaise, submitted, hideExpected, tickLabel, submitLabel, confirm, secondary, disabled = false, onSave }: CountFormProps) {
   const [cash, setCash] = React.useState(submitted ? formatPaiseAsEditableRupees(submitted.paise) || "0" : "");
   const [typedReason, setTypedReason] = React.useState<string | null>(null);
+  const [ticked, setTicked] = React.useState(false);
   const [tried, setTried] = React.useState(false);
   const [idempotencyKey, setIdempotencyKey] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -82,7 +85,7 @@ export function CountForm({ title, description, expectedPaise, submitted, hideEx
           onSubmit={(event) => {
             event.preventDefault();
             setTried(true);
-            const first = errors.cash ? "count-cash" : errors.reason ? "count-reason" : null;
+            const first = errors.cash ? "count-cash" : errors.reason ? "count-reason" : ticked ? null : "count-ticked";
             if (first) document.getElementById(first)?.focus();
             else {
               setProblem(null);
@@ -97,7 +100,11 @@ export function CountForm({ title, description, expectedPaise, submitted, hideEx
 
           <fieldset disabled={disabled} className="min-w-0 space-y-5">
             <Field id="count-cash" label="Cash counted" required error={tried ? errors.cash : undefined}>
-              <AmountInput name="cash" value={cash} onChange={(event) => setCash(event.target.value)} />
+              <AmountInput name="cash" value={cash} onChange={(event) => {
+                  setCash(event.target.value);
+                  // Another amount is another count.
+                  setTicked(false);
+                }} />
             </Field>
 
             {hideExpected && countedPaise === null ? null : (
@@ -112,6 +119,7 @@ export function CountForm({ title, description, expectedPaise, submitted, hideEx
             {showReason ? (
               <Field
                 id="count-reason"
+                counter
                 label={differencePaise === 0 ? "Why is your count different?" : "Why doesn't it match?"}
                 required
                 error={tried ? errors.reason : undefined}
@@ -119,6 +127,7 @@ export function CountForm({ title, description, expectedPaise, submitted, hideEx
                 <Textarea name="reason" rows={2} maxLength={CLOSING_LIMITS.REASON_MAX} value={reason} onChange={(event) => setTypedReason(event.target.value)} />
               </Field>
             ) : null}
+            <Tick id="count-ticked" label={tickLabel} checked={ticked} error={tried && !ticked ? "Tick this once it is true." : undefined} onChange={setTicked} />
           </fieldset>
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

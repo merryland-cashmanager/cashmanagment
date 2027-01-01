@@ -17,6 +17,7 @@ export function StaffTodayView() {
       <PageHeader title="My entries today" description={formatBusinessDate(data.businessDate)} />
       <TodayEntries
         entries={data.transactions}
+        categories={data.assignedCategories}
         types={[
           { value: "cash_in", label: "Cash In" },
           { value: "expense", label: "Expenses" },

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
-import { Details, EmptyState, ErrorState, FilterPanel, Pager, SkeletonRows } from "@/components/shared";
+import { Details, EmptyState, ErrorState, FilterPanel, Pager, Pick, SkeletonRows } from "@/components/shared";
 import { Button, Card, CardContent, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui";
 import { useDebounced } from "@/hooks/use-debounced";
 import { useLiveData } from "@/hooks/use-live-data";
@@ -14,7 +14,6 @@ import { formatBusinessDate, formatDateTimeIST, formatTimeIST, getCurrentBusines
 import { auditFacts, auditSubject } from "./audit-text";
 import { DateFilter, LAST_WEEK, isRangeReady } from "./date-filter";
 import { groupByDay } from "./group-by-day";
-import { Pick } from "./pick";
 
 const START = { ...LAST_WEEK, actorUserId: "all", eventType: "all" as "all" | AuditEventType, searchQuery: "", page: 1 };
 const ACTIONS = Object.entries(AUDIT_LABELS).map(([id, name]) => ({ id, name }));

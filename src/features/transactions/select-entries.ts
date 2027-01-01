@@ -4,18 +4,22 @@ export interface EntryFilter {
   type: "all" | Entry["type"];
   /** A user id, or "all". */
   person: string;
+  departmentId: string;
+  categoryId: string;
   query: string;
 }
 
-export const NO_FILTER: EntryFilter = { type: "all", person: "all", query: "" };
+export const NO_FILTER: EntryFilter = { type: "all", person: "all", departmentId: "all", categoryId: "all", query: "" };
 
 const isBy = (entry: Entry, person: string) => "actorName" in entry && (entry.actorUserId === person || entry.handoverSourceUserId === person);
 
-export function selectEntries<T extends Entry>(entries: readonly T[], { type, person, query }: EntryFilter): T[] {
+export function selectEntries<T extends Entry>(entries: readonly T[], { type, person, departmentId, categoryId, query }: EntryFilter): T[] {
   const wanted = query.trim().toLowerCase();
   return entries.filter((entry) => {
     if (type !== "all" && entry.type !== type) return false;
     if (person !== "all" && !isBy(entry, person)) return false;
+    if (departmentId !== "all" && entry.departmentId !== departmentId) return false;
+    if (categoryId !== "all" && entry.categoryId !== categoryId) return false;
     if (!wanted) return true;
     const words = [entry.referenceCode, entry.categoryName, entry.departmentName, entrySubject(entry), entry.remarks, "actorName" in entry ? entry.actorName : ""];
     return words.some((word) => word?.toLowerCase().includes(wanted));

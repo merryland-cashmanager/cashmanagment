@@ -27,6 +27,8 @@ export function AdminTodayView() {
       <TodayEntries
         entries={data.transactions}
         people={data.staffMembers}
+        departments={data.departments}
+        categories={data.categories}
         types={[
           { value: "cash_in", label: "Cash In" },
           { value: "expense", label: "Expenses" },

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Details, EmptyState, ErrorState, Field, FormDialog, LoadingState } from "@/components/shared";
+import { Details, EmptyState, ErrorState, Field, FormDialog, LoadingState, Pick } from "@/components/shared";
 import { Badge, Button, Card, CardContent, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Tabs, TabsList, TabsTrigger, Textarea } from "@/components/ui";
 import { CorrectionDialog } from "@/features/transactions/correction-dialog";
 import { EntryDialog } from "@/features/transactions/entry-dialog";
@@ -10,7 +10,7 @@ import { correctionService, transactionService } from "@/services";
 import { toast } from "@/stores";
 import type { CorrectionRequest } from "@shared/types/correction";
 import type { CorrectionRequestStatus } from "@shared/types/transaction";
-import { formatDateTimeIST } from "@shared/utils/dates";
+import { formatBusinessDate, formatDateTimeIST } from "@shared/utils/dates";
 import { CORRECTION_LIMITS } from "@shared/utils/limits";
 import { formatINR } from "@shared/utils/money";
 
@@ -62,7 +62,7 @@ function RefuseDialog({ request, onClose }: { request: CorrectionRequest; onClos
 
   return (
     <FormDialog title="Refuse this request?" description={`${request.originalTransactionRef} stays as it is.`} submitLabel="Refuse" destructive onSubmit={refuse} onClose={onClose}>
-      <Field id="refuse-reason" label={`Answer to ${request.requestedByName}`} required error={error}>
+      <Field id="refuse-reason" label={`Answer to ${request.requestedByName}`} counter required error={error}>
         <Textarea
           rows={3}
           maxLength={CORRECTION_LIMITS.REASON_MAX}
@@ -102,6 +102,8 @@ function FixDialog({ request, onClose }: { request: CorrectionRequest; onClose: 
 export function RequestsTab() {
   const { data, error, reload } = useLiveData("history:requests", () => correctionService.getAdminCorrectionRequests());
   const [status, setStatus] = React.useState<"all" | CorrectionRequestStatus>("all");
+  const [person, setPerson] = React.useState("all");
+  const [day, setDay] = React.useState("all");
   const [open, setOpen] = React.useState<{ kind: "fix" | "refuse"; request: CorrectionRequest } | null>(null);
   const [openEntry, setOpenEntry] = React.useState<string | null>(null);
 
@@ -110,7 +112,8 @@ export function RequestsTab() {
     return <ErrorState title="Unable to show requests" description={error} onRetry={() => void reload()} />;
   }
   if (data.requests.length === 0) return <EmptyState title="No requests" description="When staff ask you to fix an entry, it shows here." />;
-  const shown = data.requests.filter((request) => status === "all" || request.status === status);
+  const shown = data.requests.filter((request) => (status === "all" || request.status === status) && (person === "all" || request.requestedByUserId === person) && (day === "all" || request.businessDate === day));
+  const days = [...new Set(data.requests.map((request) => request.businessDate))].toSorted().toReversed();
   return (
     <div className="space-y-4">
       <Tabs filter value={status} onValueChange={(next) => setStatus(next as typeof status)}>
@@ -121,7 +124,11 @@ export function RequestsTab() {
           <TabsTrigger value="rejected">Refused</TabsTrigger>
         </TabsList>
       </Tabs>
-      {shown.length === 0 ? <EmptyState title="None here" description="Choose another status to see the rest." /> : null}
+      <div className="grid gap-3 sm:max-w-xl sm:grid-cols-2">
+        <Pick label="Person" all="Everyone" value={person} options={data.staffMembers} onChange={setPerson} />
+        <Pick label="Day" all="All days" value={day} options={days.map((date) => ({ id: date, name: formatBusinessDate(date) }))} onChange={setDay} />
+      </div>
+      {shown.length === 0 ? <EmptyState title="None here" description="Choose another status, person or day to see the rest." /> : null}
       {shown.map((request) => {
         const entry = request.originalSnapshot;
         return (

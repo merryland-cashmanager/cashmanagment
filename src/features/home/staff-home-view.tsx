@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarCheck2, FileEdit, Lock, Minus, Plus, RotateCcw } from "lucide-react";
+import { ArrowRight, CalendarCheck2, FileEdit, Lock, Minus, Plus, RotateCcw, Tag } from "lucide-react";
 import { AmountDisplay, EmptyState, ErrorState, Notice, PageSkeleton, SectionHeader } from "@/components/shared";
 import { Button, Card, CardContent } from "@/components/ui";
 import { LifecycleBadge } from "@/features/closing/closing-parts";
@@ -10,6 +10,13 @@ import { useLiveData } from "@/hooks/use-live-data";
 import { staffWorkspaceService } from "@/services";
 import { formatBusinessDate } from "@shared/utils/dates";
 import { formatINR } from "@shared/utils/money";
+
+const CLOSING_NOTE = {
+  open: "Count the cash at the end of the day.",
+  submitted: "The cash is counted. The owner will check it and close the day.",
+  recount_required: "The cash must be counted again.",
+  locked: "The owner closed today.",
+};
 
 const entries = (count: number) => `${count} ${count === 1 ? "entry" : "entries"}`;
 
@@ -114,17 +121,43 @@ export function StaffHomeView() {
         {data.recentTransactions.length > 0 ? <EntryList entries={data.recentTransactions} /> : <EmptyState title="Nothing recorded yet" description="Your entries for today show here." />}
       </section>
 
-      {lifecycle === "open" ? (
-        <Button asChild variant="secondary" size="lg" className="w-full justify-between text-left">
-          <Link href="/staff/closing">
-            <span className="flex items-center gap-2.5">
-              <CalendarCheck2 className="text-[var(--primary)]" aria-hidden="true" />
-              Count the cash
-            </span>
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </Button>
-      ) : null}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardContent className="space-y-3 p-5">
+            <h2 className="flex items-center gap-2.5 text-base font-semibold text-[var(--foreground)]">
+              <Tag className="size-4 text-[var(--primary)]" aria-hidden="true" />
+              What I can record
+            </h2>
+            {data.assignedCategories.length === 0 ? <p className="text-sm text-[var(--foreground-secondary)]">Nothing yet. Ask the owner to give you a category.</p> : null}
+            <ul className="divide-y divide-[var(--hairline)]">
+              {data.assignedCategories.map((category) => (
+                <li key={category.id} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2 text-sm">
+                  <span className="min-w-0 font-medium break-words text-[var(--foreground)]">{category.name}</span>
+                  <span className="text-[var(--foreground-secondary)]">{[category.canCashIn && "Cash In", category.canExpense && "Expense"].filter(Boolean).join(" and ")}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="space-y-3 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2.5 text-base font-semibold text-[var(--foreground)]">
+                <CalendarCheck2 className="size-4 text-[var(--primary)]" aria-hidden="true" />
+                Daily Closing
+              </h2>
+              <LifecycleBadge lifecycle={lifecycle} />
+            </div>
+            <p className="text-sm text-[var(--foreground-secondary)]">{CLOSING_NOTE[lifecycle]}</p>
+            <Button asChild variant="secondary">
+              <Link href="/staff/closing">
+                <span>{lifecycle === "open" || lifecycle === "recount_required" ? "Count the cash" : "See the closing"}</span>
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

@@ -41,7 +41,7 @@ export function ReopenDialog({ closing, onClose }: { closing: DailyClosing; onCl
       onSubmit={reopen}
       onClose={onClose}
     >
-      <Field id="reopen-reason" label="What needs fixing?" required error={error}>
+      <Field id="reopen-reason" label="What needs fixing?" counter required error={error}>
         <Textarea
           rows={3}
           maxLength={CLOSING_LIMITS.REASON_MAX}

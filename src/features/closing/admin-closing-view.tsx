@@ -236,6 +236,7 @@ export function AdminClosingView() {
             description={`Change the amount if you find something else. ${formatBusinessDate(record.nextCarryForwardDate)} opens with it.`}
             expectedPaise={expectedPaise}
             submitted={{ paise: latest.actualCountedPaise, remarks: latest.remarks }}
+            tickLabel="I checked this cash myself."
             submitLabel="Close the day"
             disabled={!canLock}
             secondary={
@@ -256,6 +257,7 @@ export function AdminClosingView() {
             title={isToday ? "Count the cash" : `Count for ${day}`}
             description={isToday ? "Count everything in the counter." : `Enter the cash that was in the counter at the end of ${day}.`}
             expectedPaise={expectedPaise}
+            tickLabel={isToday ? "I counted the cash in the counter." : `This is the cash that was there at the end of ${day}.`}
             submitLabel={canLock ? "Close the day" : "Save count"}
             secondary={
               closing.status === "submitted" ? (

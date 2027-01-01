@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarClock, Loader2, Lock, Wallet } from "lucide-react";
-import { AmountDisplay, ConfirmActionDialog, EmptyState, ErrorState, Field, FormActions, Notice, PageHeader, PageSkeleton, SectionHeader } from "@/components/shared";
+import { AmountDisplay, ConfirmActionDialog, EmptyState, ErrorState, Field, FormActions, Notice, PageHeader, PageSkeleton, SectionHeader, Tick } from "@/components/shared";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -41,6 +41,8 @@ export function HandoverView() {
   const [amount, setAmount] = React.useState("");
   const [source, setSource] = React.useState(SHARED_COUNTER_SOURCE_KEY as string);
   const [remarks, setRemarks] = React.useState("");
+  const [received, setReceived] = React.useState(false);
+  const [tried, setTried] = React.useState(false);
   const [error, setError] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [reviewing, setReviewing] = React.useState(false);
@@ -72,6 +74,7 @@ export function HandoverView() {
 
   function changeAmount(next: string) {
     setAmount(next);
+    setReceived(false);
     setError("");
     setMessage("");
   }
@@ -80,8 +83,10 @@ export function HandoverView() {
     event.preventDefault();
     const problem = !parsed.ok ? parsed.error : paise > available ? `The counter holds only ${formatINR(available)}.` : "";
     setError(problem);
+    setTried(true);
     setMessage("");
     if (problem) document.getElementById("handover-amount")?.focus();
+    else if (!received) document.getElementById("handover-received")?.focus();
     else setReviewing(true);
   }
 
@@ -110,6 +115,8 @@ export function HandoverView() {
     }
     key.current = "";
     setAmount("");
+    setReceived(false);
+    setTried(false);
     setRemarks("");
     setSource(SHARED_COUNTER_SOURCE_KEY);
     toast({
@@ -181,9 +188,10 @@ export function HandoverView() {
                   <Label id="handover-source">Handed over by</Label>
                   <ChoiceGroup aria-labelledby="handover-source" value={source} onValueChange={setSource} choices={data.sourceOptions.map((item) => ({ value: item.key, label: item.label }))} />
                 </div>
-                <Field id="handover-remarks" label="Remarks (optional)">
+                <Field id="handover-remarks" label="Remarks (optional)" counter>
                   <Input name="remarks" autoComplete="off" maxLength={HANDOVER_LIMITS.REMARKS_MAX} value={remarks} onChange={(event) => setRemarks(event.target.value)} />
                 </Field>
+                <Tick id="handover-received" label="I received this cash and counted it." checked={received} error={tried && !received ? "Tick this once you have the cash." : undefined} onChange={setReceived} />
                 {message ? (
                   <p role="alert" className="text-sm font-medium break-words text-[var(--destructive)]">
                     {message}

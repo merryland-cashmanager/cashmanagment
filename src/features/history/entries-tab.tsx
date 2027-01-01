@@ -1,21 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { AmountDisplay, EmptyState, ErrorState, FilterPanel, Pager, SkeletonRows } from "@/components/shared";
+import { AmountDisplay, EmptyState, ErrorState, FilterPanel, Pager, Pick, SkeletonRows } from "@/components/shared";
 import { Button, Card, CardContent, Tabs, TabsList, TabsTrigger } from "@/components/ui";
 import { EntryDialog } from "@/features/transactions/entry-dialog";
 import { EntryRow } from "@/features/transactions/entry-row";
+import { EntryTable } from "@/features/transactions/entry-table";
 import { useDebounced } from "@/hooks/use-debounced";
 import { useLiveData } from "@/hooks/use-live-data";
 import { cn } from "@/lib/utils";
 import { historyService } from "@/services";
-import type { HistoryTransactionTypeFilter } from "@shared/types/history";
+import type { HistoryCorrectionStatusFilter, HistoryTransactionTypeFilter } from "@shared/types/history";
 import { formatBusinessDate } from "@shared/utils/dates";
 import { DateFilter, LAST_WEEK, isRangeReady } from "./date-filter";
 import { groupByDay } from "./group-by-day";
-import { Pick } from "./pick";
 
-const START = { ...LAST_WEEK, typeFilter: "all" as HistoryTransactionTypeFilter, categoryId: "all", actorUserId: "all", searchQuery: "", page: 1 };
+const START = { ...LAST_WEEK, typeFilter: "all" as HistoryTransactionTypeFilter, departmentId: "all", categoryId: "all", actorUserId: "all", correctionStatus: "all" as HistoryCorrectionStatusFilter, searchQuery: "", page: 1 };
 
 const TYPES: readonly (readonly [HistoryTransactionTypeFilter, string])[] = [
   ["all", "All"],
@@ -24,6 +24,14 @@ const TYPES: readonly (readonly [HistoryTransactionTypeFilter, string])[] = [
   ["handover", "Handovers"],
   ["adjustment", "Count differences"],
   ["correction_related", "Fixed or cancelled"],
+];
+
+const FIXES: readonly { id: HistoryCorrectionStatusFilter; name: string }[] = [
+  { id: "effective", name: "Only entries that count" },
+  { id: "corrected", name: "Fixed, before and after" },
+  { id: "superseded", name: "Replaced or cancelled" },
+  { id: "reversed", name: "Cancels another entry" },
+  { id: "pending_request", name: "Fix requested" },
 ];
 
 export function EntriesTab() {
@@ -49,7 +57,7 @@ export function EntriesTab() {
         searchPlaceholder="Search"
         searchValue={filter.searchQuery}
         onSearchChange={(searchQuery) => change({ searchQuery })}
-        activeCount={[filter.typeFilter, filter.categoryId, filter.actorUserId].filter((value) => value !== "all").length + (filter.datePreset === "last_7_days" ? 0 : 1)}
+        activeCount={[filter.typeFilter, filter.departmentId, filter.categoryId, filter.actorUserId, filter.correctionStatus].filter((value) => value !== "all").length + (filter.datePreset === "last_7_days" ? 0 : 1)}
         summary={
           data && totals
             ? `${formatBusinessDate(data.resolvedFromDate)} to ${formatBusinessDate(data.resolvedToDate)} · ${totals.effectiveCount} entries${cancelled > 0 ? `, and ${cancelled} that no longer count` : ""}`
@@ -67,9 +75,11 @@ export function EntriesTab() {
             ))}
           </TabsList>
         </Tabs>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Pick label="Category" all="All categories" value={filter.categoryId} options={data?.categories ?? []} onChange={(categoryId) => change({ categoryId })} />
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Pick label="Department" all="All departments" value={filter.departmentId} options={data?.departments ?? []} onChange={(departmentId) => change({ departmentId, categoryId: "all" })} />
+          <Pick label="Category" all="All categories" value={filter.categoryId} options={(data?.categories ?? []).filter((item) => filter.departmentId === "all" || item.departmentId === filter.departmentId)} onChange={(categoryId) => change({ categoryId })} />
           <Pick label="Person" all="Everyone" value={filter.actorUserId} options={data?.staffMembers ?? []} onChange={(actorUserId) => change({ actorUserId })} />
+          <Pick label="Fixes" all="Fixed or not" value={filter.correctionStatus} options={FIXES} onChange={(status) => change({ correctionStatus: status as HistoryCorrectionStatusFilter })} />
         </div>
       </FilterPanel>
 
@@ -113,18 +123,27 @@ export function EntriesTab() {
               }
             />
           ) : (
-            groupByDay(data.transactions, (entry) => entry.businessDate).map((group) => (
-              <section key={group.day} aria-label={formatBusinessDate(group.day)} className="space-y-2">
-                <h3 className="px-1 text-sm font-semibold text-[var(--foreground)]">{formatBusinessDate(group.day)}</h3>
-                <Card>
-                  <CardContent className="divide-y divide-[var(--hairline)] p-2 sm:p-3">
-                    {group.items.map((entry) => (
-                      <EntryRow key={entry.id} entry={entry} onSelect={setOpenEntry} />
-                    ))}
-                  </CardContent>
-                </Card>
-              </section>
-            ))
+            <>
+              <Card className="max-md:hidden">
+                <CardContent className="p-3 sm:p-5">
+                  <EntryTable entries={data.transactions} onSelect={setOpenEntry} />
+                </CardContent>
+              </Card>
+              <div className="space-y-5 md:hidden">
+                {groupByDay(data.transactions, (entry) => entry.businessDate).map((group) => (
+                  <section key={group.day} aria-label={formatBusinessDate(group.day)} className="space-y-2">
+                    <h3 className="px-1 text-sm font-semibold text-[var(--foreground)]">{formatBusinessDate(group.day)}</h3>
+                    <Card>
+                      <CardContent className="divide-y divide-[var(--hairline)] p-2">
+                        {group.items.map((entry) => (
+                          <EntryRow key={entry.id} entry={entry} onSelect={setOpenEntry} />
+                        ))}
+                      </CardContent>
+                    </Card>
+                  </section>
+                ))}
+              </div>
+            </>
           )}
           {data.totalPages > 1 ? (
             <Pager page={data.page} totalPages={data.totalPages} totalCount={data.totalMatchedCount} noun="entries" onPageChange={(page) => change({ page })} />

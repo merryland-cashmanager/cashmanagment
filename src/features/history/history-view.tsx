@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { PageHeader } from "@/components/shared";
+import { AmountDisplay, PageHeader } from "@/components/shared";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { useLiveData } from "@/hooks/use-live-data";
-import { correctionService } from "@/services";
+import { adminDashboardService, correctionService } from "@/services";
 import { AuditTab } from "./audit-tab";
 import { ClosingsTab } from "./closings-tab";
 import { EntriesTab } from "./entries-tab";
@@ -22,10 +22,21 @@ export function HistoryView() {
   const asked = useSearchParams().get("tab");
   const active = TABS.some((tab) => tab.value === asked) ? (asked as string) : "entries";
   const { data: requests } = useLiveData("history:requests", () => correctionService.getAdminCorrectionRequests());
+  const { data: home } = useLiveData("home:admin", () => adminDashboardService.getAdminDashboardData());
   const waiting = requests?.pendingCount ?? 0;
   return (
     <div className="space-y-6">
-      <PageHeader title="History" />
+      <PageHeader
+        title="History"
+        actions={
+          home ? (
+            <p className="flex items-center gap-2 rounded-full border border-white/60 bg-[var(--surface)] px-3.5 py-1.5 shadow-[var(--shadow-raised-sm)]">
+              <span className="text-xs font-medium text-[var(--foreground-secondary)]">Cash in counter now</span>
+              <AmountDisplay paise={home.sharedCounter.sharedCashBalancePaise} size="sm" className="font-semibold text-[var(--primary)]" />
+            </p>
+          ) : undefined
+        }
+      />
       <Tabs value={active} onValueChange={(tab) => router.replace(tab === "entries" ? "/admin/history" : `/admin/history?tab=${tab}`, { scroll: false })}>
         <TabsList className="w-full sm:w-fit">
           {TABS.map((tab) => (

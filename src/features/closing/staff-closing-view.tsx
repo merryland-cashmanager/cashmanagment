@@ -80,6 +80,7 @@ export function StaffClosingView() {
           expectedPaise={expectedPaise}
           hideExpected
           disabled={dayChanged}
+          tickLabel="I counted the cash in the counter."
           submitLabel="Save count"
           confirm={{ title: "Save this count?", description: "No more entries can be added today unless the owner reopens the day.", label: "Yes, save" }}
           onSave={save}

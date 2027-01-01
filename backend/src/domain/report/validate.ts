@@ -46,7 +46,7 @@ export function validateReportConfigurationPure(params: {
   if (dedupedSections.length === 0) {
     return {
       ok: false,
-      message: "Select at least one report section before generating a preview.",
+      message: "Choose at least one section.",
     };
   }
   if (dedupedSections.some((id) => !VALID_SECTION_ID_SET.has(id))) {
@@ -64,7 +64,7 @@ export function validateReportConfigurationPure(params: {
       return {
         ok: false,
         message:
-          "Summary Only mode cannot include detailed transaction sections. Uncheck detail sections or switch Detail Level to Summary + Detailed Transactions.",
+          "A report of totals can't list entries. Choose Totals and every entry.",
       };
     }
   }
@@ -77,7 +77,7 @@ export function validateReportConfigurationPure(params: {
       return {
         ok: false,
         message:
-          "Detailed Transactions mode requires at least one detailed transaction, adjustment, daily closing, or correction audit section.",
+          "Choose at least one section that lists entries.",
       };
     }
   }
@@ -117,7 +117,7 @@ export function validateReportConfigurationPure(params: {
     return {
       ok: false,
       message:
-        "Handover and Signed Adjustment entries are shared-counter records and cannot be filtered by a specific Department or Category.",
+        "Handovers and count differences belong to the whole counter. Choose all departments and categories.",
     };
   }
 

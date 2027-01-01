@@ -1,19 +1,104 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight, Plus } from "lucide-react";
-import { EmptyState, ErrorState, PageHeader, PageSkeleton } from "@/components/shared";
+import { ChevronRight, KeyRound, Pencil, Plus } from "lucide-react";
+import { EmptyState, ErrorState, PageHeader, PageSkeleton, Pick } from "@/components/shared";
 import { Avatar, AvatarFallback, Badge, Button, Card, CardContent, SearchInput } from "@/components/ui";
 import { useLiveData } from "@/hooks/use-live-data";
 import { staffManagementService } from "@/services";
 import type { StaffDirectoryEntry } from "@shared/types/catalog";
+import { formatBusinessDate, getCurrentBusinessDateIST } from "@shared/utils/dates";
 import { ResetPasswordDialog, StaffDialog, SwitchStaffDialog } from "./staff-dialogs";
 
 type Opened = { kind: "add" } | { kind: "edit" | "password" | "switch"; staff: StaffDirectoryEntry };
 
+const STATUSES = [
+  { id: "on", name: "Accounts on" },
+  { id: "off", name: "Accounts off" },
+];
+
+/** Everyone in columns, with the actions on each row. For a computer. */
+function StaffTable({ staff, onOpen }: { staff: readonly StaffDirectoryEntry[]; onOpen: (opened: Opened) => void }) {
+  return (
+    <table className="w-full border-collapse text-left text-sm">
+      <thead>
+        <tr className="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+          <th scope="col" className="py-2.5 pr-3 font-semibold">Name</th>
+          <th scope="col" className="px-3 py-2.5 font-semibold">Department</th>
+          <th scope="col" className="px-3 py-2.5 font-semibold">Can record</th>
+          <th scope="col" className="px-3 py-2.5 font-semibold">Account</th>
+          <th scope="col" className="py-2.5 pl-3">
+            <span className="sr-only">Actions</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-[var(--hairline)]">
+        {staff.map((person) => {
+          const changed = person.updatedAt ?? person.createdAt;
+          return (
+            <tr key={person.id} className="align-middle">
+              <td className="py-3 pr-3">
+                <div className="flex items-center gap-3">
+                  <Avatar>
+                    <AvatarFallback>{person.avatarInitials}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="font-semibold break-words text-[var(--foreground)]">{person.name}</p>
+                    <p className="text-xs text-[var(--muted-foreground)]">{person.username}</p>
+                  </div>
+                </div>
+              </td>
+              <td className="px-3 py-3">
+                <p className="text-[var(--foreground)]">{person.departmentName}</p>
+                <p className="text-xs text-[var(--muted-foreground)]">{person.historicalTransactionCount} entries</p>
+              </td>
+              <td className="px-3 py-3">
+                <div className="flex max-w-72 flex-wrap gap-1.5">
+                  {person.assignedCategories.map((category) => (
+                    <Badge key={category.id} variant="outline">
+                      {category.name}
+                      {category.active ? "" : " (off)"}
+                    </Badge>
+                  ))}
+                  {person.assignedCategories.length === 0 ? <Badge variant="warning">Nothing yet</Badge> : null}
+                </div>
+              </td>
+              <td className="px-3 py-3">
+                <Badge variant={person.active ? "success" : "destructive"}>{person.active ? "On" : "Off"}</Badge>
+                {changed ? (
+                  <p className="mt-1 text-xs whitespace-nowrap text-[var(--muted-foreground)]">
+                    {person.updatedAt ? "Changed" : "Added"} {formatBusinessDate(getCurrentBusinessDateIST(new Date(changed)))}
+                  </p>
+                ) : null}
+              </td>
+              <td className="py-3 pl-3">
+                <div className="flex justify-end gap-2">
+                  <Button variant="secondary" size="sm" onClick={() => onOpen({ kind: "edit", staff: person })}>
+                    <Pencil aria-hidden="true" />
+                    <span>Edit</span>
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => onOpen({ kind: "password", staff: person })}>
+                    <KeyRound aria-hidden="true" />
+                    <span>Reset password</span>
+                  </Button>
+                  <Button variant={person.active ? "destructive" : "primary"} size="sm" onClick={() => onOpen({ kind: "switch", staff: person })}>
+                    {person.active ? "Turn off" : "Turn on"}
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
 export function StaffView() {
   const { data, error, reload } = useLiveData("staff", () => staffManagementService.getWorkspaceData());
   const [query, setQuery] = React.useState("");
+  const [departmentId, setDepartmentId] = React.useState("all");
+  const [status, setStatus] = React.useState("all");
   const [opened, setOpened] = React.useState<Opened | null>(null);
 
   if (!data) {
@@ -22,6 +107,8 @@ export function StaffView() {
   }
   const wanted = query.trim().toLowerCase();
   const shown = data.staffEntries
+    .filter((staff) => departmentId === "all" || staff.departmentId === departmentId)
+    .filter((staff) => status === "all" || staff.active === (status === "on"))
     .filter((staff) => `${staff.name} ${staff.username} ${staff.departmentName}`.toLowerCase().includes(wanted))
     .toSorted((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name));
   const add = (
@@ -37,10 +124,21 @@ export function StaffView() {
         <EmptyState title="No staff yet" description="Add the people who take and pay cash at the counter." action={add} />
       ) : (
         <>
-          {data.staffEntries.length > 6 ? <SearchInput aria-label="Search staff" placeholder="Name or username" value={query} onChange={(event) => setQuery(event.target.value)} onClear={() => setQuery("")} /> : null}
-          {shown.length === 0 ? <EmptyState title="Nobody matches" description="Try another name." /> : null}
+          <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
+            <SearchInput aria-label="Search staff" placeholder="Name or username" value={query} onChange={(event) => setQuery(event.target.value)} onClear={() => setQuery("")} />
+            <Pick label="Department" all="All departments" value={departmentId} options={data.departments} onChange={setDepartmentId} />
+            <Pick label="Account" all="On and off" value={status} options={STATUSES} onChange={setStatus} />
+          </div>
+          {shown.length === 0 ? <EmptyState title="Nobody matches" description="Try another name, department or status." /> : null}
           {shown.length > 0 ? (
-            <Card>
+            <Card className="max-xl:hidden">
+              <CardContent className="overflow-x-auto p-5">
+                <StaffTable staff={shown} onOpen={setOpened} />
+              </CardContent>
+            </Card>
+          ) : null}
+          {shown.length > 0 ? (
+            <Card className="xl:hidden">
               <CardContent className="divide-y divide-[var(--hairline)] p-2 sm:p-3">
                 {shown.map((staff) => {
                   const categories = staff.assignedCategories.filter((item) => item.active).map((item) => item.name);

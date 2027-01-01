@@ -17,7 +17,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { getDefaultRouteForUser } from "@/lib/permissions";
 import { signInSchema, type SignInFormValues } from "@/schemas";
-import { useSessionStore } from "@/stores";
+import { toast, useSessionStore } from "@/stores";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -58,6 +58,8 @@ export default function LoginPage() {
       password: values.password,
     });
     if (!nextSession) return;
+
+    toast({ variant: "success", title: `Signed in as ${nextSession.user.name}`, description: nextSession.user.displayLabel });
 
     router.replace(getDefaultRouteForUser(nextSession.user));
   }

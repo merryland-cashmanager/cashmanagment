@@ -17,6 +17,8 @@ export * from "./notice";
 export * from "./page-header";
 export * from "./page-skeleton";
 export * from "./pager";
+export * from "./pick";
 export * from "./responsive-container";
 export * from "./section-header";
 export * from "./status-badge";
+export * from "./tick";

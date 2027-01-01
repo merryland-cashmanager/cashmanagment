@@ -2,14 +2,15 @@
 
 import * as React from "react";
 import { KeyRound, Power } from "lucide-react";
-import { Field, FormDialog } from "@/components/shared";
-import { Button, ChoiceGroup, Input, Label, PasswordInput } from "@/components/ui";
+import { Details, Field, FormDialog } from "@/components/shared";
+import { Button, ChoiceGroup, Input, Label, PasswordInput, Switch } from "@/components/ui";
 import { fieldErrors } from "@/lib/field-errors";
 import { staffManagementService } from "@/services";
 import { toast } from "@/stores";
 import { createStaffContract, resetPasswordContract, updateStaffContract } from "@shared/contracts/staff";
 import type { StaffCategoryAssignment, StaffDirectoryEntry, StaffManagementWorkspaceData } from "@shared/types/catalog";
 import { PASSWORD_MIN_LENGTH } from "@shared/utils/access-rules";
+import { formatDateTimeIST } from "@shared/utils/dates";
 import { CategoryAccess } from "./category-access";
 
 interface StaffDialogProps {
@@ -33,6 +34,8 @@ export function StaffDialog({ workspace, staff, onClose, onResetPassword, onSwit
     name: staff?.name ?? "",
     username: staff?.username ?? "",
     password: "",
+    confirmPassword: "",
+    active: true,
     departmentId: staff?.departmentId ?? (departments.length === 1 ? departments[0].id : ""),
     access: accessOf(staff),
     // What was on screen when it opened: if it changed since, the server refuses instead of overwriting.
@@ -48,7 +51,7 @@ export function StaffDialog({ workspace, staff, onClose, onResetPassword, onSwit
 
   async function save() {
     const details = { name: values.name, username: values.username, departmentId: values.departmentId, categoryAssignments: values.access };
-    const created = { ...details, initialPassword: values.password, confirmPassword: values.password, active: true };
+    const created = { ...details, initialPassword: values.password, confirmPassword: values.confirmPassword, active: values.active };
     const updated = { ...details, confirmDepartmentChange: moved, expectedUpdatedAt: staff?.updatedAt ?? null, expectedCatalogRevision: values.catalogRevision };
     const check = staff ? updateStaffContract.safeParse(updated) : createStaffContract.safeParse(created);
     if (!check.success) {
@@ -63,8 +66,8 @@ export function StaffDialog({ workspace, staff, onClose, onResetPassword, onSwit
     }
     toast({
       variant: "success",
-      title: staff ? "Staff details saved" : `${values.name.trim()} can now sign in`,
-      description: staff ? undefined : `Tell them their username, ${values.username.trim()}, and the password.`,
+      title: staff ? "Staff details saved" : values.active ? `${values.name.trim()} can now sign in` : `${values.name.trim()} is added, with the account off`,
+      description: staff || !values.active ? undefined : `Tell them their username, ${values.username.trim()}, and the password.`,
     });
     return null;
   }
@@ -80,6 +83,11 @@ export function StaffDialog({ workspace, staff, onClose, onResetPassword, onSwit
       {staff ? null : (
         <Field id="staff-password" label="Password" required error={errors.initialPassword} hint={`At least ${PASSWORD_MIN_LENGTH} characters. They can change it later.`}>
           <PasswordInput autoComplete="new-password" value={values.password} onChange={(event) => change({ password: event.target.value })} />
+        </Field>
+      )}
+      {staff ? null : (
+        <Field id="staff-confirm" label="Password again" required error={errors.confirmPassword}>
+          <PasswordInput autoComplete="new-password" toggleLabel="password again" value={values.confirmPassword} onChange={(event) => change({ confirmPassword: event.target.value })} />
         </Field>
       )}
       <div className="space-y-2.5">
@@ -104,6 +112,20 @@ export function StaffDialog({ workspace, staff, onClose, onResetPassword, onSwit
         <CategoryAccess categories={workspace.categories.filter((item) => item.active && item.departmentId === values.departmentId)} value={values.access} onChange={(access) => change({ access })} />
       ) : null}
       {staff ? (
+        <Details
+          rows={[
+            ["Entries", staff.historicalTransactionCount],
+            ["Added", staff.createdAt ? formatDateTimeIST(staff.createdAt) : null],
+            ["Last changed", staff.updatedAt ? formatDateTimeIST(staff.updatedAt) : null],
+          ]}
+        />
+      ) : (
+        <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 text-sm font-medium text-[var(--foreground)]">
+          Can sign in right away
+          <Switch checked={values.active} onCheckedChange={(active) => change({ active })} />
+        </label>
+      )}
+      {staff ? (
         <div className="flex flex-wrap gap-2.5">
           <Button variant="secondary" onClick={onResetPassword}>
             <KeyRound aria-hidden="true" />
@@ -121,13 +143,14 @@ export function StaffDialog({ workspace, staff, onClose, onResetPassword, onSwit
 
 export function ResetPasswordDialog({ staff, catalogRevision, onClose }: { staff: StaffDirectoryEntry; catalogRevision: number; onClose: () => void }) {
   const [password, setPassword] = React.useState("");
-  const [error, setError] = React.useState("");
+  const [again, setAgain] = React.useState("");
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
 
   async function save() {
-    const input = { newPassword: password, confirmPassword: password, confirmed: true, expectedCatalogRevision: catalogRevision };
+    const input = { newPassword: password, confirmPassword: again, confirmed: true, expectedCatalogRevision: catalogRevision };
     const check = resetPasswordContract.safeParse(input);
     if (!check.success) {
-      setError(fieldErrors(check.error).newPassword ?? "Check the password.");
+      setErrors(fieldErrors(check.error));
       return false;
     }
     const result = await staffManagementService.resetStaffPassword({ userId: staff.id, ...input });
@@ -138,13 +161,24 @@ export function ResetPasswordDialog({ staff, catalogRevision, onClose }: { staff
 
   return (
     <FormDialog title={`New password for ${staff.name}`} description="They are signed out everywhere and need the new password to come back." submitLabel="Change password" onSubmit={save} onClose={onClose}>
-      <Field id="reset-password" label="New password" required error={error} hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}>
+      <Field id="reset-password" label="New password" required error={errors.newPassword} hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}>
         <PasswordInput
           autoComplete="new-password"
           value={password}
           onChange={(event) => {
             setPassword(event.target.value);
-            setError("");
+            setErrors({});
+          }}
+        />
+      </Field>
+      <Field id="reset-confirm" label="New password again" required error={errors.confirmPassword}>
+        <PasswordInput
+          autoComplete="new-password"
+          toggleLabel="new password again"
+          value={again}
+          onChange={(event) => {
+            setAgain(event.target.value);
+            setErrors({});
           }}
         />
       </Field>

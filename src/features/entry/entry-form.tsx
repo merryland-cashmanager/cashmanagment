@@ -244,7 +244,7 @@ export function EntryForm({ type, role }: { type: EntryType; role: UserRole }) {
                   </Field>
                 ) : null}
 
-                <Field id={fieldId("remarks")} label="Remarks (optional)">
+                <Field id={fieldId("remarks")} label="Remarks (optional)" counter>
                   <Textarea name="remarks" rows={2} maxLength={CASH_IN_LIMITS.REMARKS_MAX} {...text("remarks")} />
                 </Field>
 

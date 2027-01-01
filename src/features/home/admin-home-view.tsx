@@ -2,9 +2,9 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, CalendarCheck2, HandCoins } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, CalendarCheck2, FileBarChart2, HandCoins, History } from "lucide-react";
 import { CashEquation, EmptyState, ErrorState, PageHeader, PageSkeleton, SectionHeader } from "@/components/shared";
-import { Button, Card, CardContent, Skeleton } from "@/components/ui";
+import { Badge, Button, Card, CardContent, Skeleton } from "@/components/ui";
 import { LifecycleBadge } from "@/features/closing/closing-parts";
 import { EntryList } from "@/features/transactions/entry-list";
 import { useLiveData } from "@/hooks/use-live-data";
@@ -39,6 +39,12 @@ export function AdminHomeView() {
     return <ErrorState title="Unable to open Home" description={error} onRetry={() => void reload()} />;
   }
   const { sharedCounter: counter, operationalStatus: status } = data;
+  const shortcuts = [
+    { href: "/admin/handover", label: "Cash Handover", icon: HandCoins },
+    { href: "/admin/closing", label: "Daily Closing", icon: CalendarCheck2, waiting: status.outstandingClosingCount > 0 ? `${status.outstandingClosingCount} to close` : null },
+    { href: "/admin/history", label: "History", icon: History, waiting: status.pendingCorrectionCount ? `${status.pendingCorrectionCount} waiting` : null },
+    { href: "/admin/reports", label: "Reports and PDF", icon: FileBarChart2 },
+  ];
   return (
     <div className="space-y-6">
       <PageHeader title="Home" description={formatBusinessDate(data.businessDate)} badge={<LifecycleBadge lifecycle={status.closingLifecycle} />} />
@@ -119,6 +125,26 @@ export function AdminHomeView() {
       </section>
 
       <CategoryBreakdown categories={data.categorySummaries} />
+
+      <section aria-label="Shortcuts" className="space-y-3">
+        <SectionHeader title="Shortcuts" />
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {shortcuts.map(({ href, label, icon: Icon, waiting }) => (
+            <Button key={href} asChild variant="secondary" className="min-h-12 justify-between px-4 text-left">
+              <Link href={href}>
+                <span className="flex items-center gap-2.5">
+                  <Icon className="text-[var(--primary)]" aria-hidden="true" />
+                  {label}
+                </span>
+                <span className="flex items-center gap-2">
+                  {waiting ? <Badge variant="warning">{waiting}</Badge> : null}
+                  <ArrowRight className="text-[var(--primary)]" aria-hidden="true" />
+                </span>
+              </Link>
+            </Button>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
