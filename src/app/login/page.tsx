@@ -79,7 +79,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-6">
         {/* CashTrack Identity */}
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 flex size-16 items-center justify-center rounded-[20px] border border-white/65 bg-[var(--surface)] text-[var(--primary)] shadow-[var(--shadow-raised)]">
+          <div className="mb-4 flex size-16 items-center justify-center rounded-[20px] border border-white/65 bg-[var(--surface)] text-[var(--primary)] shadow-[var(--shadow-elevated)]">
             <Wallet className="size-8" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-[var(--foreground)] sm:text-3xl">

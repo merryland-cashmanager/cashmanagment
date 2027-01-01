@@ -62,9 +62,11 @@ function SideLink({ item, active, onNavigate }: { item: NavItem; active: boolean
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-[12px] px-3.5 text-sm transition-colors duration-150 active:bg-[var(--surface-recessed)]",
+        "flex min-h-11 items-center gap-3 rounded-[12px] px-3.5 text-sm transition-[box-shadow,color,background-color] duration-150",
         PRESSED,
-        active ? "bg-[var(--success-soft)] font-semibold text-[var(--primary)]" : "font-medium text-[var(--foreground-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--foreground)]"
+        active
+          ? "border border-[var(--primary)]/25 bg-[#287653]/10 font-semibold text-[var(--primary)] shadow-[var(--shadow-selected)]"
+          : "font-medium text-[var(--foreground-secondary)] hover:bg-white/40 hover:text-[var(--foreground)] hover:shadow-[var(--shadow-raised-sm)]"
       )}
     >
       <Icon className="size-4.5 shrink-0" aria-hidden="true" />
@@ -128,9 +130,9 @@ export function AppShell({ main, more = [], barSize = main.length, actions, chil
       <a href="#page" className="sr-only z-60 rounded-[12px] bg-[var(--popover)] px-4 py-3 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to the page
       </a>
-      <aside aria-label="Menu" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-6 overflow-y-auto border-r border-[var(--hairline)] bg-[var(--surface)] px-3.5 py-5 lg:flex">
+      <aside aria-label="Menu" className="sticky top-0 z-40 hidden h-dvh w-60 shrink-0 flex-col gap-6 overflow-y-auto bg-[var(--surface)] shadow-[4px_0_14px_rgba(184,192,204,0.55)] px-3.5 py-5 lg:flex">
         <div className="flex items-center gap-3 px-2">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--primary)] text-white">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--primary)] text-white shadow-[var(--shadow-primary-raised)]">
             <Wallet className="size-5" aria-hidden="true" />
           </span>
           <span className="text-base font-semibold tracking-tight text-[var(--foreground)]">CashTrack</span>
@@ -149,10 +151,11 @@ export function AppShell({ main, more = [], barSize = main.length, actions, chil
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-[var(--surface)] pt-[env(safe-area-inset-top)]">
-          <ResponsiveContainer className="flex min-h-15 items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 bg-[var(--background)]/95 pb-3 backdrop-blur-xs">
+          <ResponsiveContainer>
+            <div className="flex items-center justify-between gap-3 rounded-[16px] border border-white/55 bg-[var(--surface)] px-3.5 py-2 shadow-[var(--shadow-raised-sm)]">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-[var(--primary)] text-white lg:hidden">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-[var(--primary)] text-white shadow-[var(--shadow-primary-raised)] lg:hidden">
                 <Wallet className="size-4.5" aria-hidden="true" />
               </span>
               <span className="truncate text-sm font-semibold text-[var(--foreground)] lg:hidden">CashTrack</span>
@@ -162,18 +165,19 @@ export function AppShell({ main, more = [], barSize = main.length, actions, chil
               {actions}
               <AccountMenu />
             </div>
+            </div>
           </ResponsiveContainer>
         </header>
-        <main id="page" className="flex-1 pt-5 pb-28 lg:pt-7 lg:pb-12">
+        <main id="page" className="flex-1 pt-2 pb-28 lg:pt-3 lg:pb-12">
           <ResponsiveContainer>{children}</ResponsiveContainer>
         </main>
 
-        <nav aria-label="Main, phone" className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--hairline)] bg-[var(--surface)] px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden">
+        <nav aria-label="Main, phone" className="fixed inset-x-0 bottom-0 z-30 border-t border-white/60 bg-[var(--surface)] px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[0_-4px_14px_rgba(184,192,204,0.55)] lg:hidden">
           <div className="relative mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${slots}, minmax(0, 1fr))` }}>
             {activeSlot >= 0 ? (
               <span
                 aria-hidden="true"
-                className="absolute inset-y-0 left-0 rounded-[14px] bg-[var(--success-soft)] transition-transform duration-[280ms] ease-[var(--ease-fluid)]"
+                className="absolute inset-y-0 left-0 rounded-[14px] border border-[var(--primary)]/25 bg-[#287653]/10 shadow-[var(--shadow-selected)] transition-transform duration-[280ms] ease-[var(--ease-fluid)]"
                 style={{ width: `${100 / slots}%`, transform: `translateX(${activeSlot * 100}%)` }}
               />
             ) : null}

@@ -17,9 +17,9 @@ export function EntryRow({ entry, onSelect }: { entry: Entry; onSelect: (id: str
     <button
       type="button"
       onClick={() => onSelect(entry.id)}
-      className="flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 py-3 text-left transition-colors duration-150 hover:bg-[var(--surface-subtle)] active:bg-[var(--surface-recessed)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:outline-none"
+      className="flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 py-3 text-left transition-colors duration-150 hover:bg-white/45 active:bg-white/60 focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:outline-none"
     >
-      <span aria-hidden="true" className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", iconClass)}>
+      <span aria-hidden="true" className={cn("flex size-10 shrink-0 items-center justify-center rounded-[10px] shadow-[var(--shadow-raised-sm)]", iconClass)}>
         <Icon className="size-4.5" strokeWidth={2.25} />
       </span>
       <span className="min-w-0 flex-1 space-y-0.5">

@@ -199,20 +199,22 @@ function kindForPath(pathname: string): PageSkeletonKind {
 export function ShellSkeleton({ pathname }: { pathname: string }) {
   return (
     <div className="flex min-h-dvh w-full bg-[var(--background)]">
-      <div className="hidden h-dvh w-60 shrink-0 flex-col gap-2 border-r border-[var(--hairline)] bg-[var(--surface)] px-3.5 py-5 lg:flex">
+      <div className="hidden h-dvh w-60 shrink-0 flex-col gap-2 bg-[var(--surface)] shadow-[4px_0_14px_rgba(184,192,204,0.55)] px-3.5 py-5 lg:flex">
         <Skeleton className="mb-5 h-10 w-36" />
         {Array.from({ length: 5 }, (_, index) => (
           <Skeleton key={index} className="h-10 w-full" />
         ))}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="border-b border-[var(--hairline)] bg-[var(--surface)] pt-[env(safe-area-inset-top)]">
-          <ResponsiveContainer className="flex min-h-15 items-center justify-between">
+        <div className="pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
+          <ResponsiveContainer>
+            <div className="flex items-center justify-between rounded-[16px] border border-white/55 bg-[var(--surface)] px-3.5 py-3 shadow-[var(--shadow-raised-sm)]">
             <Skeleton className="h-8 w-32" />
             <Skeleton className="size-9 rounded-full" />
+            </div>
           </ResponsiveContainer>
         </div>
-        <main className="flex-1 pt-5 pb-28 lg:pt-7">
+        <main className="flex-1 pt-2 pb-28 lg:pt-3">
           <ResponsiveContainer>
             <PageSkeleton kind={kindForPath(pathname)} label="Opening CashTrack" />
           </ResponsiveContainer>

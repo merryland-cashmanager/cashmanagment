@@ -35,7 +35,7 @@ function AdminPages({ children }: { children: React.ReactNode }) {
         <Link
           href="/admin/notifications"
           aria-label={`Notifications, ${unread} unread`}
-          className="relative inline-flex size-11 items-center justify-center rounded-full text-[var(--foreground-secondary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] active:bg-[var(--surface-recessed)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:outline-none"
+          className="relative inline-flex size-11 items-center justify-center rounded-full border border-white/60 bg-[var(--surface)] text-[var(--foreground-secondary)] shadow-[var(--shadow-raised-sm)] transition-[box-shadow,color] duration-150 hover:text-[var(--foreground)] active:shadow-[var(--shadow-pressed)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:outline-none"
         >
           <Bell className="size-5" aria-hidden="true" />
           {unread > 0 ? (

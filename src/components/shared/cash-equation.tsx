@@ -52,7 +52,7 @@ export function CashEquation({
       data-testid="cash-equation"
       className={cn("@container flex flex-col gap-4", className)}
     >
-      <div className="flex min-w-0 flex-col rounded-[16px] bg-[var(--primary)] px-5 py-5 text-white shadow-[var(--shadow-primary-raised)]">
+      <div className="flex min-w-0 flex-col rounded-[14px] bg-[var(--primary)] px-5 py-5 text-white shadow-[var(--shadow-primary-raised)]">
         <p className="text-sm font-medium">
           <span className="sr-only">equals </span>
           {totalLabel}

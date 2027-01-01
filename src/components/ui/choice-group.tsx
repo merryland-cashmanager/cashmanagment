@@ -48,8 +48,8 @@ export function ChoiceGroup({
               "transition-[box-shadow,border-color,background-color] duration-150 ease-out",
               "disabled:cursor-not-allowed disabled:opacity-60",
               selected
-                ? "border-[var(--primary)] bg-[var(--success-soft)] text-[var(--primary)] shadow-[var(--shadow-selected)]"
-                : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] hover:border-[var(--primary)]/50"
+                ? "border-[var(--primary)]/60 bg-[var(--surface)] text-[var(--primary)] shadow-[var(--shadow-selected)]"
+                : "border-white/60 bg-[var(--surface)] text-[var(--foreground)] shadow-[var(--shadow-raised-sm)] hover:border-[var(--primary)]/40"
             )}
           >
             <span className="min-w-0">

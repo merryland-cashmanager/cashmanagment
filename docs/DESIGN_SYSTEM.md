@@ -1,20 +1,4 @@
-# CashTrack Design System — V6.0
-
-> 1 January 2027: the page, cards and menus are now three layers with one soft shadow, replacing the moulded grey
-> (neumorphic) surface of V5. The green brand, the type and the component names are unchanged. The values live in
-> `src/app/globals.css`; where anything below differs from that file, the file is right.
-
-- **Layers:** tinted page `--background`, near-white cards `--card`, white menus `--popover`. Fields have a 3:1 outline.
-- **Depth:** `--shadow-raised-sm` for buttons, `--shadow-raised` for cards, `--shadow-elevated` for menus, `--shadow-overlay` for dialogs.
-- **Motion:** presses scale to 0.97; menus and dialogs open in 160 ms and close in 100 ms; the phone menu highlight slides in 280 ms. All of it stops with reduced motion.
-- **Frame:** `AppShell` for owner and staff: a sidebar on a computer, a bottom bar with More on a phone.
-- **Data:** screens load with `useLiveData`, which shows the last answer at once on a repeat visit and then refreshes.
-- **Forms:** `Field` for a labelled control, `FormDialog` for a form in a dialog, `Notice` for something to know first.
-- **Words:** say what the person does: count, close, reopen, fix, cancel. Not submit, verify, lock, reverse.
-
-The V5 notes follow for history.
-
-# V5.0 (Modern Neumorphism / Soft 3D UI)
+# CashTrack Design System — V5.0 (Modern Neumorphism / Soft 3D UI)
 
 ## 1. Approved Visual Direction
 
@@ -164,3 +148,10 @@ Retain the raised and inset surfaces. Use darker semantic colors, visible input 
 - **Colour:** red is for expenses, errors and destructive actions. A handover is a transfer, so it stays neutral. Text is 12px or larger in sentence case.
 - **Charts:** Recharts, with `ChartTooltip` and `ChartSwatch`. `--chart-cash-in` and `--chart-expense` mean money in and out; `--chart-1` to `--chart-6` tell categories apart, and any further category uses `--chart-other`. The figures must also be readable without the chart.
 - Browsers do not allow a custom dialog when a tab is closed, so the native unsaved-changes prompt remains there.
+
+## Added on 1 January 2027
+
+- **Motion:** menus and dialogs open in 160 ms and close in 100 ms; the phone menu highlight slides in 280 ms. All of it stops with reduced motion.
+- **Frame:** `AppShell` for owner and staff: a sidebar on a computer, a bottom bar on a phone.
+- **Data:** screens load with `useLiveData`, which shows the last answer at once on a repeat visit and then refreshes.
+- **Forms:** `Field` for a labelled control, `FormDialog` for a form in a dialog, `Notice` for something to know first.

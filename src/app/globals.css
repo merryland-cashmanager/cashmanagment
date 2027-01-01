@@ -38,8 +38,8 @@
   --radius-control: 0.5625rem;
   --radius-button: 0.75rem;
   --radius-input: 0.75rem;
-  --radius-card: 1.25rem;
-  --radius-dialog: 1.5rem;
+  --radius-card: 1rem;
+  --radius-dialog: 1.25rem;
   --radius-sm: calc(var(--radius) * 0.65);
   --radius-md: calc(var(--radius) * 0.85);
   --radius-lg: var(--radius);
@@ -48,20 +48,20 @@
 }
 
 :root {
-  /* Three layers: a tinted page, near-white cards, white menus */
-  --background: #e9efec;
-  --surface: #fcfdfc;
-  --surface-subtle: #f1f5f3;
-  --card: #fcfdfc;
-  --hairline: rgb(32 64 48 / 0.1);
+  /* Core Neumorphic Surfaces — Soft Neutral Grey Material */
+  --background: #e8ebef;
+  --surface: #e8ebef;
+  --surface-subtle: #e2e6eb;
+  --card: #e8ebef;
+  --hairline: rgba(38, 51, 45, 0.1);
   --card-foreground: #26332d;
-  --popover: #ffffff;
+  --popover: #e8ebef;
   --popover-foreground: #26332d;
 
-  /* Text, all at least 4.5:1 on the page and on cards */
+  /* Typography Hierarchy — AA Accessible Contrast on #E8EBEF */
   --foreground: #26332d;
-  --foreground-secondary: #4d5a54;
-  --muted-foreground: #55625c;
+  --foreground-secondary: #525d62;
+  --muted-foreground: #586369;
 
   /* Brand & Interactive Accents */
   --primary: #206044;
@@ -69,10 +69,10 @@
   --primary-active: #1b533a;
   --primary-foreground: #ffffff;
 
-  --secondary: #fcfdfc;
+  --secondary: #e8ebef;
   --secondary-foreground: #26332d;
-  --muted: #e4ebe7;
-  --accent: #e4ebe7;
+  --muted: #dfe4ea;
+  --accent: #dfe4ea;
   --accent-foreground: #26332d;
 
   /* Semantic Status Colors */
@@ -84,15 +84,15 @@
   --destructive-foreground: #ffffff;
 
   /* Borders, Inputs, Focus, Disabled */
-  --border: #ccd6d1;
+  --border: #d1d7de;
   --border-highlight: rgba(255, 255, 255, 0.72);
-  --input: #f4f7f5;
+  --input: #e8ebef;
   --ring: #287653;
-  --border-strong: #6c7a73;
-  --surface-recessed: #e4ebe7;
-  --destructive-soft: #fae9e6;
-  --warning-soft: #fbf1de;
-  --success-soft: #e0f0e7;
+  --border-strong: #727e85;
+  --surface-recessed: #dfe4ea;
+  --destructive-soft: #f3e4e2;
+  --warning-soft: #f1eadd;
+  --success-soft: #dfece5;
 
   /* Chart series: checked for colour-blind separation on --card */
   --chart-cash-in: #0b6b45;
@@ -105,35 +105,79 @@
   --chart-6: #6f9a2f;
   --chart-other: #7d878d;
 
-  --disabled-bg: #e2e8e5;
-  --disabled-fg: #66726c;
+  --disabled-bg: #e2e6eb;
+  --disabled-fg: #6b757b;
 
-  /* Depth: one soft shadow, tinted like the page */
-  --shadow-dark: #b5c3bc;
+  /* Directional Lighting Tokens (Upper-Left Light Source) */
+  --shadow-light: #ffffff;
+  --shadow-dark: #b8c0cc;
 
-  --shadow-raised: 0 1px 2px rgb(24 64 46 / 0.06), 0 8px 24px -10px rgb(24 64 46 / 0.2);
-  --shadow-raised-sm: 0 1px 2px rgb(24 64 46 / 0.08), 0 3px 10px -5px rgb(24 64 46 / 0.18);
-  --shadow-elevated: 0 2px 4px rgb(24 64 46 / 0.06), 0 18px 44px -14px rgb(24 64 46 / 0.32);
-  --shadow-overlay: 0 24px 64px -12px rgb(16 40 30 / 0.4);
+  /* Neutral Neumorphic Elevation & Depth */
+  --shadow-raised:
+    5px 5px 11px #c0c8d3,
+    -5px -5px 11px var(--shadow-light);
+  --shadow-raised-sm:
+    3px 3px 6px #c0c8d3,
+    -3px -3px 6px var(--shadow-light);
+  --shadow-elevated:
+    9px 9px 18px var(--shadow-dark),
+    -9px -9px 18px var(--shadow-light);
+  /* Over a dimmed page a white highlight would glow, so dialogs cast a plain shadow. */
+  --shadow-overlay: 0 20px 48px rgba(38, 51, 45, 0.28);
+  /* Same reason: a white highlight would wash out the chart underneath. */
   --shadow-chart-tip: 0 6px 18px rgba(38, 51, 45, 0.2);
-  --shadow-hover: 0 2px 4px rgb(24 64 46 / 0.08), 0 12px 28px -10px rgb(24 64 46 / 0.28);
-  --shadow-recessed: inset 0 1px 2px rgb(24 64 46 / 0.08);
-  --shadow-recessed-sm: inset 0 0 0 1px rgb(24 64 46 / 0.06);
-  --shadow-pressed: inset 0 1px 3px rgb(24 64 46 / 0.16);
-  --shadow-selected: inset 0 0 0 1px rgb(32 96 68 / 0.28);
+  --shadow-hover:
+    7px 7px 14px var(--shadow-dark),
+    -7px -7px 14px var(--shadow-light);
+  --shadow-recessed:
+    inset 4px 4px 8px var(--shadow-dark),
+    inset -4px -4px 8px var(--shadow-light);
+  --shadow-recessed-sm:
+    inset 2px 2px 5px #c0c8d3,
+    inset -2px -2px 5px var(--shadow-light);
+  --shadow-pressed:
+    inset 3px 3px 6px var(--shadow-dark),
+    inset -3px -3px 6px var(--shadow-light);
+  --shadow-selected:
+    inset 3px 3px 6px rgba(173, 182, 196, 0.92),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.95);
 
   /* Colored Surface Shadows (Primary Green & Destructive) */
-  --shadow-primary-raised: 0 1px 2px rgb(16 54 36 / 0.3), 0 8px 18px -8px rgb(32 96 68 / 0.6);
-  --shadow-primary-hover: 0 1px 2px rgb(16 54 36 / 0.3), 0 12px 24px -8px rgb(32 96 68 / 0.65);
-  --shadow-primary-pressed: inset 0 2px 4px rgb(10 36 24 / 0.35);
+  --shadow-primary-raised:
+    5px 5px 12px rgba(164, 174, 188, 0.88),
+    -4px -4px 10px rgba(255, 255, 255, 0.88),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.28);
+  --shadow-primary-hover:
+    6px 6px 14px rgba(158, 169, 184, 0.92),
+    -5px -5px 11px rgba(255, 255, 255, 0.9),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.3);
+  --shadow-primary-pressed:
+    inset 3px 3px 7px rgba(16, 54, 36, 0.58),
+    inset -2px -2px 5px rgba(74, 168, 124, 0.34);
 
-  --shadow-destructive-raised: 0 1px 2px rgb(102 30 22 / 0.3), 0 8px 18px -8px rgb(156 53 43 / 0.55);
-  --shadow-destructive-pressed: inset 0 2px 4px rgb(80 22 16 / 0.35);
+  --shadow-destructive-raised:
+    5px 5px 12px rgba(164, 174, 188, 0.88),
+    -4px -4px 10px rgba(255, 255, 255, 0.88),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.24);
+  --shadow-destructive-pressed:
+    inset 3px 3px 7px rgba(102, 30, 22, 0.56),
+    inset -2px -2px 5px rgba(224, 122, 110, 0.32);
 
   /* Toggle & Slider Specific Depth Tokens */
-  --shadow-switch-track-off: inset 0 1px 3px rgb(24 64 46 / 0.25);
-  --shadow-switch-track-on: inset 0 1px 3px rgb(10 36 24 / 0.35);
-  --shadow-knob-thumb: 0 1px 3px rgb(16 40 30 / 0.35);
+  --shadow-switch-track-off:
+    inset 3px 3px 6px var(--shadow-dark),
+    inset -3px -3px 6px var(--shadow-light),
+    2px 2px 5px rgba(184, 192, 204, 0.72),
+    -2px -2px 5px rgba(255, 255, 255, 0.85);
+  --shadow-switch-track-on:
+    inset 3px 3px 6px rgba(18, 60, 41, 0.54),
+    inset -2px -2px 5px rgba(70, 170, 124, 0.34),
+    2px 2px 5px rgba(184, 192, 204, 0.72),
+    -2px -2px 5px rgba(255, 255, 255, 0.85);
+  --shadow-knob-thumb:
+    3px 3px 6px rgba(154, 164, 178, 0.88),
+    -2px -2px 5px rgba(255, 255, 255, 0.96),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.82);
 
   --radius: 0.75rem;
 
@@ -203,14 +247,69 @@
 @keyframes slide-up { from { translate: 0 100%; } }
 
 @layer utilities {
+  .neu-raised {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .neu-raised-sm {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-raised-sm);
+  }
+
+  .neu-elevated {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .neu-recessed {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-recessed);
+  }
+
+  .neu-recessed-sm {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-recessed-sm);
+  }
+
+  .neu-pressed {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-pressed);
+  }
+
+  .neu-selected {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-selected);
+  }
+
+  .neu-primary {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: var(--shadow-primary-raised);
+  }
+
+  .neu-destructive {
+    background-color: var(--destructive);
+    color: var(--destructive-foreground);
+    box-shadow: var(--shadow-destructive-raised);
+  }
+
   .neu-groove-x {
-    height: 1px;
-    background: var(--hairline);
+    height: 2px;
+    background: linear-gradient(
+      to bottom,
+      rgba(184, 192, 204, 0.65),
+      rgba(255, 255, 255, 0.85)
+    );
   }
 
   .neu-groove-y {
-    width: 1px;
-    background: var(--hairline);
+    width: 2px;
+    background: linear-gradient(
+      to right,
+      rgba(184, 192, 204, 0.65),
+      rgba(255, 255, 255, 0.85)
+    );
   }
 
   .tabular-nums-inr {
@@ -232,14 +331,14 @@
 
 /* Keep keyboard focus clear of the fixed navigation and the device cutout. */
 html { scroll-padding-block: calc(6rem + env(safe-area-inset-top)) calc(6rem + env(safe-area-inset-bottom)); }
-
+header.sticky { padding-top: max(0.75rem, env(safe-area-inset-top)); }
 :where(input, textarea, select, button, a):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
 :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="switch"]):not(:disabled):not([aria-invalid="true"]) {
-  /* 3:1 against the card, so a field is easy to find. */
-  border-color: #84918b;
+  /* The pressed-in shadow draws the field; a hard outline fights it. */
+  border-color: rgba(114, 126, 133, 0.22);
 }
 @media (max-width: 767px) {
   input:not([type="checkbox"], [type="radio"]), textarea, select { font-size: max(1rem, 16px); }
